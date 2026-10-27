@@ -48,6 +48,12 @@ int mmx4_pc_replay_xa_start_ready(void);
 void mmx4_pc_replay_xa_start_done(void);
 void mmx4_pc_complete_scheduled_cd_load(int input_phase);
 
+int mmx4_pc_debug_menu_engine(struct EngineObj* engine);
+int mmx4_pc_debug_menu_stage_exit(struct EngineObj* engine);
+void mmx4_pc_debug_menu_stage_load(struct EngineObj* engine);
+int mmx4_pc_debug_menu_title(void);
+int mmx4_pc_boss_hp_one(void);
+
 extern DR_MODE D_80139250[2];
 extern SPRT D_80139268[2][17];
 

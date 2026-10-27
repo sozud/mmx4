@@ -1036,6 +1036,12 @@ void func_8001DAF8(void)
     main_bss_state.character_mode = 1;
     func_8001D134();
     while (1) {
+#ifdef MMX4_PC
+        if (mmx4_pc_debug_menu_title()) {
+            func_800127C8(1);
+            continue;
+        }
+#endif
         D_800F21B0[game_info.unk0](&game_info);
         if (game_info.unkD == 0) {
             var_v1 = game_info.unk0 != 1 ? 0x8F0 : 0x800;
