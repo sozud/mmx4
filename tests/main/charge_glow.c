@@ -57,8 +57,38 @@ static u32 test_charge_glow(u32 row)
     return c_test_observe(0, row, seen, &charge_glow_expected[row * 2], 2);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#include "main/sprite_animations.h"
+static const struct ProtoPoke proto_glow_base[] = { PS(struct BazObj, unk2, 0), PS(struct BazObj, state, 0) };
+static const struct ProtoObjectRow proto_glow_rows[] = {
+    { PP_CALL(func_800AE6B4), { PP(charge_state[0], PLAYER_CHARGE_NONE), PP(charge_state[1], PLAYER_CHARGE_FULL) } },
+};
+static const u32 proto_glow_expected[][8] = {
+#include "charge_glow_wait_proto_expected.inc"
+};
+static void proto_glow_setup(void* object, u32 row)
+{
+    struct BazObj* self = object;
+    (void)row;
+    self->animation_table = (void*)D_8011BF40;
+}
+static u32 proto_glow(u32 row)
+{
+    return proto_object_case_at(1, row, proto_glow_rows, proto_glow_expected, proto_glow_base, COUNT(proto_glow_base),
+        NULL, proto_glow_setup, &baz_objects[0], sizeof(struct BazObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_GLOW_CASES COUNT(proto_glow_rows)
+#else
+#define PROTO_GLOW_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_charge_glow_wait", 0, 0, PROTO_GLOW_CASES, proto_glow },
+#endif
     { "buster_charge_glow_states", 0, 0, COUNT(charge_glow_rows), test_charge_glow },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(charge_glow_rows);
+const u32 c_test_count = PROTO_GLOW_CASES + COUNT(charge_glow_rows);

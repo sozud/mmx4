@@ -200,10 +200,69 @@ static u32 test_layout_gate_misc(u32 row)
     return object_run(layout_gate_misc_cases[row], row, &layout_gate_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+static u32 proto_layout_gate_open_done(u32 row)
+{
+    static const u32 expected[][10] = {
+#include "item_22_layout_gate_open_done_proto_expected.inc"
+    };
+    struct AnimatedObj* self = (struct AnimatedObj*)&state_room;
+    u32 seen[10];
+    state_extra = 0;
+    lg_open_done();
+    seen[0] = (u8)self->state | (u8)self->unk5 << 8 | (u8)self->unk6 << 16 | (u32)(u8)self->unk7 << 24;
+    seen[1] = (u8)self->active | (u8)self->unk2 << 8 | C_TEST_PSX_FACING(self->unk15) << 16 | (u32)self->previous_animation_index << 24;
+    seen[2] = self->x_pos.val;
+    seen[3] = self->y_pos.val;
+    seen[4] = self->x_vel.val;
+    seen[5] = self->y_vel.val;
+    seen[6] = self->unk28 ^ (u32)self->unk2C << 8;
+    seen[7] = self->unk42 | (u32)(u8)self->animation_step.fields.duration << 16;
+    seen[8] = state_extra;
+    seen[9] = effect_objects[0].active | visual_objects[0].active << 8 | shot_objects[0].active << 16 | (u32)misc_objects[0].active << 24;
+    return c_test_observe(1, row, seen, expected[row], 10);
+}
+#define PROTO_LAYOUT_GATE_CASES 1
+
+#include "support/proto_object_fixture.h"
+void layout_gate_init(struct ItemObj*);
+#define LG(field, value) PS(struct ItemObj, field, value)
+static const struct ProtoPoke proto_layout_gate_base[] = { LG(id, 22), LG(state, 0) };
+static const struct ProtoObjectRow proto_layout_gate_exec_rows[] = {
+    { PP_CALL(layout_gate_init), { LG(unk5, 2), LG(unk7C.timer, 5), LG(ext.packed, 0x1234) } },
+};
+#undef LG
+static const u32 proto_layout_gate_exec_expected[][8] = {
+#include "item_22_layout_gate_exec_proto_expected.inc"
+};
+static void proto_layout_gate_exec_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_layout_gate_exec(u32 row)
+{
+    return proto_object_case_at(2, row, proto_layout_gate_exec_rows, proto_layout_gate_exec_expected,
+        proto_layout_gate_base, COUNT(proto_layout_gate_base), NULL,
+        proto_layout_gate_exec_setup, &item_objects[COUNT(item_objects) - 1],
+        sizeof(struct ItemObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_LAYOUT_GATE_EXEC_CASES COUNT(proto_layout_gate_exec_rows)
+#else
+#define PROTO_LAYOUT_GATE_CASES 0
+#define PROTO_LAYOUT_GATE_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_layout_gate_open_done", 0, 0, PROTO_LAYOUT_GATE_CASES, proto_layout_gate_open_done },
+    { "proto_layout_gate_exec", 0, 0, PROTO_LAYOUT_GATE_EXEC_CASES, proto_layout_gate_exec },
+#endif
     { "layout_gate_misc", 0, 0, COUNT(layout_gate_misc_cases), test_layout_gate_misc },
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
     { "layout_gate_check_layout_tiles", layout_gate_check_layout_tiles_cases, layout_gate_check_layout_tiles_cases_expected, COUNT(layout_gate_check_layout_tiles_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(layout_gate_misc_cases) + COUNT(pool_full_cases) + COUNT(layout_gate_check_layout_tiles_cases);
+const u32 c_test_count = PROTO_LAYOUT_GATE_CASES + PROTO_LAYOUT_GATE_EXEC_CASES + COUNT(layout_gate_misc_cases) + COUNT(pool_full_cases) + COUNT(layout_gate_check_layout_tiles_cases);

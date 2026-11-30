@@ -1305,7 +1305,165 @@ static u32 fwx_run(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void frost_walrus_intro_fill_health(struct MainObj*);
+static const struct ProtoPoke proto_walrus_base[] = { PO(id, 57), PO(state, 1), PO(unk5, 2), PO(unk6, 2) };
+static const struct ProtoObjectRow proto_walrus_rows[] = {
+    { PP_CALL(frost_walrus_intro_burst), { PO_STEP(2, 1, 1), PO(unk7C, 5) } },
+    { PP_CALL(frost_walrus_intro_burst), { PO_STEP(2, 0, 1), PO(unk7C, 1) } },
+    { PP_CALL(frost_walrus_intro_fill_health), { PO(unk7E, 1), PO(hp, 0x10) } },
+    { PP_CALL(frost_walrus_intro_fill_health), { PO(unk7E, 2), PO(hp, 0x2F) } },
+};
+static const u32 proto_walrus_expected[][8] = {
+#include "main_57_frost_walrus_intro_burst_proto_expected.inc"
+};
+static void proto_walrus_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->animation_table = (const u8* const*)frost_walrus_animations;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    memset(visual_objects, 0, sizeof(visual_objects));
+}
+static u32 proto_walrus_dialogue(u32 result)
+{
+    return proto_hash(result, &abc_object, sizeof(abc_object));
+}
+static u32 proto_walrus(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_walrus_dialogue;
+    seen = proto_object_case_at(1, row, proto_walrus_rows, proto_walrus_expected, proto_walrus_base,
+        COUNT(proto_walrus_base), NULL, proto_walrus_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_WALRUS_CASES COUNT(proto_walrus_rows)
+
+static const struct ProtoObjectRow proto_walrus_blizzard_rows[] = {
+    { PP_CALL(frost_walrus_blizzard_blow), { PO_STEP(2, 0, 1), PO(unk7C, 1), PO(unk7E, 5) } },
+    { PP_CALL(frost_walrus_blizzard_blow), { PO_STEP(2, 2, 1), PO(unk7C, 0x41), PO(unk7E, 5), PO(unk15, 0) } },
+};
+static const u32 proto_walrus_blizzard_expected[][8] = {
+#include "main_57_frost_walrus_blizzard_proto_expected.inc"
+};
+static u32 proto_walrus_blizzard(u32 row)
+{
+    return proto_object_case_at(2, row, proto_walrus_blizzard_rows, proto_walrus_blizzard_expected, proto_walrus_base,
+        COUNT(proto_walrus_base), NULL, proto_walrus_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WALRUS_BLIZZARD_CASES COUNT(proto_walrus_blizzard_rows)
+#else
+#define PROTO_WALRUS_CASES 0
+#define PROTO_WALRUS_BLIZZARD_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void func_80072628(struct MainObj* self);
+void frost_walrus_intro_start_health_bar(struct MainObj* self);
+void frost_walrus_regrow_start(struct MainObj* self);
+void frost_walrus_regrow_finish(struct MainObj* self);
+#define FW_REGROWING PO(state, 2), PO(unk5, 5), PO(unk6, 1), PO(ext.main_57.tusks_broken, 1), PO(ext.main_57.staggered, 1)
+static const struct ProtoObjectRow proto_walrus_steps_rows[] = {
+    { PP_CALL(func_80072628), { PO(state, 3), PO(unk5, 0), PO(unk42, 0x8004), PO(ext.main_57.tusks_broken, 1), PP(stun_timer, 3) } },
+    { PP_CALL(func_80072628), { PO(state, 3), PO(unk5, 0), PO(unk42, 0x8004), PO(ext.main_57.tusks_broken, 0), PP(stun_timer, 3) } },
+    { PP_CALL(frost_walrus_intro_start_health_bar), { PO(unk7E, 0) } },
+    { PP_CALL(frost_walrus_regrow_start), { PO(state, 2), PO(unk5, 5), PO(unk6, 0) } },
+    { PP_CALL(frost_walrus_regrow_finish), { FW_REGROWING, PO_STEP(2, 0, 0) } },
+};
+#undef FW_REGROWING
+static const u32 proto_walrus_steps_expected[][8] = {
+#include "main_57_frost_walrus_steps_proto_expected.inc"
+};
+static void proto_walrus_steps_setup(void* object, u32 row)
+{
+    proto_walrus_setup(object, row);
+    abc_object.unkC = 0;
+}
+static u32 proto_walrus_steps(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_walrus_dialogue;
+    seen = proto_object_case_at(3, row, proto_walrus_steps_rows, proto_walrus_steps_expected, proto_walrus_base,
+        COUNT(proto_walrus_base), NULL, proto_walrus_steps_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+
+void frost_walrus_death_explode(struct MainObj* self);
+void frost_walrus_stagger_slide(struct MainObj* self);
+static const struct ProtoObjectRow proto_walrus_death_rows[] = {
+    { PP_CALL(frost_walrus_death_explode),
+        { PO(state, 3), PO(unk5, 1), PO(unk7C, 1), PO(unk7E, 0), PO(invincibility_timer, 0x10) } },
+    { PP_CALL(frost_walrus_stagger_slide), { PO(unk5, 0xA), PO(unk6, 1), PO(collision_flags, 1), PO(x_speed, 0x20000) } },
+};
+static const u32 proto_walrus_death_expected[][8] = {
+#include "main_57_frost_walrus_death_proto_expected.inc"
+};
+static void proto_walrus_death_setup(void* object, u32 row)
+{
+    proto_walrus_steps_setup(object, row);
+    memset(visual_objects, 0, sizeof(visual_objects));
+    memset(effect_objects, 0, sizeof(effect_objects));
+}
+static u32 proto_walrus_death(u32 row)
+{
+    return proto_object_case_at(4, row, proto_walrus_death_rows, proto_walrus_death_expected, proto_walrus_base,
+        COUNT(proto_walrus_base), NULL, proto_walrus_death_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+
+static const struct ProtoObjectRow proto_walrus_zero_hit_rows[] = {
+    { PP_CALL(func_80072418),
+        { PO(unk5, 0xA), PO(unk6, 1), PO(collision_flags, 0), PO(x_speed, 0), PO(hp, 0x20),
+            PO(ext.main_57.flash_timer, 0), PP_ENG(cur_character, CHARACTER_ZERO) },
+        PO_HIT },
+};
+static const u32 proto_walrus_zero_hit_expected[][8] = {
+#include "main_57_frost_walrus_zero_hit_proto_expected.inc"
+};
+static void proto_walrus_zero_hit_before(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    u8* table = (u8*)&misc_objects[COUNT(misc_objects) - 3];
+    u32 i;
+    (void)row;
+    for (i = 0; i < 0x40; i += 2)
+        table[i] = 0, table[i + 1] = 1;
+    self->collision_data = (const void*)table;
+    weapon_objects[0].id = 0x19;
+}
+static u32 proto_walrus_zero_hit(u32 row)
+{
+    u32 seen;
+    proto_object_before = proto_walrus_zero_hit_before;
+    seen = proto_object_case_at(5, row, proto_walrus_zero_hit_rows, proto_walrus_zero_hit_expected,
+        proto_walrus_base, COUNT(proto_walrus_base), NULL, proto_walrus_steps_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_before = NULL;
+    return seen;
+}
+#define PROTO_WALRUS_STEPS_CASES \
+    (COUNT(proto_walrus_steps_rows) + COUNT(proto_walrus_death_rows) + COUNT(proto_walrus_zero_hit_rows))
+#else
+#define PROTO_WALRUS_STEPS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_walrus_intro_burst", 0, 0, PROTO_WALRUS_CASES, proto_walrus },
+    { "proto_walrus_blizzard", 0, 0, PROTO_WALRUS_BLIZZARD_CASES, proto_walrus_blizzard },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_walrus_steps", 0, 0, COUNT(proto_walrus_steps_rows), proto_walrus_steps },
+    { "proto_walrus_death", 0, 0, COUNT(proto_walrus_death_rows), proto_walrus_death },
+    { "proto_walrus_zero_hit", 0, 0, COUNT(proto_walrus_zero_hit_rows), proto_walrus_zero_hit },
+#endif
     { "frost_walrus_states", 0, 0, COUNT(frost_walrus_states_cases), test_frost_walrus_states },
     { "frost_floor_archive", frost_floor_archive_cases, frost_floor_archive_cases_expected, COUNT(frost_floor_archive_cases), 0 },
     { "walrus_blizzard_animation_pools", NULL, walrus_blizzard_animation_pools_cases_expected, COUNT(walrus_blizzard_animation_pools_cases_expected), blizzard_case },
@@ -1323,4 +1481,4 @@ const struct CTestGroup c_test_groups[] = {
     { "frost_walrus_state_steps", NULL, NULL, COUNT(fwx_cases), fwx_run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(frost_walrus_states_cases) + COUNT(frost_floor_archive_cases) + COUNT(walrus_blizzard_animation_pools_cases_expected) + COUNT(walrus_charge_tusk_context_cases_expected) + COUNT(walrus_intro_player_boundary_cases_expected) + COUNT(walrus_script_exhaustion_cases_expected) + 1 + 1 + 1 + COUNT(pool_full_cases) + COUNT(hits) * 16 + 12 + 16 + 12 + COUNT(fwx_cases);
+const u32 c_test_count = PROTO_WALRUS_CASES + PROTO_WALRUS_BLIZZARD_CASES + PROTO_WALRUS_STEPS_CASES + COUNT(frost_walrus_states_cases) + COUNT(frost_floor_archive_cases) + COUNT(walrus_blizzard_animation_pools_cases_expected) + COUNT(walrus_charge_tusk_context_cases_expected) + COUNT(walrus_intro_player_boundary_cases_expected) + COUNT(walrus_script_exhaustion_cases_expected) + 1 + 1 + 1 + COUNT(pool_full_cases) + COUNT(hits) * 16 + 12 + 16 + 12 + COUNT(fwx_cases);

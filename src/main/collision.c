@@ -400,6 +400,18 @@ void func_8002C36C(struct PlayerObj* arg0, struct PlayerObj* arg1, s32 slot)
         arg1->wall_climbable = arg0->unk75;
     }
 
+#ifdef VERSION_SATURN_PROTO
+    if (slot == 0)
+        arg0->unk72 = flags;
+    else
+        arg0->unk73 = flags;
+    arg1->unk71 |= flags;
+
+    if (slot == 0)
+        arg0->unk76 = (flags & 0xB) != 0;
+    else
+        arg0->unk77 = (flags & 0xB) != 0;
+#else
     if (slot == 0)
         arg0->unk72 = flags;
     else if (slot == 1)
@@ -414,6 +426,7 @@ void func_8002C36C(struct PlayerObj* arg0, struct PlayerObj* arg1, s32 slot)
         arg0->unk77 = (flags & 0xB) != 0;
     else if (slot == 2)
         arg0->unk78 = (flags & 0xB) != 0;
+#endif
 }
 #else
 void func_8002C36C(struct PlayerObj* arg0, struct PlayerObj* arg1, s32 slot)

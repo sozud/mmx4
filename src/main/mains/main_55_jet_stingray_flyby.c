@@ -28,6 +28,11 @@ extern void (*jet_stingray_flyby_step_funcs[])(struct MainObj*);
 
 // jet_stingray_flyby_init
 
+struct AnimationTable12 {
+    union AnimationStep* entries[DEMO_ALT(12, 10)];
+    s32 count;
+};
+
 extern struct AnimationTable12 jet_stingray_flyby_animations;
 extern struct Unk_unk68 jet_stingray_flyby_attack_box;
 extern struct Unk_unk68 jet_stingray_flyby_hurt_box;
@@ -570,11 +575,6 @@ union AnimationStep jet_stingray_flyby_anim_11[] = {
     { 1, 0, 0, 0x30 },
 };
 #endif
-
-struct AnimationTable12 {
-    union AnimationStep* entries[DEMO_ALT(12, 10)];
-    s32 count;
-};
 
 struct AnimationTable12 jet_stingray_flyby_animations = {
     {

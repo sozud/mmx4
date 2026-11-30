@@ -480,11 +480,100 @@ static u32 test_ice_wall_misc(u32 row)
     return state_run(ice_wall_misc_cases[row], row, &ice_wall_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+struct ProtoChunkRow {
+    u8 above, below;
+};
+static const struct ProtoChunkRow proto_chunk_terrain[] = {
+    { 0x30, 0x31 },
+    { 0x31, 0x30 },
+    { 0x3C, 0x38 },
+    { 0x39, 0x3C },
+    { 0x31, 0x39 },
+};
+static u16 proto_chunk_tiles[2 * 256];
+static u8 proto_chunk_map[3];
+static u8 *proto_chunk_saved_map, *proto_chunk_saved_tiles, *proto_chunk_saved_cells;
+static u8 proto_chunk_saved_width, proto_chunk_saved_height;
+static u16 proto_chunk_saved_size;
+static void proto_chunk_call(void)
+{
+    func_800583B0(&main_objects[PO_SLOT], 0x80, 0x80, 1);
+}
+static const struct ProtoPoke proto_chunk_base[] = { PO(id, 26), PO(state, 1), PO(bg_offset, 1) };
+static const struct ProtoObjectRow proto_chunk_rows[] = {
+    { PP_CALL_NONE(proto_chunk_call) },
+    { PP_CALL_NONE(proto_chunk_call) },
+    { PP_CALL_NONE(proto_chunk_call) },
+    { PP_CALL_NONE(proto_chunk_call) },
+    { PP_CALL_NONE(proto_chunk_call) },
+};
+static const u32 proto_chunk_expected[][8] = {
+#include "main_26_ice_wall_chunks_proto_expected.inc"
+};
+static void proto_chunk_setup(struct MainObj* self, u32 row)
+{
+    u32 i;
+    (void)self;
+    memset(proto_chunk_tiles, 0, sizeof(proto_chunk_tiles));
+    proto_chunk_map[0] = 0;
+    proto_chunk_map[1] = 1;
+    proto_chunk_map[2] = 0;
+    proto_chunk_tiles[256 + 5 * 16 + 8] = 1;
+    proto_chunk_tiles[256 + 11 * 16 + 8] = 2;
+    tile_write_cells[1] = (u32)proto_chunk_terrain[row].above << 24;
+    tile_write_cells[2] = (u32)proto_chunk_terrain[row].below << 24;
+    proto_chunk_saved_map = SP_BG_TILEMAP;
+    proto_chunk_saved_tiles = TEST_BG_TILE_PIXELS;
+    proto_chunk_saved_cells = TEST_BG_TILE_ATTRS;
+    proto_chunk_saved_width = layout_width;
+    proto_chunk_saved_height = layout_height;
+    proto_chunk_saved_size = layout_size;
+    SP_BG_TILEMAP = proto_chunk_map;
+    TEST_BG_TILE_PIXELS = (u8*)proto_chunk_tiles;
+    TEST_BG_TILE_ATTRS = (u8*)tile_write_cells;
+    layout_width = layout_height = 1;
+    layout_size = 1;
+    engine_obj.stage = 2;
+    engine_obj.substage = 1;
+    for (i = 0; i < 3; i++)
+        background_objects[i].x_pos.val = background_objects[i].y_pos.val = 0;
+}
+static u32 proto_chunk_extra(u32 result)
+{
+    result = proto_hash(result, proto_chunk_tiles, sizeof(proto_chunk_tiles));
+    tile_write_cells[1] = tile_write_cells[2] = 0;
+    SP_BG_TILEMAP = proto_chunk_saved_map;
+    TEST_BG_TILE_PIXELS = proto_chunk_saved_tiles;
+    TEST_BG_TILE_ATTRS = proto_chunk_saved_cells;
+    layout_width = proto_chunk_saved_width;
+    layout_height = proto_chunk_saved_height;
+    layout_size = proto_chunk_saved_size;
+    return result;
+}
+static u32 proto_chunks(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_chunk_extra;
+    seen = proto_object_case(2, row, proto_chunk_rows, proto_chunk_expected, proto_chunk_base,
+        COUNT(proto_chunk_base), NULL, proto_chunk_setup);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_CHUNK_CASES COUNT(proto_chunk_rows)
+#else
+#define PROTO_CHUNK_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ice_wall_chunks", 0, 0, PROTO_CHUNK_CASES, proto_chunks },
+#endif
     { "ice_wall_misc", 0, 0, COUNT(ice_wall_misc_cases), test_ice_wall_misc },
     { "func_800583B0", 0, 0, 7, test_func_800583B0 },
     { "ice_wall_break", 0, 0, 4, test_ice_wall_break },
     { "ice_wall_break_dispatch", 0, 0, 4, test_ice_wall_break_dispatch },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ice_wall_misc_cases) + 7 + 4 + 4;
+const u32 c_test_count = PROTO_CHUNK_CASES + COUNT(ice_wall_misc_cases) + 7 + 4 + 4;

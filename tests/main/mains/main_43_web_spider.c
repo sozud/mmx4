@@ -1515,6 +1515,430 @@ static void (*const wsb_cases[])(void) = {
     wsb_death_blink,
     wsb_spiderling_crawl_wait,
 };
+#ifdef VERSION_DEMO
+static const u32 wsb_expected[] = {
+    0x2u,
+    0x7u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x8003u,
+    0x10078u,
+    0x41000000u,
+    0x101u,
+    0x100011u,
+    0x12400000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x3u,
+    0x0u,
+    0x13000000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x1u,
+    0x5u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x101u,
+    0x20005u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x10002u,
+    0x40u,
+    0x24200000u,
+    0x0u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x80000u,
+    0x8F0078u,
+    0x41000000u,
+    0x10002u,
+    0x40u,
+    0x24200000u,
+    0x0u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x80000u,
+    0x8F0078u,
+    0x41000000u,
+    0x10002u,
+    0x40u,
+    0x12E00000u,
+    0x0u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x80000u,
+    0x50078u,
+    0x41000000u,
+    0x10002u,
+    0x2u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x20002u,
+    0xAu,
+    0xA00000u,
+    0x0u,
+    0x10000u,
+    0x0u,
+    0x20u,
+    0x80000u,
+    0x5Fu,
+    0x41000000u,
+    0x10002u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0xFFFF0000u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x61u,
+    0x41000000u,
+    0x102u,
+    0xAu,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x21u,
+    0x80000u,
+    0x77u,
+    0x41000000u,
+    0x102u,
+    0x1u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x3u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x3u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x4000u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x10102u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x38000u,
+    0x0u,
+    0x1Fu,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x20102u,
+    0x8u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x10102u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x38000u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x74u,
+    0x41000000u,
+    0x20102u,
+    0x8u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x2u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x20102u,
+    0x2u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x103u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41410000u,
+    0x103u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41004100u,
+    0x104u,
+    0x1u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x204u,
+    0x14u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x104u,
+    0x14u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x9u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x105u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x105u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x2B00478u,
+    0x41000000u,
+    0x20106u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x206u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x10206u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x10000u,
+    0x800000u,
+    0x5u,
+    0x80000u,
+    0x278u,
+    0x41000000u,
+    0x10206u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x10206u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x8000u,
+    0x800000u,
+    0x0u,
+    0x80000u,
+    0x77u,
+    0x41000000u,
+    0x20206u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x4u,
+    0x0u,
+    0x12C00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x5570u,
+    0x41000000u,
+    0x20102u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x100000u,
+    0x178u,
+    0x41000000u,
+    0x20102u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x200000u,
+    0x78u,
+    0x41000000u,
+    0x6u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x100000u,
+    0x1000178u,
+    0x41000000u,
+    0x10102u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x100000u,
+    0x78u,
+    0x41000000u,
+    0x104u,
+    0x4u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x202u,
+    0x20000u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+    0x3u,
+    0x0u,
+    0xA00000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000u,
+    0x78u,
+    0x41000000u,
+};
+#else
 static const u32 wsb_expected[] = {
     0x2u,
     0x7u,
@@ -1937,6 +2361,7 @@ static const u32 wsb_expected[] = {
     0x78u,
     0x41000000u,
 };
+#endif
 static u32 wsb_run(u32 row)
 {
     return state_run(wsb_cases[row], row, &wsb_expected[row * 10]);
@@ -1960,7 +2385,247 @@ static u32 ws_run(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_web_spin_base[] = { PO(id, 43), PO(state, 2), PO(unk6, 1) };
+static const struct ProtoObjectRow proto_web_spin_rows[] = {
+    { PP_CALL(web_spider_big_web_spin), { PO(unk7, 0) } },
+    { PP_CALL(web_spider_big_web_spin), { PO(unk7, 1), PO_STEP(2, 1, 1) } },
+};
+static const u32 proto_web_spin_expected[][8] = {
+#include "main_43_web_spider_big_web_spin_proto_expected.inc"
+};
+static void proto_web_spin_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->animation_table = (const u8* const*)web_spider_animations;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    memset(visual_objects, 0, sizeof(visual_objects));
+}
+static u32 proto_web_spin(u32 row)
+{
+    return proto_object_case_at(1, row, proto_web_spin_rows, proto_web_spin_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_spin_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_SPIN_CASES COUNT(proto_web_spin_rows)
+
+void web_spider_intro_fill_health(struct MainObj*);
+#define WS_ATTACK(dx) (void (*)(void))(web_spider_attack_web), PP_VOID, (dx)
+static const struct ProtoObjectRow proto_web_intro_rows[] = {
+    { PP_CALL(web_spider_intro_fill_health), { PO_STEP(2, 0, 1) } },
+    { PP_CALL(web_spider_intro_fill_health), { PO_STEP(2, 0, 0), PO(hp, 0x10), PO(unk7C, 1) } },
+    { PP_CALL(web_spider_intro_fill_health), { PO_STEP(2, 0, 0), PO(hp, 0x30) } },
+    { WS_ATTACK(0x10), { PO(unk6, 0), PO(hp, 0x10) } },
+    { WS_ATTACK(-0x10), { PO(unk6, 0), PO(hp, 8) } },
+};
+#undef WS_ATTACK
+static const u32 proto_web_intro_expected[][8] = {
+#include "main_43_web_spider_intro_attack_proto_expected.inc"
+};
+static void proto_web_intro_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    proto_web_spin_setup(object, row);
+    self->x_pos.i.hi += proto_web_intro_rows[row].arg;
+}
+static u32 proto_web_intro(u32 row)
+{
+    return proto_object_case_at(2, row, proto_web_intro_rows, proto_web_intro_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_intro_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_INTRO_CASES COUNT(proto_web_intro_rows)
+
+void web_spider_intro_climb(struct MainObj*);
+void spiderling_fall(struct MainObj*);
+#define WS_FALLING PO(unk2, 1), PO(x_speed, 0x10000), PO(x_accel, 0x800), PO(y_speed, -0x8000), PO(gravity, 0x2000)
+static const struct ProtoObjectRow proto_web_climb_rows[] = {
+    { PP_CALL(web_spider_intro_climb), { PO(on_screen, 0), PO(invincibility_timer, 5) } },
+    { PP_CALL(web_spider_intro_climb), { PO(on_screen, 1), PO_STEP(2, 1, 1), PO(y_speed, -0x10000) } },
+    { PP_CALL(spiderling_fall), { WS_FALLING, PO(collision_flags, 1) } },
+    { PP_CALL(spiderling_fall), { WS_FALLING, PO(collision_flags, 8) } },
+};
+#undef WS_FALLING
+static const u32 proto_web_climb_expected[][8] = {
+#include "main_43_web_spider_climb_proto_expected.inc"
+};
+static u32 proto_web_climb(u32 row)
+{
+    return proto_object_case_at(3, row, proto_web_climb_rows, proto_web_climb_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_spin_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_CLIMB_CASES COUNT(proto_web_climb_rows)
+
+void func_800643B0(struct MainObj*);
+static const struct ProtoObjectRow proto_web_warning_rows[] = {
+    { PP_CALL(web_spider_intro_warning), { PO(unk5, 0), PP(capsule_state, 0) } },
+    { PP_CALL(func_800643B0), { PO(unk5, 4), PO(unk6, 0) } },
+    { PP_CALL(func_800643B0), { PO(unk5, 4), PO(unk6, 1), PO_STEP(2, 0, 0) } },
+};
+static const u32 proto_web_warning_expected[][8] = {
+#include "main_43_web_spider_warning_proto_expected.inc"
+};
+static u32 proto_web_warning_extra(u32 result)
+{
+    return proto_hash(result, &background_objects[0], sizeof(background_objects[0]));
+}
+static u32 proto_web_warning(u32 row)
+{
+    u32 result;
+    proto_object_extra = proto_web_warning_extra;
+    result = proto_object_case_at(4, row, proto_web_warning_rows, proto_web_warning_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_spin_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_extra = NULL;
+    return result;
+}
+#define PROTO_WEB_WARNING_CASES COUNT(proto_web_warning_rows)
+#else
+#define PROTO_WEB_SPIN_CASES 0
+#define PROTO_WEB_INTRO_CASES 0
+#define PROTO_WEB_CLIMB_CASES 0
+#define PROTO_WEB_WARNING_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void func_8006E0B0_demo(struct MainObj* self);
+#define WS_SETUP(active) (void (*)(void))(web_spider_intro_setup), PP_VOID, (active)
+static const struct ProtoObjectRow proto_web_steps_rows[] = {
+    { WS_SETUP(0), { PO(state, 1), PO(unk5, 1) } },
+    { PP_CALL(func_8006E0B0_demo), { PO(unk6, 0), PO(hp, 0x26) } },
+    { PP_CALL(func_8006E0B0_demo), { PO(unk6, 0), PO(hp, 0x25) } },
+};
+#undef WS_SETUP
+static const u32 proto_web_steps_expected[][8] = {
+#include "main_43_web_spider_steps_proto_expected.inc"
+};
+static void proto_web_steps_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    proto_web_spin_setup(object, row);
+    if (proto_web_steps_rows[row].routine == (void (*)(void))web_spider_intro_setup) {
+        memset(effect, 0, sizeof(*effect));
+        effect->active = (u8)proto_web_steps_rows[row].arg;
+        self->ext.main_43.effect = effect;
+    }
+}
+static u32 proto_web_steps(u32 row)
+{
+    return proto_object_case_at(5, row, proto_web_steps_rows, proto_web_steps_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_steps_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_STEPS_CASES COUNT(proto_web_steps_rows)
+
+#define WS_LOW 0x1000
+#define WS_RUN(routine, arg) (void (*)(void))(routine), PP_VOID, (arg)
+static const struct ProtoObjectRow proto_web_drop_rows[] = {
+    { WS_RUN(func_800646EC, 0), { PO(unk7, 0) } },
+    { WS_RUN(func_800646EC, 0), { PO(unk7, 1), PO(unk7C, 5) } },
+    { WS_RUN(func_800646EC, WS_LOW), { PO(unk7, 1), PO(unk7C, 0) } },
+    { WS_RUN(func_800646EC, 0), { PO(unk7, 2), PO(unk7C, 1), PO_STEP(2, 0, 0) } },
+    { WS_RUN(spiderling_crawl, 0x10), { PO(unk2, 1), PO(unk5, 3), PO(unk6, 0), PO_STEP(2, 0, 0) } },
+};
+#undef WS_RUN
+static const u32 proto_web_drop_expected[][8] = {
+#include "main_43_web_spider_drop_proto_expected.inc"
+};
+static void proto_web_drop_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    s32 arg = proto_web_drop_rows[row].arg;
+    proto_web_spin_setup(object, row);
+    if (arg == WS_LOW)
+        self->y_pos.i.hi = background_objects[self->bg_offset].y_pos.i.hi + 0x60;
+    else
+        self->x_pos.i.hi += arg;
+}
+#undef WS_LOW
+static u32 proto_web_drop(u32 row)
+{
+    return proto_object_case_at(6, row, proto_web_drop_rows, proto_web_drop_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_drop_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+
+void web_spider_intro(struct MainObj* self);
+void web_spider_intro_wait(struct MainObj* self);
+void web_spider_shoot_fire(struct AnimatedObj* self);
+void spiderling_run(struct MainObj* self);
+#define WS_EFFECT(routine, active, state) (void (*)(void))(routine), PP_VOID, ((active) | (state) << 8)
+static const struct ProtoObjectRow proto_web_intro_steps_rows[] = {
+    { WS_EFFECT(web_spider_intro, 1, 0), { PO(state, 1), PO(unk5, 1) } },
+    { PP_CALL(web_spider_intro_wait), { PO(unk5, 4), PO(unk7C, 2) } },
+    { PP_CALL(web_spider_intro_wait), { PO(unk5, 4), PO(unk7C, 1) } },
+    { PP_CALL(web_spider_shoot_fire), { PO(unk5, 3), PO(unk6, 2), PO_STEP(2, 0, 0) } },
+    { WS_EFFECT(spiderling_run, 1, 2), { PO(state, 1), PO(unk2, 1), PO(unk5, 3), PO(unk6, 1) } },
+};
+#undef WS_EFFECT
+static const u32 proto_web_intro_steps_expected[][8] = {
+#include "main_43_web_spider_intro_steps_proto_expected.inc"
+};
+static void proto_web_intro_steps_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    s32 arg = proto_web_intro_steps_rows[row].arg;
+    proto_web_spin_setup(object, row);
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(effect, 0, sizeof(*effect));
+    effect->active = (u8)arg;
+    effect->state = (u8)(arg >> 8);
+    self->ext.main_43.effect = effect;
+}
+static u32 proto_web_intro_steps(u32 row)
+{
+    return proto_object_case_at(7, row, proto_web_intro_steps_rows, proto_web_intro_steps_expected,
+        proto_web_spin_base, COUNT(proto_web_spin_base), NULL, proto_web_intro_steps_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_DROP_CASES (COUNT(proto_web_drop_rows) + COUNT(proto_web_intro_steps_rows))
+#else
+#define PROTO_WEB_STEPS_CASES 0
+#define PROTO_WEB_DROP_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_web_defeat_rows[] = {
+    { PP_CALL(func_8006398C),
+        { PO(state, 1), PO(unk5, 6), PO(unk6, 1), PO(unk7, 1), PO_STEP(2, 0, 1), PO(hp, 0), PO(unk42, 0x8123),
+            PO(ext.main_43.flash_timer, 0) } },
+};
+static const u32 proto_web_defeat_expected[][8] = {
+#include "main_43_web_spider_defeat_proto_expected.inc"
+};
+static u32 proto_web_defeat(u32 row)
+{
+    return proto_object_case_at(8, row, proto_web_defeat_rows, proto_web_defeat_expected, proto_web_spin_base,
+        COUNT(proto_web_spin_base), NULL, proto_web_spin_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_WEB_DEFEAT_CASES COUNT(proto_web_defeat_rows)
+#else
+#define PROTO_WEB_DEFEAT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_web_spider_big_web_spin", 0, 0, PROTO_WEB_SPIN_CASES, proto_web_spin },
+    { "proto_web_spider_intro_attack", 0, 0, PROTO_WEB_INTRO_CASES, proto_web_intro },
+    { "proto_web_spider_climb", 0, 0, PROTO_WEB_CLIMB_CASES, proto_web_climb },
+    { "proto_web_spider_warning", 0, 0, PROTO_WEB_WARNING_CASES, proto_web_warning },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_web_spider_steps", 0, 0, PROTO_WEB_STEPS_CASES, proto_web_steps },
+    { "proto_web_spider_drop", 0, 0, COUNT(proto_web_drop_rows), proto_web_drop },
+    { "proto_web_spider_intro_steps", 0, 0, COUNT(proto_web_intro_steps_rows), proto_web_intro_steps },
+    { "proto_web_spider_defeat", 0, 0, PROTO_WEB_DEFEAT_CASES, proto_web_defeat },
+#endif
     { "web_spider_misc", 0, 0, COUNT(web_spider_misc_cases), test_web_spider_misc },
     { "web_spider_fall_states", 0, 0, COUNT(web_spider_fall_states_cases), test_web_spider_fall_states },
     { "spider_interpolation_context", NULL, spider_interpolation_context_cases_expected, COUNT(spider_interpolation_context_cases_expected), interpolate },
@@ -1976,4 +2641,4 @@ const struct CTestGroup c_test_groups[] = {
     { "web_spider_branch_steps", NULL, NULL, COUNT(wsb_cases), wsb_run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(web_spider_misc_cases) + COUNT(web_spider_fall_states_cases) + COUNT(spider_interpolation_context_cases_expected) + COUNT(spider_sweep_context_cases_expected) + COUNT(web_spider_big_web_steps_cases) + COUNT(web_spider_climb_stun_default_cases_expected) + COUNT(web_spider_defeat_check_cases_expected) + COUNT(web_spider_late_steps_cases_expected) + COUNT(web_spider_spawns_cases_expected) + 1 + 1 + COUNT(ws_cases) + COUNT(wsb_cases);
+const u32 c_test_count = PROTO_WEB_DEFEAT_CASES + PROTO_WEB_SPIN_CASES + PROTO_WEB_DROP_CASES + PROTO_WEB_STEPS_CASES + PROTO_WEB_WARNING_CASES + PROTO_WEB_INTRO_CASES + PROTO_WEB_CLIMB_CASES + COUNT(web_spider_misc_cases) + COUNT(web_spider_fall_states_cases) + COUNT(spider_interpolation_context_cases_expected) + COUNT(spider_sweep_context_cases_expected) + COUNT(web_spider_big_web_steps_cases) + COUNT(web_spider_climb_stun_default_cases_expected) + COUNT(web_spider_defeat_check_cases_expected) + COUNT(web_spider_late_steps_cases_expected) + COUNT(web_spider_spawns_cases_expected) + 1 + 1 + COUNT(ws_cases) + COUNT(wsb_cases);

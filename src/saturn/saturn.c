@@ -25,6 +25,12 @@ extern void saturn_exception_vector_10(void);
 static u32 saturn_thread_stacks[SATURN_THREAD_COUNT][4096] __attribute__((aligned(16)));
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+volatile SaturnThread saturn_threads[SATURN_THREAD_COUNT];
+volatile SaturnThread* volatile saturn_current_thread;
+u32 saturn_scheduler_stack_pointer;
+#endif
+
 #define STARTUP_POINT(name) __asm__ volatile(".global _saturn_startup_" #name "\n_saturn_startup_" #name ":" \
                                              :                                                               \
                                              :                                                               \
@@ -32,6 +38,7 @@ static u32 saturn_thread_stacks[SATURN_THREAD_COUNT][4096] __attribute__((aligne
 extern volatile u8 saturn_warm_start, saturn_reset_inhibit, saturn_soft_reset_mode;
 extern volatile u8 saturn_runtime_flag_0, saturn_runtime_flag_1;
 #define CUR_RANDOM (*(volatile u16*)&cur_random)
+#define SATURN_BIOS_CLEAR_SEMAPHORE 0x06000334
 extern u8 _engine_bss_start[], _engine_end[], _retail_bss_start[], _retail_bss_end[];
 extern volatile u16 saturn_warm_buffer[144], saturn_warm_buffer_copy[144];
 extern volatile u16 saturn_low_warm_buffer[144], saturn_runtime_header_words[2048];
@@ -63,6 +70,10 @@ extern void saturn_audio_frame(void), saturn_stream_frame(void), saturn_boot_wor
 
 extern volatile u16 saturn_vdp1_uploaded_pending, saturn_vdp1_phase, saturn_vdp1_submitted_phase;
 extern volatile u16 saturn_sprite_pending;
+#ifdef VERSION_SATURN_PROTO
+extern u16 saturn_vdp1_frame_started;
+u8 cd_stm_init(void);
+#endif
 extern void (*volatile saturn_cd_error_hook)(void);
 
 volatile u8* volatile saturn_runtime_clear_begin[1] = { _retail_bss_start };
@@ -83,8 +94,13 @@ void saturn_threads_init(void)
 {
 #ifndef SATURN_EXPANDED_THREAD_STACKS
     static const u32 stacks[SATURN_THREAD_COUNT] = {
+#ifdef VERSION_SATURN_PROTO
+        0x06009000U, 0x0600A000U, 0x0600A800U,
+        0x0600B000U, 0x0600B800U
+#else
         0x0600A000U, 0x0600B000U, 0x0600B800U,
         0x0600C000U, 0x0600C800U, 0x0600CC00U
+#endif
     };
 #endif
     for (unsigned i = SATURN_THREAD_COUNT; i--;) {
@@ -199,6 +215,13 @@ void saturn_thread_suspend(u32 slot)
     SCHEDULER_POINT(suspend_done);
 }
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_thread_resume(u32 slot)
+{
+    thread_slot(saturn_threads, slot)->state &= ~0x80U;
+    SCHEDULER_POINT(resume_done);
+}
+#else
 void saturn_thread_resume_state(volatile SaturnThread* table, u32 slot)
 {
     thread_slot(table, slot)->state &= ~0x80U;
@@ -209,6 +232,7 @@ void saturn_thread_resume(u32 slot)
     saturn_thread_resume_state(saturn_threads, slot);
     SCHEDULER_POINT(resume_done);
 }
+#endif
 
 void saturn_thread_restart(u32 entry)
 {
@@ -242,8 +266,10 @@ void saturn_main_frame(void)
         if (before > 3)
             break;
     } while (saturn_peripheral_result);
+#ifndef VERSION_SATURN_PROTO
     if (saturn_vdp1_submitted_phase == 1)
         saturn_sprite_pending = 1;
+#endif
     saturn_controller_update();
     if (!saturn_present_inhibit && saturn_vdp1_uploaded_pending)
         saturn_vdp1_present();
@@ -257,7 +283,15 @@ void saturn_main_frame(void)
         else
             saturn_soft_restart();
     }
+#ifdef VERSION_SATURN_PROTO
+    if (saturn_vdp1_frame_started) {
+        saturn_vdp1_frame_started = 0;
+        saturn_sprite_pending = 1;
+    }
+    if (saturn_vdp1_submitted_phase == 1) {
+#else
     if (saturn_vdp1_submitted_phase != 3) {
+#endif
         saturn_audio_frame();
         saturn_threads_run();
         saturn_stream_frame();
@@ -313,6 +347,9 @@ void saturn_platform_initialize(void)
     startup_interrupt_mask(0);
     saturn_scu_dma_initialize();
     saturn_cd_initialize();
+#ifdef VERSION_SATURN_PROTO
+    cd_stm_init();
+#endif
     saturn_video_initialize();
     saturn_video_configure(0, 1, 0);
     saturn_video_start();
@@ -324,11 +361,15 @@ void saturn_platform_initialize(void)
 
 void saturn_runtime_initialize(void)
 {
+#ifndef VERSION_SATURN_PROTO
     u16 random = 0;
+#endif
     if (saturn_warm_start) {
         for (unsigned i = 0; i < 144; ++i)
             saturn_low_warm_buffer[i] = saturn_warm_buffer[i];
+#ifndef VERSION_SATURN_PROTO
         random = CUR_RANDOM;
+#endif
     }
     volatile u8* p = *saturn_platform_clear_begin;
     while ((u32)p < (u32)*saturn_platform_clear_end)
@@ -336,8 +377,16 @@ void saturn_runtime_initialize(void)
     p = *saturn_runtime_clear_begin;
     while ((u32)p < (u32)*saturn_runtime_clear_end)
         *p++ = 0;
+#ifdef VERSION_SATURN_PROTO
+    for (unsigned i = 0; i < 128; ++i)
+        (*(void (**)(u32))SATURN_BIOS_CLEAR_SEMAPHORE)(i);
+#else
     for (unsigned i = 0; i < 2048; ++i)
         saturn_runtime_header_words[i] = 0;
+#endif
+#ifdef VERSION_SATURN_PROTO
+    saturn_reset_inhibit = 1;
+#else
     if (!saturn_warm_start) {
         CUR_RANDOM = 0x0D37;
         saturn_reset_inhibit = 1;
@@ -345,6 +394,7 @@ void saturn_runtime_initialize(void)
         saturn_reset_inhibit = 0;
         CUR_RANDOM = random;
     }
+#endif
     saturn_runtime_flag_0 = 0;
     STARTUP_POINT(runtime_first);
     saturn_runtime_flag_1 = 0;

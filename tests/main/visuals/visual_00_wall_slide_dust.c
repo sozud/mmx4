@@ -78,8 +78,33 @@ static u32 test_slide(u32 row)
     return object_run(slide_cases[row], row, &slide_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define WS(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_slide_base[] = { WS(id, 0), WS(state, 1) };
+static const struct ProtoObjectRow proto_slide_rows[] = {
+    { PP_CALL(wall_slide_dust_update), { WS(animation_step.packed, 2u << 24 | 1u << 8), PP(controlling_clone, 0), PP(unk5, 0x35), PP(unk6, 0), PP(unk2, 0), PP(unk15, 0) } },
+};
+#undef WS
+static const u32 proto_slide_expected[][8] = {
+#include "visual_00_wall_slide_dust_proto_expected.inc"
+};
+static u32 proto_slide(u32 row)
+{
+    return proto_object_case_at(1, row, proto_slide_rows, proto_slide_expected, proto_slide_base,
+        COUNT(proto_slide_base), NULL, NULL, &visual_objects[COUNT(visual_objects) - 1],
+        sizeof(struct VisualObj), COUNT(main_objects), 0);
+}
+#define PROTO_SLIDE_CASES COUNT(proto_slide_rows)
+#else
+#define PROTO_SLIDE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_wall_slide_dust", 0, 0, PROTO_SLIDE_CASES, proto_slide },
+#endif
     { "wall_slide_dust_states", 0, 0, COUNT(slide_cases), test_slide },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(slide_cases);
+const u32 c_test_count = PROTO_SLIDE_CASES + COUNT(slide_cases);

@@ -592,7 +592,68 @@ static u32 stage_start(u32 row)
 #define STAGE_CASES 8
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_80030F60_demo(struct EngineObj* arg0);
+void func_8001F968(struct EngineObj* arg0);
+void func_8002E698(struct EngineObj* arg0);
+void character_select_state_6(struct EngineObj* arg0);
+void func_80020464(struct EngineObj* arg0);
+void func_80020060(struct EngineObj* arg0);
+#define PE_TRANSITION 0x100
+#define PE_PAD_A 0x200
+#define PE_QUEUE_BUSY 0x400
+#define PE(fn, arg) (void (*)(void))(fn), PP_VOID, (arg)
+static const struct ProtoObjectRow proto_engine_rows[] = {
+    { PE(func_8001FC20, 0), { PP_ENG(unk42, 1), PP_ENG(unk1E, 0), PP_ENG(state, 5) } },
+    { PE(func_80030F60_demo, 0), { PP_ENG(unk4, 1) } },
+    { PE(func_8001F968, PE_PAD_A), { PP_ENG(unk1, 1) } },
+    { PE(func_8002E698, PE_QUEUE_BUSY), { PP_ENG(unk1, 1) } },
+    { PE(character_select_state_6, PE_TRANSITION), { PP_ENG(unk1, 6) } },
+    { PE(func_80020464, PE_TRANSITION), { PP_ENG(unk1, 0) } },
+    { PE(func_80020060, 0), { PP_ENG(unk1, 1), PP_ENG(unkF, -1), PP_ENG(unk42, 0) } },
+};
+#undef PE
+static const u32 proto_engine_expected[][8] = {
+#include "102FC_proto_stage_engine_expected.inc"
+};
+static struct EngineObj proto_engine_copy;
+static void proto_engine_setup(void* object, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_engine_rows[row];
+    u32 i;
+    *(struct EngineObj*)object = proto_engine_copy;
+    for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+        proto_poke(&r->pokes[i]);
+    main_bss_state.transition.active = (r->arg & PE_TRANSITION) != 0;
+    saturn_pad_pressed = r->arg & PE_PAD_A ? 0x200 : 0;
+    saturn_archive_queue_busy = (r->arg & PE_QUEUE_BUSY) != 0;
+    for (i = 0; i < COUNT(background_objects); i++)
+        memset(&background_objects[i], 0x5A, sizeof(background_objects[i]));
+}
+static u32 proto_engine_extra(u32 result)
+{
+    return proto_hash(result, background_objects, sizeof(background_objects));
+}
+static u32 proto_stage_engine(u32 row)
+{
+    u32 seen;
+    proto_engine_copy = engine_obj;
+    proto_object_extra = proto_engine_extra;
+    seen = proto_object_case_at(1, row, proto_engine_rows, proto_engine_expected, NULL, 0, NULL, proto_engine_setup,
+        &engine_obj, sizeof(struct EngineObj), COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_STAGE_ENGINE_CASES COUNT(proto_engine_rows)
+#else
+#define PROTO_STAGE_ENGINE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_engine", 0, 0, PROTO_STAGE_ENGINE_CASES, proto_stage_engine },
+#endif
     { "stage_exit_states", 0, 0, COUNT(stage_exit_states_cases), test_stage_exit_states },
     { "engine_outcome_transition_context", NULL, engine_outcome_transition_context_cases_expected, COUNT(engine_outcome_transition_context_cases_expected), outcome_case },
     { "func_8001FDBC", 0, 0, 3, test_func_8001FDBC },
@@ -609,4 +670,4 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(stage_exit_states_cases) + COUNT(engine_outcome_transition_context_cases_expected) + 3 + 4 + 3 + FORTRESS_CASES + STAGE_CASES;
+const u32 c_test_count = PROTO_STAGE_ENGINE_CASES + COUNT(stage_exit_states_cases) + COUNT(engine_outcome_transition_context_cases_expected) + 3 + 4 + 3 + FORTRESS_CASES + STAGE_CASES;

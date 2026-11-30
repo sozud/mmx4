@@ -359,7 +359,106 @@ static u32 soft_reset(u32 row)
 #define PSX_CASES 0
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+void func_80012854(s32);
+#define PROTO_THREADS ((volatile u32*)0x0600B804)
+#define PROTO_THREAD_CURRENT (*(volatile u32* volatile*)0x0600B87C)
+static u32 proto_thread_kill(u32 row)
+{
+    static const u32 expected[][8] = {
+#include "2824_thread_kill_proto_expected.inc"
+    };
+    static u32 saved[5 * 6];
+    volatile u32* saved_current = PROTO_THREAD_CURRENT;
+    u32 seen[8], i, hash = 0;
+    for (i = 0; i < 5 * 6; i++)
+        saved[i] = PROTO_THREADS[i];
+    PROTO_THREAD_CURRENT = &PROTO_THREADS[0];
+    for (i = 0; i < 6; i++)
+        PROTO_THREADS[6 + i] = 0x1110 + i;
+    PROTO_THREADS[6] = row == 0 ? 0 : 2;
+    func_80012854(1);
+    for (i = 0; i < 6; i++)
+        seen[i] = PROTO_THREADS[6 + i];
+    for (i = 0; i < 5 * 6; i++)
+        if (i < 6 || i >= 12)
+            hash = hash * 31 + (PROTO_THREADS[i] ^ saved[i]);
+    seen[6] = hash;
+    seen[7] = (u32)((volatile u8*)PROTO_THREAD_CURRENT - (volatile u8*)PROTO_THREADS);
+    for (i = 0; i < 5 * 6; i++)
+        PROTO_THREADS[i] = saved[i];
+    PROTO_THREAD_CURRENT = saved_current;
+    return c_test_observe(0, row, seen, expected[row], 8);
+}
+
+void saturn_thread_kill_all(void);
+static u32 proto_thread_kill_all(u32 row)
+{
+    static const u32 expected[][7] = {
+#include "2824_thread_kill_all_proto_expected.inc"
+    };
+    static const u32 states[5] = { 1, 0, 2, 0x82, 1 };
+    static u32 saved[5 * 6];
+    volatile u32* saved_current = PROTO_THREAD_CURRENT;
+    u32 seen[7], i, hash = 1;
+    for (i = 0; i < 5 * 6; i++)
+        saved[i] = PROTO_THREADS[i];
+    PROTO_THREAD_CURRENT = &PROTO_THREADS[0];
+    for (i = 0; i < 5 * 6; i++)
+        PROTO_THREADS[i] = i % 6 == 0 ? states[i / 6] : 0x2220 + i;
+    saturn_thread_kill_all();
+    for (i = 0; i < 5; i++)
+        seen[i] = PROTO_THREADS[i * 6] ^ (i + 1) << 16;
+    for (i = 0; i < 5 * 6; i++)
+        if (i % 6 != 0)
+            hash = hash * 31 + (PROTO_THREADS[i] ^ (0x2220 + i));
+    seen[5] = hash;
+    seen[6] = (u32)((volatile u8*)PROTO_THREAD_CURRENT - (volatile u8*)PROTO_THREADS);
+    for (i = 0; i < 5 * 6; i++)
+        PROTO_THREADS[i] = saved[i];
+    PROTO_THREAD_CURRENT = saved_current;
+    return c_test_observe(1, row, seen, expected[row], 7);
+}
+
+void saturn_thread_resume(u32 slot);
+static u32 proto_thread_resume(u32 row)
+{
+    static const u32 expected[][6] = {
+#include "2824_thread_resume_proto_expected.inc"
+    };
+    static const u32 states[5] = { 0x81, 0x80, 0x82, 0x10382, 0x83 };
+    static u32 saved[5 * 6];
+    u32 seen[6], i, hash = 1;
+    for (i = 0; i < 5 * 6; i++)
+        saved[i] = PROTO_THREADS[i];
+    for (i = 0; i < 5 * 6; i++)
+        PROTO_THREADS[i] = i % 6 == 0 ? states[i / 6] : 0x3330 + i;
+    saturn_thread_resume(3);
+    for (i = 0; i < 5; i++)
+        seen[i] = PROTO_THREADS[i * 6];
+    for (i = 0; i < 5 * 6; i++)
+        if (i % 6 != 0)
+            hash = hash * 31 + (PROTO_THREADS[i] ^ (0x3330 + i));
+    seen[5] = hash;
+    for (i = 0; i < 5 * 6; i++)
+        PROTO_THREADS[i] = saved[i];
+    return c_test_observe(2, row, seen, expected[row], 6);
+}
+#define PROTO_THREAD_KILL_CASES 2
+#define PROTO_THREAD_KILL_ALL_CASES 1
+#define PROTO_THREAD_RESUME_CASES 1
+#else
+#define PROTO_THREAD_KILL_CASES 0
+#define PROTO_THREAD_KILL_ALL_CASES 0
+#define PROTO_THREAD_RESUME_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_thread_kill", 0, 0, PROTO_THREAD_KILL_CASES, proto_thread_kill },
+    { "proto_thread_kill_all", 0, 0, PROTO_THREAD_KILL_ALL_CASES, proto_thread_kill_all },
+    { "proto_thread_resume", 0, 0, PROTO_THREAD_RESUME_CASES, proto_thread_resume },
+#endif
 #ifndef MMX4_SATURN
     { "real_input_decoder_secondary_disconnect_digital_opposite_axes_and_pressed_edges", NULL, NULL, 1, packets },
     { "real_new_game_menu_worker_starts_engine_slot1_then_exits", NULL, NULL, 1, handoff },
@@ -370,4 +469,4 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = PSX_CASES;
+const u32 c_test_count = PROTO_THREAD_KILL_CASES + PROTO_THREAD_KILL_ALL_CASES + PROTO_THREAD_RESUME_CASES + PSX_CASES;

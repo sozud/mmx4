@@ -36,7 +36,12 @@ extern s16 saturn_color_offset_saved[];
 
 extern u8 saturn_engine_bytes[];
 extern u8 saturn_loading_resource[];
-static void loading_palette(void);
+#ifdef VERSION_SATURN_PROTO
+#define LOADING_PALETTE_LINKAGE
+#else
+#define LOADING_PALETTE_LINKAGE static
+#endif
+LOADING_PALETTE_LINKAGE void loading_palette(void);
 void saturn_vdp1_begin_group(u32 group);
 void saturn_vdp1_end_group(void);
 void saturn_thread_exit(void);
@@ -44,7 +49,7 @@ extern u8 saturn_archive_indicator_state;
 void saturn_thread_kill(u32 slot);
 extern u8 saturn_archive_queue_busy;
 
-static void loading_palette(void)
+LOADING_PALETTE_LINKAGE void loading_palette(void)
 {
     u16* source = (u16*)(saturn_loading_resource + *(u32*)(saturn_loading_resource + 4));
     volatile u16* destination = LOADING_PALETTE_CRAM;
@@ -181,7 +186,11 @@ void saturn_archive_start_indicator(void)
 {
     saturn_archive_indicator_state = 0;
     saturn_thread_kill(3);
+#ifdef VERSION_SATURN_PROTO
+    saturn_thread_create(3, (u32)saturn_loading_indicator_thread);
+#else
     saturn_thread_create(4, (u32)saturn_loading_indicator_thread);
+#endif
 }
 
 void saturn_loading_indicator_thread(void)

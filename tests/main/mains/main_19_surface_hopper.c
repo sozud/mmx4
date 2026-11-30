@@ -427,7 +427,7 @@ static u32 surface_hopper_launched_run(u32 mode, u32 observation)
     same(misc_objects, want_miscs, sizeof(want_miscs));
     for (i = 1; i < COUNT(weapon_objects); i++)
         assert(!weapon_objects[i].active);
-    assert(SPIKE_IMMUNE(g_Player) == 1 && engine_obj.stage == 5);
+    assert(SPIKE_IMMUNE(g_Player) == C_TEST_SPIKE_IMMUNE_ON && engine_obj.stage == 5);
     x = (u16)weapon_objects[0].x_pos.i.hi;
     y = ((u16*)&weapon_objects[0].unk80)[0];
     if (observation == 0)
@@ -1997,7 +1997,64 @@ static u32 test_surface_hopper_stale_step(u32 row)
 }
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#include "support/proto_terrain.h"
+static const struct Unk_unk68 proto_hopper_near_box = { -16, -16, 32, 32 };
+static const struct ProtoPoke proto_hopper_near_base[] = {
+    PO(id, 19),
+    PO(state, 1),
+    PO(unk5, 2),
+    PO(unk6, 1),
+    PO(unk15, PLAYER_FACING_RIGHT),
+    PO_STEP(2, 0, 0xFF),
+    PO(unk7C, 0x3C),
+    PO(ext.main_19.animation_index, 0),
+    PO(ext.main_19.unk80, 1),
+    PO(ext.main_19.unk84, 0x50),
+    PO(ext.main_19.unk86, 0x80),
+    PO(ext.main_19.unk88, 0x60),
+    PO(ext.main_19.unk8A, 0x15),
+    PO(x_pos.i.hi, 0x80),
+    PO(y_pos.i.hi, 0x60),
+    PO(x_speed, 0),
+    PO(y_speed, 0),
+};
+static const struct ProtoObjectRow proto_hopper_near_rows[] = {
+    { PP_CALL(func_80052E94), { PP(x_pos.i.hi, 0), PP(y_pos.i.hi, 0x60) } },
+    { PP_CALL(func_80052E94), { PP(x_pos.i.hi, 0x180), PP(y_pos.i.hi, 0x60) } },
+};
+static const u32 proto_hopper_near_expected[][8] = {
+#include "main_19_surface_hopper_near_proto_expected.inc"
+};
+static void proto_hopper_near_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    proto_terrain(0x38, SHAPED_COLUMNS_FROM(11));
+    shaped_tiles[1][9][8] = 1;
+    SP_CUR_MAIN_OBJ = self;
+    self->bg_offset = 0;
+    self->terrain_box = (struct Unk_unk68*)&misc_objects[COUNT(misc_objects) - 1];
+    *self->terrain_box = proto_hopper_near_box;
+    self->unk18.val = self->x_pos.val;
+    self->unk1C.val = self->y_pos.val;
+}
+static u32 proto_hopper_near(u32 row)
+{
+    return proto_object_case_at(2, row, proto_hopper_near_rows, proto_hopper_near_expected, proto_hopper_near_base,
+        COUNT(proto_hopper_near_base), NULL, proto_hopper_near_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_HOPPER_NEAR_CASES COUNT(proto_hopper_near_rows)
+#else
+#define PROTO_HOPPER_NEAR_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_hopper_near", 0, 0, PROTO_HOPPER_NEAR_CASES, proto_hopper_near },
+#endif
     { "surface_hopper_states", 0, 0, COUNT(surface_hopper_states_cases), test_surface_hopper_states },
     { "hopper_aim_edges", NULL, hopper_aim_edges_cases_expected, COUNT(hopper_aim_edges_cases_expected), hopper_aim_edges_cases_row },
     { "hopper_launch_binding", NULL, hopper_launch_binding_cases_expected, COUNT(hopper_launch_binding_cases_expected), launch_case },
@@ -2014,7 +2071,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(surface_hopper_states_cases) + COUNT(hopper_aim_edges_cases_expected) + COUNT(hopper_launch_binding_cases_expected) + COUNT(surface_hopper_crawl_cases_expected) + COUNT(surface_hopper_launched_cases_expected) + COUNT(wall_crawler_turn_cases_expected) + 3 + 6 + 2 + 2 + COUNT(surface_hopper_terrain_cases)
+const u32 c_test_count = PROTO_HOPPER_NEAR_CASES + COUNT(surface_hopper_states_cases) + COUNT(hopper_aim_edges_cases_expected) + COUNT(hopper_launch_binding_cases_expected) + COUNT(surface_hopper_crawl_cases_expected) + COUNT(surface_hopper_launched_cases_expected) + COUNT(wall_crawler_turn_cases_expected) + 3 + 6 + 2 + 2 + COUNT(surface_hopper_terrain_cases)
 #ifdef MMX4_PC
     + 2
 #endif

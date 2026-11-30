@@ -81,9 +81,43 @@ static u32 flash_start_second(void)
 static const CTestCase web_flash_start_cases[] = { flash_start_second };
 static const u32 web_flash_start_cases_expected[] = { 0x01001501u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define WF(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_flash_base[] = { WF(id, 20) };
+static const struct ProtoObjectRow proto_flash_rows[] = {
+    { PP_CALL(web_flash_update), { WF(state, 0), WF(unk2, 0), WF(unk54, 7) } },
+};
+#undef WF
+static const u32 proto_flash_expected[][8] = {
+#include "visual_20_web_flash_proto_expected.inc"
+};
+static void proto_flash_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->animation_table = (const u8* const*)web_spider_animations;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_flash(u32 row)
+{
+    return proto_object_case_at(1, row, proto_flash_rows, proto_flash_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, proto_flash_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_FLASH_CASES COUNT(proto_flash_rows)
+#else
+#define PROTO_FLASH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_web_flash_start", 0, 0, PROTO_FLASH_CASES, proto_flash },
+#endif
     { "web_flash_start", web_flash_start_cases, web_flash_start_cases_expected, COUNT(web_flash_start_cases), 0 },
     { "web_flash_pointer_views", NULL, web_flash_pointer_views_cases_expected, COUNT(web_flash_pointer_views_cases_expected), flash_case },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(web_flash_pointer_views_cases_expected) + COUNT(web_flash_start_cases);
+const u32 c_test_count = PROTO_FLASH_CASES + COUNT(web_flash_pointer_views_cases_expected) + COUNT(web_flash_start_cases);

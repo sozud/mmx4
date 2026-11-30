@@ -27,6 +27,9 @@ void breakable_wall_update(struct ItemObj* arg0)
 extern union AnimationStep* falling_rock_d_animations[];
 extern u8 breakable_wall_hit_box[4];
 extern struct Unk_unk68 D_80108684[];
+#ifdef VERSION_DEMO
+extern union AnimationStep D_80105FF0[];
+#endif
 #if defined(MMX4_PC) || defined(MMX4_SATURN)
 void func_800BE9E8(struct ItemObj* self);
 extern union AnimationStep* falling_rock_d_animations[];
@@ -46,7 +49,11 @@ void func_800BE9E8(struct ItemObj* self)
     self->unk50 = NULL;
     self->unk68 = NULL;
     self->unk54 = breakable_wall_hit_box;
+#ifdef VERSION_DEMO
+    self->unk58 = (const u8*)D_80105FF0;
+#else
     self->unk58 = (const u8*)D_80108684;
+#endif
     self->x_vel.val = 0;
     self->y_vel.val = 0;
     self->unk28 = 0;

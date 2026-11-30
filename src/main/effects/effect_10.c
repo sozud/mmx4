@@ -49,7 +49,11 @@ void func_800B7EE8(struct EffectObj* arg0)
             if (engine_obj.substage != 0) {
                 if (active != 3 && active != 6)
                     func_8001540C(6, SATURN_SOUND_ZONE_SLOT, NULL);
+#ifdef VERSION_SATURN_PROTO
+            } else {
+#else
             } else if (active == 1 || active == 8) {
+#endif
                 func_8001540C(6, SATURN_SOUND_ZONE_SLOT, NULL);
             }
             arg0->ext.unk_effect.unk14 = active & ~bit;

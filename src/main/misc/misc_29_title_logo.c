@@ -14,7 +14,7 @@ void title_logo_fade_start(struct MiscObj* arg0);
 void title_logo_fade_palette(struct MiscObj* arg0);
 void title_logo_sparkle(struct MiscObj* arg0);
 
-#ifdef VERSION_JP
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
 #define TITLE_FADE_X 120
 #define TITLE_SPARKLE_X 216
 #define TITLE_PALETTE_WORDS 24

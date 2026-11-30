@@ -728,7 +728,72 @@ static u32 test_item_carrier_states(u32 row)
     return object_run(item_carrier_states_cases[row], row, &item_carrier_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define CARRIER_LOW(held, energy)                                                       \
+    {                                                                                   \
+        PP(hp, 8), PP_ENG(max_hp, 0x20), PP(weapon, held), PP(weapon_energy[1], energy) \
+    }
+static const struct ProtoPoke proto_carrier_base[] = {
+    PO(id, 2),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_carrier_rows[] = {
+    { PP_CALL(func_80042950), CARRIER_LOW(1, 0x10) },
+    { PP_CALL(func_80042950), CARRIER_LOW(1, 5) },
+};
+#undef CARRIER_LOW
+static const u32 proto_carrier_expected[][8] = {
+#include "main_02_item_carrier_choice_proto_expected.inc"
+};
+static u32 proto_carrier(u32 row)
+{
+    return proto_object_case(1, row, proto_carrier_rows, proto_carrier_expected, proto_carrier_base,
+        COUNT(proto_carrier_base), NULL, NULL);
+}
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_carrier_hit_rows[] = {
+    { PP_CALL(func_80042A48), { PP(x_pos.i.hi, 0x180) } },
+    { PP_CALL(func_80042AFC), { PO(hp, 1), PO(unk2, 0), PO(unk5, 1) } },
+};
+static const u32 proto_carrier_hit_expected[][8] = {
+#include "main_02_item_carrier_hit_proto_expected.inc"
+};
+static void proto_carrier_hit_setup(struct MainObj* self, u32 row)
+{
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    if (row == 0)
+        return;
+    box[0] = box[1] = -2;
+    box[2] = box[3] = 4;
+    weapon_objects[0].active = 1;
+    weapon_objects[0].id = 0;
+    weapon_objects[0].unk50 = (const u8*)box;
+    weapon_objects[0].x_pos.val = self->x_pos.val;
+    weapon_objects[0].y_pos.val = self->y_pos.val - 0x200000;
+}
+static u32 proto_carrier_hit(u32 row)
+{
+    return proto_object_case(2, row, proto_carrier_hit_rows, proto_carrier_hit_expected, proto_carrier_base,
+        COUNT(proto_carrier_base), func_80042A48, proto_carrier_hit_setup);
+}
+#define PROTO_CARRIER_CASES (COUNT(proto_carrier_rows) + COUNT(proto_carrier_hit_rows))
+#else
+#define PROTO_CARRIER_CASES COUNT(proto_carrier_rows)
+#endif
+#else
+#define PROTO_CARRIER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_item_carrier_choice", 0, 0, COUNT(proto_carrier_rows), proto_carrier },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_item_carrier_hit", 0, 0, COUNT(proto_carrier_hit_rows), proto_carrier_hit },
+#endif
     { "item_carrier_states", 0, 0, COUNT(item_carrier_states_cases), test_item_carrier_states },
     { "carrier_energy_priority", carrier_energy_priority_cases, carrier_energy_priority_cases_expected, COUNT(carrier_energy_priority_cases), 0 },
     { "func_80042950", 0, 0, 2, test_func_80042950 },
@@ -738,4 +803,4 @@ const struct CTestGroup c_test_groups[] = {
     { "item_carrier_leave_up", 0, 0, 3, test_item_carrier_leave_up },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(item_carrier_states_cases) + COUNT(carrier_energy_priority_cases) + 2 + 1 + 1 + 3 + 3;
+const u32 c_test_count = PROTO_CARRIER_CASES + COUNT(item_carrier_states_cases) + COUNT(carrier_energy_priority_cases) + 2 + 1 + 1 + 3 + 3;

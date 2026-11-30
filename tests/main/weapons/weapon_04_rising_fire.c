@@ -382,7 +382,45 @@ static const CTestCase rising_fire_flight_cases[] = {
 };
 static const u32 rising_fire_flight_cases_expected[] = { 0x40C10101u, 0x00C80003u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_80095254(struct WeaponObj*);
+void rising_fire_draw(struct WeaponObj*);
+#define RF(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoPoke proto_rise_base[] = { RF(id, 4) };
+static const struct ProtoObjectRow proto_rise_rows[] = {
+    { PP_CALL(func_80095254), { RF(unk2, 0), PP(unk15, 0) } },
+    { PP_CALL(func_80095254), { RF(unk2, 1), PP(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(rising_fire_draw), { RF(unk2, 0), PP(unk15, 0) } },
+};
+#undef RF
+static const u32 proto_rise_expected[][8] = {
+#include "weapon_04_rising_fire_spawn_proto_expected.inc"
+};
+static void proto_rise_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    if (proto_rise_rows[row].routine != (void (*)(void))rising_fire_draw)
+        return;
+    func_80095254(self);
+    self->previous_animation_index = 0xFF;
+    self->on_screen = 0;
+}
+static u32 proto_rise(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rise_rows, proto_rise_expected, proto_rise_base,
+        COUNT(proto_rise_base), NULL, proto_rise_setup, &weapon_objects[COUNT(weapon_objects) - 1],
+        sizeof(struct WeaponObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_RISE_CASES COUNT(proto_rise_rows)
+#else
+#define PROTO_RISE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_rising_fire_spawn", 0, 0, PROTO_RISE_CASES, proto_rise },
+#endif
 #ifndef VERSION_DEMO
     { "rising_fire_charged_states", 0, 0, COUNT(rising_fire_charged_states_cases), test_rising_fire_charged_states },
 #endif
@@ -397,7 +435,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = CHARGED_STATES + COUNT(rising_fire_disable_state_cases) + 38 + CANCEL_CASES + 31 + COUNT(rising_fire_flight_cases)
+const u32 c_test_count = PROTO_RISE_CASES + CHARGED_STATES + COUNT(rising_fire_disable_state_cases) + 38 + CANCEL_CASES + 31 + COUNT(rising_fire_flight_cases)
 #ifdef MMX4_SATURN
     - 38 - 31
 #endif

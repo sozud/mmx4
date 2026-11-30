@@ -556,11 +556,52 @@ static u32 break_effects(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_dozer_base[] = { PO(id, 6), PO(state, 1), PO(unk5, 2) };
+static const struct ProtoObjectRow proto_dozer_rows[] = {
+    { PP_CALL(bulldozer_check_fall), { PO(air_state, 0), PO(collision_flags, 0), PO(x_speed, 0x10000) } },
+};
+static const u32 proto_dozer_expected[][8] = {
+#include "main_06_bulldozer_fall_proto_expected.inc"
+};
+static u32 proto_dozer(u32 row)
+{
+    return proto_object_case(1, row, proto_dozer_rows, proto_dozer_expected, proto_dozer_base,
+        COUNT(proto_dozer_base), NULL, NULL);
+}
+#define PROTO_DOZER_CASES COUNT(proto_dozer_rows)
+
+void bulldozer_cleanup(struct MainObj* self);
+void bulldozer_charge(struct MainObj* self);
+static const struct ProtoObjectRow proto_dozer_exec_rows[] = {
+    { PP_CALL(bulldozer_cleanup), { PO(state, 2) } },
+    { PP_CALL(bulldozer_charge), { PO(unk5, 3), PO(unk6, 0), PO(unk15, PLAYER_FACING_RIGHT), PO(ext.main_6.armor_broken, 0) } },
+};
+static const u32 proto_dozer_exec_expected[][8] = {
+#include "main_06_bulldozer_exec_proto_expected.inc"
+};
+static u32 proto_dozer_exec(u32 row)
+{
+    return proto_object_case_at(2, row, proto_dozer_exec_rows, proto_dozer_exec_expected, proto_dozer_base,
+        COUNT(proto_dozer_base), (void (*)(void*))func_80046B80, NULL,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_DOZER_EXEC_CASES COUNT(proto_dozer_exec_rows)
+#else
+#define PROTO_DOZER_CASES 0
+#define PROTO_DOZER_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_bulldozer_fall", 0, 0, PROTO_DOZER_CASES, proto_dozer },
+    { "proto_bulldozer_exec", 0, 0, PROTO_DOZER_EXEC_CASES, proto_dozer_exec },
+#endif
     { "bulldozer_states", 0, 0, COUNT(bulldozer_states_cases), test_bulldozer_states },
     { "bulldozer_fall_1", 0, 0, 1, test_bulldozer_fall_1 },
     { "func_80046C8C", 0, 0, 1, test_func_80046C8C },
     { "armor_core_break_facing_explosion_positions_and_far_cleanup", NULL, NULL, 24, break_effects },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(bulldozer_states_cases) + 1 + 1 + 24;
+const u32 c_test_count = PROTO_DOZER_CASES + PROTO_DOZER_EXEC_CASES + COUNT(bulldozer_states_cases) + 1 + 1 + 24;

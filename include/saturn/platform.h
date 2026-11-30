@@ -18,7 +18,11 @@ static inline void _builtin_set_cr(u32 sr)
 #define SATURN_SOUND_SEQUENCES 8
 #define SATURN_SOUND_SLOT_BYTES 16
 #define SATURN_SOUND_REQUEST_MASK 31
+#ifdef VERSION_SATURN_PROTO
+#define SATURN_SOUND_EFFECT_COUNT 0x175
+#else
 #define SATURN_SOUND_EFFECT_COUNT 0x207
+#endif
 
 struct SaturnSoundStatus {
     u16 command;
@@ -455,5 +459,29 @@ void saturn_draw_quad(u8* quad);
 void saturn_sprite_draw_object(u8* object);
 void saturn_sprite_draw_player(void);
 void saturn_sprite_draw_overlay(void);
+
+#ifdef VERSION_SATURN_PROTO
+#define SATURN_MOVIE_WORK_BYTES 0x41CC
+#define SATURN_MOVIE_RING_BYTES 0x34800
+#define SATURN_MOVIE_DECODE_BYTES 0x46000
+union SaturnWorkArea {
+    struct {
+        u8 work_0[0x1000];
+        u8 work_1[0x20000];
+        u8 work_2[0x8000];
+        u32 graphics_offsets[16];
+        s32 weapon_get_palettes[0x2000 / 4];
+        u8 player_sprite_frames[0xA000];
+        u8 background_work[0xA000];
+        u32 background_header[0x32200 / 4];
+    } stage;
+    struct {
+        u32 work[SATURN_MOVIE_WORK_BYTES / 4];
+        u32 ring[SATURN_MOVIE_RING_BYTES / 4];
+        u32 decode[SATURN_MOVIE_DECODE_BYTES / 4];
+    } movie;
+};
+extern union SaturnWorkArea saturn_work_area;
+#endif
 
 #endif

@@ -241,7 +241,12 @@ static u32 test_character_exit_lifecycle(u32 selected)
     main_bss_state.transition.active = 0;
     character_select_state_4(&engine_obj);
     assert(engine_obj.unk1 == 6 && engine_obj.unk2 == 0 && engine_obj.unk4 == 0);
+#ifdef MMX4_SATURN
+    assert(main_bss_state.transition.active == 2);
+    main_bss_state.transition.active = 0;
+#else
     assert(main_bss_state.transition.active == -1 && main_bss_state.transition.fade_amount == 8);
+#endif
 #else
     character_select_state_4(&engine_obj);
     assert(engine_obj.unk1 == 5 && engine_obj.unk2 == 0 && engine_obj.unk4 == 20);
@@ -620,7 +625,84 @@ static u32 real_burst(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void select_char_selector_animate(struct MiscObj*);
+#define SC(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_selector_base[] = {
+    SC(id, 0x1C),
+    SC(state, 1),
+    SC(unk6, 3),
+    SC(animation_step.packed, 2u << 24 | 1u << 8),
+    PP_ENG(cur_character, 1),
+};
+static const struct ProtoObjectRow proto_selector_rows[] = {
+    { PP_CALL(select_char_selector_animate), { SC(ext.sel_char.cur_character_selected, 0) } },
+};
+#undef SC
+static const u32 proto_selector_expected[][8] = {
+#include "misc_28_select_a_character_selector_proto_expected.inc"
+};
+static u32 proto_selector(u32 row)
+{
+    return proto_object_case_at(1, row, proto_selector_rows, proto_selector_expected, proto_selector_base,
+        COUNT(proto_selector_base), NULL, NULL, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_SELECTOR_CASES COUNT(proto_selector_rows)
+
+void select_char_portrait_wait_select(struct MiscObj*);
+void select_char_portrait_slide_out(struct MiscObj*);
+void select_char_scroll_text(struct MiscObj*);
+void select_char_selector(struct MiscObj*);
+void select_char_charged_shot_fly(struct MiscObj*);
+void select_char_shot_burst(struct MiscObj*);
+#define MS(field, value) PS(struct MiscObj, field, value)
+#define CHOSEN(flag) PP_ENG(character_state.bytes[1], flag)
+static const struct ProtoPoke proto_steps_base[] = {
+    MS(id, 0x1C),
+    MS(state, 1),
+    MS(animation_step.packed, 2u << 24 | 1u << 8),
+};
+static const struct ProtoObjectRow proto_steps_rows[] = {
+    { PP_CALL(select_char_portrait_wait_select), { MS(unk2, 0), CHOSEN(0x80) } },
+    { PP_CALL(select_char_portrait_wait_select), { MS(unk2, 1), CHOSEN(0x80) } },
+    { PP_CALL(select_char_portrait_slide_out), { MS(on_screen, 0), MS(x_vel.val, 0x10000), CHOSEN(0) } },
+    { PP_CALL(select_char_scroll_text), { MS(unk6, 0), MS(unk2, 15), MS(x_vel.val, 0x10000), CHOSEN(0x80) } },
+    { PP_CALL(select_char_scroll_text), { MS(unk6, 1), MS(unk2, 15), MS(x_vel.val, 0x10000), CHOSEN(0) } },
+    { PP_CALL(select_char_selector), { MS(unk6, 0), PP_ENG(cur_character, 1), CHOSEN(0x80) } },
+    { PP_CALL(select_char_selector), { MS(unk6, 0), PP_ENG(cur_character, 0), CHOSEN(0) } },
+    { PP_CALL(select_char_charged_shot_fly), { MS(unk6, 0), MS(x_pos.i.hi, 100), MS(y_pos.i.hi, 100), CHOSEN(0) } },
+    { PP_CALL(select_char_charged_shot_fly), { MS(unk6, 1), MS(x_pos.i.hi, 170), MS(y_pos.i.hi, 100), CHOSEN(0) } },
+    { PP_CALL(select_char_shot_burst), { MS(animation_step.packed, 2u << 24 | 1u << 16), MS(x_pos.i.hi, 100), MS(y_pos.i.hi, 100), CHOSEN(0) } },
+};
+#undef MS
+#undef CHOSEN
+static const u32 proto_steps_expected[][8] = {
+#include "misc_28_select_a_character_steps_proto_expected.inc"
+};
+static void proto_steps_setup(void* self, u32 row)
+{
+    (void)row;
+    ((struct MiscObj*)self)->animation_table = select_char_menu_animations;
+}
+static u32 proto_steps(u32 row)
+{
+    return proto_object_case_at(2, row, proto_steps_rows, proto_steps_expected, proto_steps_base,
+        COUNT(proto_steps_base), NULL, proto_steps_setup, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_STEPS_CASES COUNT(proto_steps_rows)
+#else
+#define PROTO_SELECTOR_CASES 0
+#define PROTO_STEPS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_char_selector", 0, 0, PROTO_SELECTOR_CASES, proto_selector },
+    { "proto_char_select_steps", 0, 0, PROTO_STEPS_CASES, proto_steps },
+#endif
     { "character_idle", 0, 0, COUNT(character_idle_cases), test_character_idle },
     { "character_shoot", 0, 0, COUNT(character_shoot_cases), test_character_shoot },
     { "portrait_slide", 0, 0, COUNT(portrait_slide_cases) * 2, test_portrait_slide },
@@ -632,4 +714,4 @@ const struct CTestGroup c_test_groups[] = {
     { "real_character_select_births_and_switch_during_X_shooting", NULL, NULL, 3, real_burst },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(character_idle_cases) + COUNT(character_shoot_cases) + COUNT(portrait_slide_cases) * 2 + COUNT(scroll_boundaries) + 2 + COUNT(select_character_text_context_cases_expected) + 7 + COUNT(pool_full_cases) + 3;
+const u32 c_test_count = PROTO_SELECTOR_CASES + PROTO_STEPS_CASES + COUNT(character_idle_cases) + COUNT(character_shoot_cases) + COUNT(portrait_slide_cases) * 2 + COUNT(scroll_boundaries) + 2 + COUNT(select_character_text_context_cases_expected) + 7 + COUNT(pool_full_cases) + 3;

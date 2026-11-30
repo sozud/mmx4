@@ -88,6 +88,7 @@ extern s32 saturn_cd_stop(u32);
 
 extern volatile u8 saturn_engine_bytes[];
 extern volatile u16 saturn_stage_video_shadow[], saturn_stage_vram_marker;
+extern u16 saturn_vdp1_frame_started;
 extern u8 D_80110064[];
 extern volatile u32 saturn_stage_background_header[];
 extern volatile u32 saturn_stage_background_tiles, saturn_stage_background_attrs;
@@ -111,6 +112,52 @@ const char saturn_stage_zero_d0[] = "STD_0_1.ARC";
 
 const char saturn_stage_zero_f0[] = "STF_0_1.ARC";
 
+#ifdef VERSION_SATURN_PROTO
+extern u8 saturn_player_sprite_frames[];
+extern s32 saturn_weapon_get_palettes[];
+extern u32 saturn_stage_graphics_offsets[];
+extern u8 saturn_text_cells[];
+
+const u32 saturn_archive_destinations[] = {
+    (u32)saturn_color_ram,
+    (u32)saturn_player_sprite_frames,
+    (u32)saturn_stage_background_header,
+    (u32)saturn_stage_work_2,
+    0x00200000,
+    0x25E00000,
+    0x25E40000,
+    0x25E63000,
+    (u32)saturn_text_cells,
+    (u32)saturn_archive_destination_9,
+    (u32)saturn_color_ram_shadow,
+    0x25E50000,
+    0x002E0000,
+    0x002FE800,
+    0x05C20000,
+    (u32)saturn_stage_background_work,
+    0x25E60000,
+    0x002D2000,
+    0x25C08000,
+    (u32)saturn_weapon_get_palettes,
+    0x002DB000,
+    0x25A0B000,
+    0x25A2BDD2,
+    0x25A5FFE8,
+    0x25A50B4C,
+    0x25A0B000,
+    0x25A0B000,
+    0x002D0000,
+    0x05C78000,
+    0x05C70000,
+    0x002D3000,
+    0x25C68000,
+    0x002C8000,
+    0x25C63000,
+    0x002CD000,
+    0x25E70000,
+    0x05C25800,
+};
+#else
 const u32 saturn_archive_destinations[] = {
     (u32)saturn_color_ram,
     0x060A7040,
@@ -155,6 +202,7 @@ const u32 saturn_archive_destinations[] = {
     0x25E53000,
     0x002C5400,
 };
+#endif
 
 const u8 saturn_stage_video_modes[] = {
     0x01,
@@ -226,7 +274,11 @@ static const SaturnArchiveIO archive_io = {
 static const SaturnArchiveState archive_state = {
     &saturn_cd_error, &saturn_cd_file_id, &saturn_cd_handle, &saturn_cd_retries,
     &saturn_archive_metadata_pointer, saturn_archive_header, saturn_archive_sector,
+#ifdef VERSION_SATURN_PROTO
+    saturn_archive_destinations, (u32)saturn_stage_graphics_offsets
+#else
     saturn_archive_destinations, 0x060A5000
+#endif
 };
 
 volatile u8 saturn_stage_archive_name[] = "ST0_0_0.ARC";
@@ -267,6 +319,17 @@ static s32 archive_fatal(void)
     return result;
 }
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_archive_metadata(void)
+{
+    const u8* table = saturn_archive_header + 0x400;
+    if (table[4] | table[5] | table[6] | table[7]) {
+        saturn_cd_copy16((u32)saturn_stage_graphics_offsets, (u32)table, 32);
+        while (saturn_cd_dma_result() == 2) { }
+    }
+    saturn_archive_metadata_pointer = (u32)saturn_stage_graphics_offsets;
+}
+#else
 void saturn_archive_metadata_state(const SaturnArchiveState* state, const SaturnArchiveIO* io)
 {
     const u8* table = state->header + 0x400;
@@ -276,6 +339,7 @@ void saturn_archive_metadata_state(const SaturnArchiveState* state, const Saturn
     }
     *state->metadata_pointer = state->metadata_destination;
 }
+#endif
 
 static void archive_copy(const SaturnArchiveIO* io, u32 destination, u32 source,
     s32 bytes, u32 mode)
@@ -368,7 +432,11 @@ s32 saturn_archive_load_state(const SaturnArchiveState* state, const SaturnArchi
         }
         if (!failed) {
             io->close(*state->handle);
+#ifdef VERSION_SATURN_PROTO
+            saturn_archive_metadata();
+#else
             saturn_archive_metadata_state(state, io);
+#endif
             return 1;
         }
         if (!attempts) {
@@ -390,11 +458,47 @@ s32 saturn_archive_load_blocking(const char* path)
     return saturn_archive_load_state(&archive_state, &archive_io, path, 0);
 }
 
+#ifndef VERSION_SATURN_PROTO
 void saturn_archive_metadata(void)
 {
     saturn_archive_metadata_state(&archive_state, &archive_io);
 }
+#endif
 
+#ifdef VERSION_SATURN_PROTO
+#define CD_SERVER_ERROR 3
+#define CD_WAIT_RETRIES 3
+
+s32 saturn_cd_check_result(s32 result, volatile u8* retries, u32 allow_restart)
+{
+    (void)allow_restart;
+    saturn_cd_error = result;
+    if (result == CD_SERVER_ERROR) {
+        if (!*retries)
+            archive_dump_r4(result);
+        *retries = (u8)(*retries - 1);
+        return 0;
+    }
+    if (result < 0)
+        return archive_dump_r4(result);
+    return 1;
+}
+
+u32 saturn_cd_wait_state(const SaturnCdControlState* state, const SaturnCdControlIO* io, u32 yielding)
+{
+    s32 mode = 1;
+    s32 bytes = 0;
+    *state->retries = CD_WAIT_RETRIES;
+    do {
+        if ((u8)saturn_cd_check_result(io->execute(*state->handle), state->retries, 0)) {
+            io->get_status(*state->handle, &mode, &bytes);
+            if (yielding)
+                io->sleep(1);
+        }
+    } while (bytes < 2048 && mode == 1);
+    return 0;
+}
+#else
 s32 saturn_cd_check_result_state(const SaturnCdControlState* state, const SaturnCdControlIO* io,
     s32 result, volatile u8* retries, u32 allow_restart)
 {
@@ -431,12 +535,23 @@ u32 saturn_cd_wait_state(const SaturnCdControlState* state, const SaturnCdContro
             return 0;
     }
 }
+#endif
 
 u32 saturn_cd_wait(u32 yielding)
 {
     return saturn_cd_wait_state(&cd_control_state, &cd_control_io, yielding);
 }
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_archive_queue_reset(void)
+{
+    saturn_archive_queue.read_index = 0;
+    saturn_archive_queue.write_index = 0;
+    saturn_archive_queue.busy = 0;
+    for (unsigned i = 0; i < 8; ++i)
+        saturn_archive_queue.paths[i] = 0;
+}
+#else
 s32 saturn_cd_check_result(s32 result, volatile u8* retries, u32 allow_restart)
 {
     return saturn_cd_check_result_state(&cd_control_state, &cd_control_io, result, retries, allow_restart);
@@ -452,6 +567,7 @@ void saturn_archive_queue_reset_state(volatile SaturnArchiveQueue* queue)
 }
 
 void saturn_archive_queue_reset(void) { saturn_archive_queue_reset_state(&saturn_archive_queue); }
+#endif
 
 void saturn_archive_queue_cancel_state(volatile SaturnArchiveQueue* queue, const SaturnCdControlState* state,
     const SaturnCdControlIO* io, void (*kill)(u32))
@@ -473,7 +589,11 @@ void saturn_archive_queue_cancel_state(volatile SaturnArchiveQueue* queue, const
         kill(2);
         kill(4);
     }
+#ifdef VERSION_SATURN_PROTO
+    saturn_archive_queue_reset();
+#else
     saturn_archive_queue_reset_state(queue);
+#endif
 }
 
 void saturn_archive_queue_cancel(void)
@@ -534,11 +654,68 @@ void saturn_system_exit(s32 code)
     ((void (*)(s32))saturn_cd_error_hook)(code);
 }
 
+#ifdef VERSION_SATURN_PROTO
+u8 cd_stm_init(void)
+#else
 static u8 cd_stm_init(void)
+#endif
 {
     return STM_Init(1, 2, saturn_stm_work);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#define CD_GFS_RETRIES 3
+
+s32 cd_wait_status(s32 expected)
+{
+    struct SaturnCdcStat status;
+    s32 result = 0;
+    u8 tries;
+    for (tries = CD_PERI_RETRIES; tries; tries--) {
+        result = CDC_GetPeriStat(&status);
+        if (result == 0 && (s8)(status.status & CD_STATUS_MASK) == expected)
+            break;
+    }
+    return result;
+}
+
+s32 cd_gfs_error(void)
+{
+    s32 result = 0;
+    u8 tries;
+    for (tries = CD_GFS_RETRIES; tries; tries--) {
+        saturn_cd_seek_position[0] = CDC_PTYPE_NOCHG;
+        result = CDC_CdSeek(saturn_cd_seek_position);
+        if (result == 0)
+            break;
+    }
+    if (result == 0) {
+        for (tries = CD_GFS_RETRIES; tries; tries--) {
+            result = cd_wait_status(1);
+            if (result == 0)
+                return 0;
+        }
+    }
+    saturn_cd_error = result;
+    saturn_system_exit(1);
+}
+
+s32 cd_gfs_init(void)
+{
+    s32 result = 0;
+    u8 tries;
+    saturn_gfs_dir_table.type = GFS_DIR_NAME;
+    saturn_gfs_dir_table.entries = saturn_gfs_dir_names;
+    saturn_gfs_dir_table.count = GFS_DIR_MAX;
+    for (tries = CD_GFS_RETRIES; tries; tries--) {
+        result = GFS_Init(GFS_OPEN_MAX, saturn_gfs_work, &saturn_gfs_dir_table);
+        if (result >= 0)
+            break;
+        cd_gfs_error();
+    }
+    return result;
+}
+#else
 static s32 cd_wait_scdq(void)
 {
     s32 polls = 0;
@@ -595,7 +772,24 @@ static void cd_gfs_init(void)
     saturn_cd_error = result;
     saturn_system_exit(0);
 }
+#endif
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_cd_initialize(void)
+{
+    s32 result = 0;
+    u8 tries;
+    cd_gfs_init();
+    saturn_archive_queue_reset();
+    for (tries = 3; tries; tries--) {
+        result = CDC_CdInit(8, 0, 5, 15);
+        if (result >= 0)
+            return;
+    }
+    saturn_cd_error = result;
+    saturn_system_exit(1);
+}
+#else
 void saturn_cd_initialize(void)
 {
     s32 result = 0;
@@ -617,6 +811,7 @@ void saturn_cd_initialize(void)
     saturn_cd_error = result;
     saturn_system_exit(1);
 }
+#endif
 
 void saturn_cd_vblank(void)
 {
@@ -675,7 +870,15 @@ void saturn_stage_resource_setup(void)
         saturn_stage_sound_command(128, 1);
         saturn_stage_sound_command(3, 0);
     }
+#ifdef VERSION_SATURN_PROTO
+    stage = (s8)saturn_engine_bytes[12];
+    if (stage != 13) {
+        saturn_vdp1_frame_started = 1;
+        saturn_thread_sleep(2);
+    }
+#else
     saturn_thread_sleep(1);
+#endif
     saturn_stage_vram_marker = 0;
     stage = (s8)saturn_engine_bytes[12];
     saturn_stage_archive_name[2] = stage + (stage >= 10 ? 7 : 0) + '0';
@@ -702,6 +905,15 @@ void saturn_stage_resource_setup(void)
     }
     u32 header = (u32)(u32)saturn_stage_background_header;
     saturn_stage_background_tiles = header + saturn_stage_background_header[0];
+#ifdef VERSION_SATURN_PROTO
+    saturn_stage_background_attrs = (u32)saturn_player_sprite_frames;
+    saturn_stage_background_layout = header + saturn_stage_background_header[1];
+    stage = (s8)saturn_engine_bytes[12];
+    if (stage != 13 && stage != 14) {
+        saturn_stage_sound_finalize();
+        saturn_stage_restore_video();
+    }
+#else
     saturn_stage_background_attrs = header + saturn_stage_background_header[1];
     saturn_stage_background_layout = header + saturn_stage_background_header[2];
     stage = (s8)saturn_engine_bytes[12];
@@ -716,6 +928,7 @@ void saturn_stage_resource_setup(void)
         if ((s8)saturn_engine_bytes[12] == 14)
             saturn_stage_sound_finalize();
     }
+#endif
     s32 index = (s8)saturn_engine_bytes[12] * 4 + (s8)saturn_engine_bytes[13] * 2;
     saturn_stage_layout_width = D_80110064[index];
     saturn_stage_layout_height = D_80110064[index + 1];

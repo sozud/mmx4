@@ -54,6 +54,110 @@ static void (*const rm_fly_cases[])(void) = {
     rm_off_screen,
     rm_despawn,
 };
+#ifdef VERSION_DEMO
+static const u32 rm_fly_expected[] = {
+    0x1u,
+    0x1u,
+    0x7A74EEu,
+    0x5DB436u,
+    0xFFFA74EEu,
+    0x24BCAu,
+    0x0u,
+    0x40000u,
+    0x8Eu,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x7A74EEu,
+    0x624BCAu,
+    0xFFFA74EEu,
+    0xFFFDB436u,
+    0x0u,
+    0x40000u,
+    0x92u,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x7A0000u,
+    0x600000u,
+    0xFFFA0000u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x90u,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x800000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x1DF0010u,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x800000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x210u,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x800000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x10u,
+    0x0u,
+    0x1u,
+    0x1u,
+    0x800000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x10000010u,
+    0x100u,
+    0x2u,
+    0x1u,
+    0x800000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x10u,
+    0x0u,
+    0x2u,
+    0x1u,
+    0x2000000u,
+    0x600000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40000u,
+    0x10u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x50000u,
+    0x1u,
+    0x0u,
+};
+#else
 static const u32 rm_fly_expected[] = {
     0x1u,
     0x1u,
@@ -156,14 +260,46 @@ static const u32 rm_fly_expected[] = {
     0x1u,
     0x0u,
 };
+#endif
 static u32 test_rm_fly(u32 row)
 {
     return object_run(rm_fly_cases[row], row, &rm_fly_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_missile_base[] = { PS(struct WeaponObj, id, 0x3C) };
+static const struct ProtoObjectRow proto_missile_rows[] = {
+    { PP_CALL(func_80098F88), { PS(struct WeaponObj, unk2, 0), PS(struct WeaponObj, unk15, PLAYER_FACING_RIGHT) } },
+};
+static const u32 proto_missile_expected[][8] = {
+#include "weapon_60_ride_armor_missile_proto_expected.inc"
+};
+static void proto_missile_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_missile(u32 row)
+{
+    return proto_object_case_at(1, row, proto_missile_rows, proto_missile_expected, proto_missile_base,
+        COUNT(proto_missile_base), NULL, proto_missile_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_MISSILE_CASES COUNT(proto_missile_rows)
+#else
+#define PROTO_MISSILE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ride_armor_missile", 0, 0, PROTO_MISSILE_CASES, proto_missile },
+#endif
     { "ride_armor_missile_init", 0, 0, COUNT(ride_armor_missile_init_cases), test_ride_armor_missile_init },
     { "ride_armor_missile_fly", 0, 0, COUNT(rm_fly_cases), test_rm_fly },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ride_armor_missile_init_cases) + COUNT(rm_fly_cases);
+const u32 c_test_count = PROTO_MISSILE_CASES + COUNT(ride_armor_missile_init_cases) + COUNT(rm_fly_cases);

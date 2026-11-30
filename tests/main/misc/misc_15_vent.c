@@ -159,10 +159,42 @@ static u32 test_vt(u32 row)
     return object_run(vt_cases[row], row, &vt_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define VT(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_vent_base[] = { VT(id, 15) };
+static const struct ProtoObjectRow proto_vent_rows[] = {
+    { PP_CALL(vent_update), { VT(state, 1), VT(unk2, 1), VT(unk6, 0), VT(animation_step.packed, 2u << 24 | 1u << 8) } },
+};
+#undef VT
+static const u32 proto_vent_expected[][8] = {
+#include "misc_15_vent_proto_expected.inc"
+};
+static void proto_vent_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_vent(u32 row)
+{
+    return proto_object_case_at(1, row, proto_vent_rows, proto_vent_expected, proto_vent_base, COUNT(proto_vent_base),
+        NULL, proto_vent_setup, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_VENT_CASES COUNT(proto_vent_rows)
+#else
+#define PROTO_VENT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_vent_glow", 0, 0, PROTO_VENT_CASES, proto_vent },
+#endif
     { "vent_steps", 0, 0, COUNT(vt_cases), test_vt },
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
     { "both_real_vent_layers_progress_four_through_seven_backed_archive", NULL, NULL, 16, enter },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(pool_full_cases) + 16 + COUNT(vt_cases);
+const u32 c_test_count = PROTO_VENT_CASES + COUNT(pool_full_cases) + 16 + COUNT(vt_cases);

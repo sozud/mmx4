@@ -59,7 +59,7 @@ void gate_core_init(struct ItemObj* arg0)
         arg0->unk42 = OBJECT_CLUT(0x79CE);
     } else {
 #ifdef VERSION_DEMO
-        arg0->unk42 = SOME_COORDINATE_CONVERSION(frame_index);
+        arg0->unk42 = VISUAL_STAGE_PALETTE(frame_index);
 #else
         arg0->unk42 = OBJECT_CLUT(0x7946);
 #endif

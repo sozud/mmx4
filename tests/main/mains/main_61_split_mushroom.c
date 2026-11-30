@@ -1559,7 +1559,258 @@ static u32 test_split_mushroom_combo(u32 row)
     return state_run(split_mushroom_combo_cases[row], row, &split_mushroom_combo_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8007877C(struct MainObj* self);
+void func_800793AC(struct MainObj* self);
+void func_80079B50(struct MainObj* self);
+void func_8007A444(struct MainObj* self);
+void func_8007AB1C(struct MainObj* self);
+void func_8007AE2C(struct MainObj* self);
+void func_8007B418(struct MainObj* self);
+void func_8007B6BC(struct AnimatedObj* self);
+void func_80081564_demo(struct MainObj* self);
+void split_mushroom_walk_move(struct MainObj* self);
+void split_mushroom_walk_fall(struct MainObj* self);
+void split_mushroom_dash_bounce(struct MainObj* self);
+void split_mushroom_dash_land(struct MainObj* self);
+void split_mushroom_death_finish(struct MainObj* self);
+#define RIGHT PO(unk15, PLAYER_FACING_RIGHT)
+#define LEFT PO(unk15, 0)
+#define CLONE PO(unk2, 1)
+static const struct ProtoPoke split_mushroom_base[] = {
+    PO(id, 0x3D),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+};
+static const struct ProtoObjectRow proto_mushroom_rows[] = {
+    { PP_CALL(func_80079B50), { PO(unk7C, 2) } },
+    { PP_CALL(func_80079B50), { PO(unk7C, 1) } },
+    { PP_CALL(func_8007AE2C), { PO(collision_flags, 0) } },
+    { PP_CALL(func_8007AE2C), { PO(collision_flags, 8) } },
+    { PP_CALL(func_8007AE2C), { PO(collision_flags, 8), CLONE } },
+    { PP_CALL(func_800793AC), { PO_STEP(2, 1, 1), CLONE } },
+    { PP_CALL(split_mushroom_walk_move), { LEFT, PO(collision_flags, 2), PO(unk7C, 2) } },
+    { PP_CALL(split_mushroom_walk_move), { LEFT, PO(collision_flags, 2), PO(unk7C, 1), PO(hp, 0x20) } },
+    { PP_CALL(split_mushroom_walk_move), { RIGHT, PO(collision_flags, 1), PO(unk7C, 2) } },
+    { PP_CALL(split_mushroom_walk_move), { RIGHT, PO(collision_flags, 1), PO(unk7C, 1), PO(hp, 0x10) } },
+    { PP_CALL(split_mushroom_walk_fall), { PO(unk7, 0), PO(y_speed, -0x10000), PO(collision_flags, 8) } },
+    { PP_CALL(func_8007A444), { PO_STEP(2, 1, 1), PO(unk7C, 2) } },
+    { PP_CALL(func_8007A444), { PO_STEP(2, 1, 1), PO(unk7C, 1), PO(hp, 0x20) } },
+    { PP_CALL(func_8007B6BC), { CLONE } },
+    { PP_CALL(func_80081564_demo), { PO(unk7C, 1), LEFT, PO(unk7E, 3) } },
+    { PP_CALL(func_80081564_demo), { PO(unk7C, 1), RIGHT, PO(unk7E, 1) } },
+    { PP_CALL(split_mushroom_dash_bounce), { LEFT, PO(collision_flags, 2), PO(unk7E, 2) } },
+    { PP_CALL(split_mushroom_dash_bounce), { LEFT, PO(collision_flags, 2), PO(unk7E, 1) } },
+    { PP_CALL(split_mushroom_dash_bounce), { RIGHT, PO(collision_flags, 1), PO(unk7E, 2) } },
+    { PP_CALL(split_mushroom_dash_bounce), { RIGHT, PO(collision_flags, 1), PO(unk7E, 1) } },
+    { PP_CALL(split_mushroom_dash_land), { PO(collision_flags, 8) } },
+    { PP_CALL(func_8007AB1C), { PO(ext.main_61.combo_count, 1), PO(unk7E, 0), PP(x_pos.i.hi, 0x104), LEFT, PO(collision_flags, 2) } },
+    { PP_CALL(func_8007B418), { PO(unk7C, 1), PO(unk7E, 0) } },
+    { PP_CALL(func_8007B418), { PO(unk7C, 1), PO(unk7E, 2) } },
+    { PP_CALL(split_mushroom_death_finish), { PO(unk7E, 0) } },
+    { PP_CALL(split_mushroom_death_finish), { PO(unk7E, 3) } },
+    { PP_CALL(split_mushroom_death_finish), { PO(unk7E, 3) } },
+};
+static const u32 proto_mushroom_expected[][8] = {
+#include "main_61_split_mushroom_proto_expected.inc"
+};
+static void proto_mushroom_setup(struct MainObj* self, u32 row)
+{
+    struct MainObj* partner = &main_objects[PO_SLOT - 1];
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    memset(partner, 0, sizeof(*partner));
+    partner->hp = 0x10;
+    self->ext.main_61.partner = partner;
+    if (proto_mushroom_rows[row].routine == (void (*)(void))split_mushroom_death_finish) {
+        memset(effect, 0, sizeof(*effect));
+        effect->active = row + 1 != COUNT(proto_mushroom_rows);
+        effect->unk7 = row + 2 == COUNT(proto_mushroom_rows);
+        self->ext.main_61.data.effect = effect;
+    }
+}
+static u32 proto_mushroom(u32 row)
+{
+    return proto_object_case(1, row, proto_mushroom_rows, proto_mushroom_expected, split_mushroom_base,
+        COUNT(split_mushroom_base), func_8007877C, proto_mushroom_setup);
+}
+#define PROTO_MUSHROOM_CASES COUNT(proto_mushroom_rows)
+
+void split_mushroom_intro_fill_health(struct MainObj* self);
+void split_mushroom_combo_repeat(struct MainObj* self);
+static const struct ProtoObjectRow proto_mushroom_more_rows[] = {
+    { PP_CALL(split_mushroom_intro_fill_health), { PO(unk7E, 1), PO(hp, 0x10) } },
+    { PP_CALL(split_mushroom_intro_fill_health), { PO(unk7E, 2), PO(hp, 0x2F) } },
+    { PP_CALL(split_mushroom_combo_repeat), { PO(unk7C, 1), PO(ext.main_61.combo_count, 1) } },
+    { PP_CALL(split_mushroom_combo_repeat), { PO(unk7C, 1), PO(ext.main_61.combo_count, 2) } },
+};
+static const u32 proto_mushroom_more_expected[][8] = {
+#include "main_61_split_mushroom_more_proto_expected.inc"
+};
+static void proto_mushroom_more_setup(void* object, u32 row)
+{
+    (void)row;
+    proto_mushroom_setup(object, 0);
+}
+static u32 proto_mushroom_more(u32 row)
+{
+    return proto_object_case_at(2, row, proto_mushroom_more_rows, proto_mushroom_more_expected, split_mushroom_base,
+        COUNT(split_mushroom_base), (void (*)(void*))func_8007877C,
+        proto_mushroom_more_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+#define PROTO_MUSHROOM_MORE_CASES COUNT(proto_mushroom_more_rows)
+
+static const struct ProtoObjectRow proto_mushroom_wait_rows[] = {
+    { PP_CALL(split_mushroom_intro_wait_player), { PO(unk6, 0), PP_ENG(stage, 3), PP(y_pos.i.hi, 0x1C0) } },
+};
+static const u32 proto_mushroom_wait_expected[][8] = {
+#include "main_61_split_mushroom_wait_proto_expected.inc"
+};
+static u32 proto_mushroom_wait(u32 row)
+{
+    return proto_object_case_at(3, row, proto_mushroom_wait_rows, proto_mushroom_wait_expected, split_mushroom_base,
+        COUNT(split_mushroom_base), (void (*)(void*))func_8007877C,
+        proto_mushroom_more_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+#define PROTO_MUSHROOM_WAIT_CASES COUNT(proto_mushroom_wait_rows)
+#else
+#define PROTO_MUSHROOM_CASES 0
+#define PROTO_MUSHROOM_MORE_CASES 0
+#define PROTO_MUSHROOM_WAIT_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void split_mushroom_intro_start_health_bar(struct MainObj* self);
+void func_80079A8C(struct MainObj* self);
+void split_mushroom_dash_recover(struct MainObj* self);
+void split_mushroom_combo_swing(struct MainObj* self);
+void split_mushroom_wall_jump_cling(struct MainObj* self);
+void split_mushroom_wall_jump_land(struct MainObj* self);
+static const struct ProtoObjectRow proto_mushroom_steps_rows[] = {
+    { PP_CALL(split_mushroom_intro_start_health_bar), { PO(unk7E, 0) } },
+    { PP_CALL(func_80079A8C), { PO_STEP(2, 1, 1) } },
+    { PP_CALL(split_mushroom_dash_recover), { PO_STEP(2, 1, 1) } },
+    { PP_CALL(split_mushroom_combo_swing), { PO(unk7C, 1) } },
+    { PP_CALL(split_mushroom_wall_jump_cling), { PO(unk7C, 1) } },
+    { PP_CALL(split_mushroom_wall_jump_land), { PO(collision_flags, 8), PO(y_speed, 0), PO(gravity, 0x3800) } },
+};
+static const u32 proto_mushroom_steps_expected[][8] = {
+#include "main_61_split_mushroom_steps_proto_expected.inc"
+};
+static void proto_mushroom_steps_setup(void* object, u32 row)
+{
+    proto_mushroom_more_setup(object, row);
+    abc_object.unkC = 0;
+}
+static u32 proto_mushroom_steps_dialogue(u32 result)
+{
+    return proto_hash(result, &abc_object, sizeof(abc_object));
+}
+static u32 proto_mushroom_steps(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_mushroom_steps_dialogue;
+    seen = proto_object_case_at(4, row, proto_mushroom_steps_rows, proto_mushroom_steps_expected, split_mushroom_base,
+        COUNT(split_mushroom_base), (void (*)(void*))func_8007877C,
+        proto_mushroom_steps_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+
+void split_mushroom_walk_start(struct MainObj* self);
+void split_mushroom_dash_finish(struct MainObj* self);
+void split_mushroom_combo_end(struct MainObj* self);
+void split_mushroom_combo_restart(struct MainObj* self);
+void split_mushroom_wall_jump_finish(struct MainObj* self);
+static const struct ProtoObjectRow proto_mushroom_finish_rows[] = {
+    { PP_CALL(split_mushroom_walk_start), { LEFT, PO(ext.main_61.speed_level, 1) } },
+    { PP_CALL(split_mushroom_walk_start), { RIGHT, PO(ext.main_61.speed_level, 2) } },
+    { PP_CALL(split_mushroom_dash_finish), { PO(unk7C, 1), PO(unk5, 3), PO(unk6, 3) } },
+    { PP_CALL(split_mushroom_dash_finish), { PO(unk7C, 1), PO(unk5, 3), PO(unk6, 3), CLONE } },
+    { PP_CALL(split_mushroom_combo_end), { PO_STEP(2, 1, 1) } },
+    { PP_CALL(split_mushroom_combo_restart), { PO_STEP(2, 1, 1) } },
+    { PP_CALL(split_mushroom_wall_jump_finish), { PO_STEP(2, 1, 1) } },
+    { PP_CALL(func_8007B418), { PO(unk7C, 1), PO(unk7E, 2), CLONE } },
+};
+static const u32 proto_mushroom_finish_expected[][8] = {
+#include "main_61_split_mushroom_finish_proto_expected.inc"
+};
+static void proto_mushroom_finish_setup(void* object, u32 row)
+{
+    proto_mushroom_more_setup(object, row);
+    memset(shot_objects, 0, sizeof(shot_objects));
+}
+static u32 proto_mushroom_finish(u32 row)
+{
+    return proto_object_case_at(5, row, proto_mushroom_finish_rows, proto_mushroom_finish_expected,
+        split_mushroom_base, COUNT(split_mushroom_base), (void (*)(void*))func_8007877C,
+        proto_mushroom_finish_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        0);
+}
+
+static const struct ProtoObjectRow proto_mushroom_hits_rows[] = {
+    { PP_CALL(func_800788E4), { PO(unk5, 5), PO(unk6, 4), PO(unk7C, 2), PO(hp, 0x20), PO(ext.main_61.split, 0), PO(ext.main_61.hit_lock, 0), PO(ext.main_61.flash_timer, 0), PO(ext.main_61.blink_timer, 0), PO_SEED(0) },
+        PO_HIT },
+    { PP_CALL(func_800793AC), { PO_STEP(2, 2, 1) } },
+    { (void (*)(void))func_800788E4, PP_VOID, 0x18,
+        { PO(unk5, 5), PO(unk6, 4), PO(unk7C, 2), PO(hp, 0x20), PO(ext.main_61.split, 0), PO(ext.main_61.hit_lock, 0),
+            PO(ext.main_61.flash_timer, 0), PO(ext.main_61.blink_timer, 0), PO_SEED(0) },
+        PO_HIT },
+};
+static const u32 proto_mushroom_hits_expected[][8] = {
+#include "main_61_split_mushroom_hits_proto_expected.inc"
+};
+static void proto_mushroom_hits_setup(void* object, u32 row)
+{
+    proto_mushroom_more_setup(object, row);
+    memset(shot_objects, 0, sizeof(shot_objects));
+}
+static void proto_mushroom_hits_before(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    u8* table = (u8*)&misc_objects[COUNT(misc_objects) - 3];
+    u32 i;
+    if (!(proto_mushroom_hits_rows[row].pools & PO_HIT))
+        return;
+    for (i = 0; i < 0x40; i += 2)
+        table[i] = 0, table[i + 1] = 1;
+    self->collision_data = (const void*)table;
+    if (proto_mushroom_hits_rows[row].arg)
+        weapon_objects[0].id = proto_mushroom_hits_rows[row].arg;
+}
+static u32 proto_mushroom_hits(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_mushroom_steps_dialogue;
+    proto_object_before = proto_mushroom_hits_before;
+    seen = proto_object_case_at(6, row, proto_mushroom_hits_rows, proto_mushroom_hits_expected, split_mushroom_base,
+        COUNT(split_mushroom_base), (void (*)(void*))func_8007877C,
+        proto_mushroom_hits_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+    proto_object_extra = NULL;
+    proto_object_before = NULL;
+    return seen;
+}
+#define PROTO_MUSHROOM_STEPS_CASES \
+    (COUNT(proto_mushroom_steps_rows) + COUNT(proto_mushroom_finish_rows) + COUNT(proto_mushroom_hits_rows))
+#else
+#define PROTO_MUSHROOM_STEPS_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_split_mushroom", 0, 0, PROTO_MUSHROOM_CASES, proto_mushroom },
+    { "proto_split_mushroom_more", 0, 0, PROTO_MUSHROOM_MORE_CASES, proto_mushroom_more },
+    { "proto_split_mushroom_wait", 0, 0, PROTO_MUSHROOM_WAIT_CASES, proto_mushroom_wait },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_split_mushroom_steps", 0, 0, COUNT(proto_mushroom_steps_rows), proto_mushroom_steps },
+    { "proto_split_mushroom_finish", 0, 0, COUNT(proto_mushroom_finish_rows), proto_mushroom_finish },
+    { "proto_split_mushroom_hits", 0, 0, COUNT(proto_mushroom_hits_rows), proto_mushroom_hits },
+#endif
     { "split_mushroom_main", 0, 0, COUNT(split_mushroom_main_cases), test_split_mushroom_main },
     { "split_mushroom_states", 0, 0, COUNT(split_mushroom_states_cases), test_split_mushroom_states },
     { "mushroom_hop_signed_speed", NULL, mushroom_hop_signed_speed_cases_expected, COUNT(mushroom_hop_signed_speed_cases_expected), hop_case },
@@ -1579,4 +1830,4 @@ const struct CTestGroup c_test_groups[] = {
     { "split_mushroom_combo", 0, 0, COUNT(split_mushroom_combo_cases), test_split_mushroom_combo },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(split_mushroom_main_cases) + COUNT(split_mushroom_states_cases) + COUNT(mushroom_hop_signed_speed_cases_expected) + COUNT(mushroom_reunion_vertical_cases_expected) + COUNT(split_mushroom_intro_pools_cases_expected) + 3 + 2 + COUNT(split_mushroom_death_flash_cases) + POOL_FULL_CASES + ATTACK_CASES + 12 + 3 + 2 + COUNT(smx_cases) + COUNT(split_mushroom_combo_cases);
+const u32 c_test_count = PROTO_MUSHROOM_CASES + PROTO_MUSHROOM_MORE_CASES + PROTO_MUSHROOM_WAIT_CASES + PROTO_MUSHROOM_STEPS_CASES + COUNT(split_mushroom_main_cases) + COUNT(split_mushroom_states_cases) + COUNT(mushroom_hop_signed_speed_cases_expected) + COUNT(mushroom_reunion_vertical_cases_expected) + COUNT(split_mushroom_intro_pools_cases_expected) + 3 + 2 + COUNT(split_mushroom_death_flash_cases) + POOL_FULL_CASES + ATTACK_CASES + 12 + 3 + 2 + COUNT(smx_cases) + COUNT(split_mushroom_combo_cases);

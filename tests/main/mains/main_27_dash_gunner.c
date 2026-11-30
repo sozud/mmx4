@@ -1247,7 +1247,32 @@ static u32 dg2_run(u32 row)
     return state_run(dg2_cases[row], row, &dg2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_gunner_base[] = { PO(id, 0x1B), PO(state, 1), PO(unk5, 1), PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_gunner_rows[] = {
+    { PP_CALL(func_80058AC8),
+        { PO(unk5, 3), PO(ext.main_27.unk80, 0), PO(ext.main_27.unk8B, 1), PP(x_pos.i.hi, 0x1C0) } },
+};
+static const u32 proto_gunner_expected[][8] = {
+#include "main_27_dash_gunner_wait_proto_expected.inc"
+};
+static u32 proto_gunner(u32 row)
+{
+    return proto_object_case_at(1, row, proto_gunner_rows, proto_gunner_expected, proto_gunner_base,
+        COUNT(proto_gunner_base), NULL, NULL, &main_objects[PO_SLOT], sizeof(struct MainObj),
+        PO_SLOT, PO_MORE);
+}
+#define PROTO_GUNNER_CASES COUNT(proto_gunner_rows)
+#else
+#define PROTO_GUNNER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_dash_gunner_wait", 0, 0, PROTO_GUNNER_CASES, proto_gunner },
+#endif
     { "dash_gunner_branch_steps", 0, 0, COUNT(dg2_cases), dg2_run },
     { "dash_gunner_spawn_subtypes", 0, 0, COUNT(dash_gunner_spawn_cases), test_dash_gunner_spawn_subtypes },
     { "dash_gunner_aim", 0, 0, COUNT(dash_gunner_aim_cases), test_dash_gunner_aim },
@@ -1265,4 +1290,4 @@ const struct CTestGroup c_test_groups[] = {
     { "run_expiry_jump_modes_repeat_limit_and_wall_priority", NULL, NULL, 87, repeat },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(dg2_cases) + COUNT(dash_gunner_spawn_cases) + COUNT(dash_gunner_aim_cases) + COUNT(dash_gunner_animation_transitions_cases_expected) + COUNT(dash_gunner_facing_start_cases_expected) + COUNT(dash_gunner_steps_cases_expected) + COUNT(dash_gunner_turn_animation_cases_expected) + 1 + 1 + 1 + 1 + 2 + 1 + 8 + 87;
+const u32 c_test_count = PROTO_GUNNER_CASES + COUNT(dg2_cases) + COUNT(dash_gunner_spawn_cases) + COUNT(dash_gunner_aim_cases) + COUNT(dash_gunner_animation_transitions_cases_expected) + COUNT(dash_gunner_facing_start_cases_expected) + COUNT(dash_gunner_steps_cases_expected) + COUNT(dash_gunner_turn_animation_cases_expected) + 1 + 1 + 1 + 1 + 2 + 1 + 8 + 87;

@@ -867,7 +867,7 @@ void func_80091218(struct MainObj* self)
         self->unk5 = 0;
         self->unk6 = 0;
         self->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         return;
     } else if (hit != 0) {
         if (engine_obj.cur_character == 0) {

@@ -183,7 +183,7 @@ static void null_effect_surface(struct EffectObj* self);
 static void null_effect_split(struct EffectObj* self);
 static void null_effect_vertical(struct EffectObj* self);
 
-static void (*const null_effect_variants[])(struct EffectObj*) = {
+void (*const null_effect_variants[])(struct EffectObj*) = {
     null_effect_surface,
     null_effect_split,
     null_effect_vertical,

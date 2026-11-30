@@ -560,7 +560,35 @@ static u32 test_bomb_bat_states(u32 row)
     return state_run(bomb_bat_states_cases[row], row, &bomb_bat_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void bomb_bat_drop(struct MainObj* self);
+static const struct ProtoPoke proto_bat_base[] = {
+    PO(id, 0x20),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+};
+static const struct ProtoObjectRow proto_bat_exec_rows[] = {
+    { PP_CALL(bomb_bat_drop), { PO(unk5, 3), PO(unk6, 0), PO(x_speed, 0x10000) } },
+};
+static const u32 proto_bat_exec_expected[][8] = {
+#include "main_32_bomb_bat_exec_proto_expected.inc"
+};
+static u32 proto_bat_exec(u32 row)
+{
+    return proto_object_case(1, row, proto_bat_exec_rows, proto_bat_exec_expected, proto_bat_base,
+        COUNT(proto_bat_base), func_8005C860, NULL);
+}
+#define PROTO_BAT_CASES COUNT(proto_bat_exec_rows)
+#else
+#define PROTO_BAT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_bomb_bat_exec", 0, 0, PROTO_BAT_CASES, proto_bat_exec },
+#endif
     { "bomb_bat_states", 0, 0, COUNT(bomb_bat_states_cases), test_bomb_bat_states },
     { "bomb_bat_drop_animation_end", NULL, bomb_bat_drop_animation_end_cases_expected, COUNT(bomb_bat_drop_animation_end_cases_expected), drop_case },
     { "bomb_bat_main_0", 0, 0, 1, test_bomb_bat_main_0 },
@@ -569,4 +597,4 @@ const struct CTestGroup c_test_groups[] = {
     { "func_8005CF9C", 0, 0, 4, test_func_8005CF9C },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(bomb_bat_states_cases) + COUNT(bomb_bat_drop_animation_end_cases_expected) + 1 + 3 + 2 + 4;
+const u32 c_test_count = PROTO_BAT_CASES + COUNT(bomb_bat_states_cases) + COUNT(bomb_bat_drop_animation_end_cases_expected) + 1 + 3 + 2 + 4;

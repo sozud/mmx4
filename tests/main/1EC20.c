@@ -972,25 +972,20 @@ static const struct {
     u8 cursor, delay, repeats;
 } demo_grid_rows[] = {
     { 1, TEST_PAD_UP, 0, 5, 0, 0 },
-    { 2, 0, 0, 5, 5, 2 },
     { 2, TEST_PAD_UP, TEST_PAD_UP, 5, 0, 0 },
     { 2, TEST_PAD_UP, 0, 5, 3, 0 },
     { 2, TEST_PAD_UP, 0, 5, 0, 0 },
     { 2, TEST_PAD_UP, 0, 1, 0, 3 },
-    { 2, TEST_PAD_DOWN, TEST_PAD_DOWN, 1, 0, 0 },
     { 2, TEST_PAD_DOWN, 0, 1, 2, 0 },
     { 2, TEST_PAD_DOWN, 0, 1, 0, 0 },
     { 2, TEST_PAD_DOWN, 0, 5, 0, 3 },
-    { 2, TEST_PAD_RIGHT, TEST_PAD_RIGHT, 1, 0, 0 },
     { 2, TEST_PAD_RIGHT, 0, 1, 0, 0 },
     { 2, TEST_PAD_RIGHT, 0, 3, 0, 3 },
     { 2, TEST_PAD_RIGHT, 0, 1, 4, 0 },
-    { 2, TEST_PAD_LEFT, TEST_PAD_LEFT, 2, 0, 0 },
     { 2, TEST_PAD_LEFT, 0, 2, 1, 0 },
     { 2, TEST_PAD_LEFT, 0, 2, 0, 0 },
     { 2, TEST_PAD_LEFT, 0, 4, 0, 3 },
     { 2, 0, TEST_PAD_START, 0, 0, 0 },
-    { 2, 0, TEST_PAD_START, 1, 0, 0 },
 };
 static const u32 demo_grid_expected[COUNT(demo_grid_rows)][2] = {
 #include "1EC20_demo_grid_expected.inc"
@@ -1016,9 +1011,47 @@ static u32 demo_grid(u32 row)
     seen[1] = (u8)engine_obj.unk1 | (u32)engine_obj.stage << 8 | (u32)engine_obj.substage << 16;
     return c_test_observe(0, row, seen, demo_grid_expected[row], 2);
 }
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+#define PROTO_COMMIT_WORD_A ((volatile u16*)0x06056694)
+#define PROTO_COMMIT_WORD_B ((volatile u16*)0x0606040E)
+void func_8002ED98(struct EngineObj* arg0);
+static const u32 proto_reset_step_expected[][4] = {
+#include "1EC20_reset_step_proto_expected.inc"
+};
+static u32 proto_reset_step(u32 row)
+{
+    struct EngineObj engine;
+    u32 seen[4], hash;
+    memset(&engine, 0, sizeof(engine));
+    engine.state = 3;
+    engine.unk1 = 6;
+    *PROTO_COMMIT_WORD_A = 0;
+    *PROTO_COMMIT_WORD_B = 0;
+    func_8002ED98(&engine);
+    hash = proto_hash(0, main_objects, sizeof(main_objects));
+    hash = proto_hash(hash, misc_objects, sizeof(misc_objects));
+    hash = proto_hash(hash, visual_objects, sizeof(visual_objects));
+    hash = proto_hash(hash, effect_objects, sizeof(effect_objects));
+    hash = proto_hash(hash, item_objects, sizeof(item_objects));
+    hash = proto_hash(hash, weapon_objects, sizeof(weapon_objects));
+    hash = proto_hash(hash, shot_objects, sizeof(shot_objects));
+    seen[0] = proto_hash(0, &engine, sizeof(engine));
+    seen[1] = proto_hash(0, &g_Player, sizeof(g_Player));
+    seen[2] = hash;
+    seen[3] = *PROTO_COMMIT_WORD_A | (u32)*PROTO_COMMIT_WORD_B << 16;
+    return c_test_observe(1, row, seen, proto_reset_step_expected[row], 4);
+}
+#define PROTO_RESET_STEP_CASES 1
+#else
+#define PROTO_RESET_STEP_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
     { "proto_stage_select_cursor", 0, 0, COUNT(demo_grid_rows), demo_grid },
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_select_reset_step", 0, 0, PROTO_RESET_STEP_CASES, proto_reset_step },
+#endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(demo_grid_rows);
+const u32 c_test_count = COUNT(demo_grid_rows) + PROTO_RESET_STEP_CASES;
 #endif

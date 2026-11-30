@@ -340,7 +340,105 @@ static u32 form(u32 row)
 }
 
 static u32 ice_paths(u32 row);
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void walrus_ice_icicle_main(struct ShotObj*);
+#define WI(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_icicle_base[] = {
+    WI(id, 35),
+    WI(state, 1),
+    WI(unk6, 2),
+    WI(timer, 5),
+    WI(unk2, 1),
+    PO_OWN(active, 1),
+    PO_OWN(id, 57),
+    PO_OWN(unk6, 0),
+};
+static const struct ProtoObjectRow proto_icicle_rows[] = {
+    { PP_CALL(walrus_ice_icicle_main), { PO_OWN(state, 2) } },
+};
+#undef WI
+static const u32 proto_icicle_expected[][8] = {
+#include "shot_35_walrus_ice_icicle_proto_expected.inc"
+};
+static void proto_icicle_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+    self->x_pos = g_Player.x_pos;
+    self->y_pos.i.hi = g_Player.y_pos.i.hi - 0x40;
+}
+static u32 proto_icicle(u32 row)
+{
+    return proto_object_case_at(1, row, proto_icicle_rows, proto_icicle_expected, proto_icicle_base,
+        COUNT(proto_icicle_base), NULL, proto_icicle_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+
+void walrus_ice_init(struct ShotObj*);
+void walrus_ice_icicle_rise(struct ShotObj*);
+void walrus_ice_ball_burst(struct ShotObj*);
+void walrus_ice_icicle(struct ShotObj*);
+extern void* frost_walrus_animations[];
+#define WI(field, value) PS(struct ShotObj, field, value)
+#define WI_OWNER 0x100
+static const struct ProtoObjectRow proto_ice_rows[] = {
+    { PP_CALL(walrus_ice_init), { WI(state, 0), WI(unk2, 0x10) } },
+    { PP_CALL(walrus_ice_icicle_rise), { WI(state, 2), WI(unk6, 1), WI(unk2, 1), WI(y_vel.val, -0x10000), WI(timer, 0x7FFF) } },
+    { PP_CALL(walrus_ice_lob), { WI(state, 5), WI(unk5, 0), WI(unk2, 1), PO(hp, 0x10) }, PO_HIT },
+    { PP_CALL(walrus_ice_ball_burst),
+        { WI(state, 4), WI(unk5, 1), WI(unk6, 1), WI(unk8C.word, 1), WI(unk40, 0x1234), WI(unk42, 0x8005), WI(unk15, PLAYER_FACING_RIGHT) } },
+    { (void (*)(void))walrus_ice_ball_main, PP_VOID, WI_OWNER | 8, { WI(state, 4), WI(timer, 5), WI(unk42, 0x8005) } },
+    { (void (*)(void))walrus_ice_ball_main, PP_VOID, WI_OWNER | 0, { WI(state, 4), WI(timer, 5), WI(unk42, 0x8005) } },
+    { (void (*)(void))walrus_ice_ball_main, PP_VOID, WI_OWNER | 8, { WI(state, 4), WI(timer, 5), WI(unk42, 0x8005), PO(hp, 0x10) }, PO_HIT },
+    { PP_CALL(walrus_ice_icicle), { WI(state, 1), WI(unk5, 0), WI(unk2, 1) } },
+};
+#undef WI
+static const u32 proto_ice_expected[][8] = {
+#include "shot_35_walrus_ice_proto_expected.inc"
+};
+static void proto_ice_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    struct MainObj* owner = &main_objects[PO_SLOT];
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(owner, 0, sizeof(*owner));
+    owner->active = 1;
+    owner->id = 57;
+    owner->state = 1;
+    owner->animation_table = (const u8* const*)frost_walrus_animations;
+    owner->unk40 = 0x1234;
+    owner->unk42 = 0x8005;
+    owner->bg_offset = g_Player.bg_offset;
+    owner->unk15 = PLAYER_FACING_RIGHT;
+    self->unk7C = (struct WeaponObj*)owner;
+    self->animation_table = (void*)frost_walrus_animations;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (proto_ice_rows[row].routine == (void (*)(void))walrus_ice_icicle_rise)
+        self->y_pos.i.hi = background_objects[0].y_pos.i.hi + 0x40;
+    if (proto_ice_rows[row].arg & WI_OWNER)
+        owner->unk5 = (u8)proto_ice_rows[row].arg;
+}
+static u32 proto_ice(u32 row)
+{
+    return proto_object_case_at(2, row, proto_ice_rows, proto_ice_expected, proto_icicle_base, 1, NULL,
+        proto_ice_setup, &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ICICLE_CASES (COUNT(proto_icicle_rows) + COUNT(proto_ice_rows))
+#else
+#define PROTO_ICICLE_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_walrus_icicle", 0, 0, COUNT(proto_icicle_rows), proto_icicle },
+    { "proto_walrus_ice", 0, 0, COUNT(proto_ice_rows), proto_ice },
+#endif
     { "ice_paths", 0, 0, 28, ice_paths },
     { "walrus_ice_lob", 0, 0, COUNT(walrus_ice_lob_cases), test_walrus_ice_lob },
     { "walrus_ice_states", 0, 0, COUNT(walrus_ice_states_cases), test_walrus_ice_states },
@@ -350,7 +448,7 @@ const struct CTestGroup c_test_groups[] = {
     { "icicle_form_owner_interrupt_and_zero_one_two_visual_slots", NULL, NULL, 72, form },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(walrus_ice_lob_cases) + COUNT(walrus_ice_states_cases) + COUNT(icicle_wait_cases) + 1 + COUNT(walrus_ice_damage_cases) + 72 + 28;
+const u32 c_test_count = PROTO_ICICLE_CASES + COUNT(walrus_ice_lob_cases) + COUNT(walrus_ice_states_cases) + COUNT(icicle_wait_cases) + 1 + COUNT(walrus_ice_damage_cases) + 72 + 28;
 
 #include "support/shaped_terrain.h"
 #include "support/sound_probe.h"

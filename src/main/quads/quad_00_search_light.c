@@ -154,7 +154,9 @@ void func_800D3C58(struct QuadObj* arg0)
     if (search_light_is_visible(arg0)) {
         QUAD_SET_ON_SCREEN(arg0);
     } else {
+#ifndef VERSION_SATURN_PROTO
         arg0->on_screen = 0;
+#endif
         arg0->state = 2;
         arg0->unk5 = 0;
     }

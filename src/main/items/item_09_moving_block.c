@@ -37,7 +37,7 @@ void func_800C20F4(struct ItemObj* self)
     self->unk40 = OBJECT_STAGE_TEXTURE(index);
     self->unk42 = OBJECT_CLUT(CLUT_FROM_XY(index, index));
     self->sprite_frames = (const u8*)SP_ARCHIVE_ENTRY(SP_MENU_FRAMES, index);
-    self->unk16 = 6;
+    self->unk16 = VISUAL_SATURN_LAYER(6);
     self->animation_step.fields.frame_index = self->unk2;
     self->unk5C = 0;
     self->unk61 = 0;

@@ -89,9 +89,60 @@ static u32 test_sp(u32 row)
     return object_run(sp_cases[row], row, &sp_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_800AE688_demo(struct MiscObj* self);
+extern u8 saturn_sound_output;
+extern union AnimationStep D_800DD354_demo[3];
+#define SR(field, value) PS(struct MiscObj, field, value)
+#define SR_INIT(output) (void (*)(void))(func_800AE688_demo), PP_VOID, (output)
+static const struct ProtoPoke proto_menu_text_base[] = { SR(id, 30) };
+static const struct ProtoObjectRow proto_menu_text_rows[] = {
+    { SR_INIT(1), { SR(unk2, 0x56) } },
+    { SR_INIT(0), { SR(unk2, 0x57) } },
+    { SR_INIT(0), { SR(unk2, 0x10) } },
+};
+#undef SR_INIT
+#undef SR
+static const u32 proto_menu_text_expected[][8] = {
+#include "misc_30_menu_text_proto_expected.inc"
+};
+static void proto_menu_text_setup(void* object, u32 row)
+{
+    (void)object;
+    saturn_sound_output = (u8)proto_menu_text_rows[row].arg;
+}
+static u32 proto_menu_text_steps(u32 result)
+{
+    return proto_hash(result, D_800DD354_demo, sizeof(D_800DD354_demo));
+}
+static void proto_menu_text_after(void* object)
+{
+    *(u32*)((u8*)object + 0x44) = 0;
+}
+static u32 proto_menu_text(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_menu_text_after;
+    proto_object_extra = proto_menu_text_steps;
+    seen = proto_object_case_at(1, row, proto_menu_text_rows, proto_menu_text_expected, proto_menu_text_base,
+        COUNT(proto_menu_text_base), NULL, proto_menu_text_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects), 0);
+    proto_object_extra = NULL;
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_MENU_TEXT_CASES COUNT(proto_menu_text_rows)
+#else
+#define PROTO_MENU_TEXT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_menu_text_init", 0, 0, PROTO_MENU_TEXT_CASES, proto_menu_text },
+#endif
     { "spore_rain_steps", 0, 0, COUNT(sp_cases), test_sp },
     { "spore_rain_fx_animate", 0, 0, 3, test_spore_rain_fx_animate },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 3 + COUNT(sp_cases);
+const u32 c_test_count = PROTO_MENU_TEXT_CASES + 3 + COUNT(sp_cases);

@@ -226,11 +226,54 @@ static u32 thread_start_own(void)
 static const CTestCase web_thread_start_cases[] = { thread_start_own };
 static const u32 web_thread_start_cases_expected[] = { 0xCE000001u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_thread_base[] = { PS(struct ShotObj, id, 23), PS(struct ShotObj, state, 1) };
+static const struct ProtoObjectRow proto_thread_rows[] = {
+    { PP_CALL(web_thread_init), { PS(struct ShotObj, state, 0), PS(struct ShotObj, unk2, 1) } },
+    { PP_CALL(web_thread_main), { PS(struct ShotObj, unk5, 0), PS(struct ShotObj, unk61, 0), PO(hp, 0x10) }, PO_HIT },
+};
+static const u32 proto_thread_expected[][8] = {
+#include "shot_23_web_thread_proto_expected.inc"
+};
+static void proto_thread_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    struct MainObj* owner = &main_objects[PO_SLOT - 1];
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(owner, 0, sizeof(*owner));
+    owner->active = 1;
+    owner->id = 43;
+    owner->state = 1;
+    owner->x_pos = g_Player.x_pos;
+    owner->y_pos = g_Player.y_pos;
+    self->unk7C = (struct WeaponObj*)owner;
+    self->animation_table = (void*)web_spider_animations;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_thread(u32 row)
+{
+    return proto_object_case_at(1, row, proto_thread_rows, proto_thread_expected, proto_thread_base,
+        COUNT(proto_thread_base), NULL, proto_thread_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_THREAD_CASES COUNT(proto_thread_rows)
+#else
+#define PROTO_THREAD_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_web_thread", 0, 0, PROTO_THREAD_CASES, proto_thread },
+#endif
     { "web_thread_start", web_thread_start_cases, web_thread_start_cases_expected, COUNT(web_thread_start_cases), 0 },
     { "web_thread_pulse_visual_pool", NULL, web_thread_pulse_visual_pool_cases_expected, COUNT(web_thread_pulse_visual_pool_cases_expected), pulse_case },
     { "web_thread_snap", 0, 0, 2, test_web_thread_snap },
     { "owner_death_web_gates_and_real_weapon_snap", NULL, NULL, 64, owner_handoffs },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(web_thread_pulse_visual_pool_cases_expected) + 2 + 64 + COUNT(web_thread_start_cases);
+const u32 c_test_count = PROTO_THREAD_CASES + COUNT(web_thread_pulse_visual_pool_cases_expected) + 2 + 64 + COUNT(web_thread_start_cases);

@@ -24,7 +24,11 @@ extern u16 saturn_stage_screen_tile_buffer[];
 #define VDP1_FONT ((u16*)0x25C7E000)
 #define FONT_WORDS 0x1000
 #define VDP1_LOW_PALETTE ((u16*)0x25C7FF00)
+#ifdef VERSION_SATURN_PROTO
+#define LOW_PALETTE_WORDS 64
+#else
 #define LOW_PALETTE_WORDS 84
+#endif
 #define LOW_IMAGE ((void*)0x00220000)
 #define LOADING_FULL 128
 #define LOADING_STEP 2
@@ -73,6 +77,7 @@ void func_8001DAF8(void);
 void DMA_ScuSetPrm(struct SaturnDmaScuParameters* parameters, u32 channel);
 void DMA_ScuStart(u32 channel);
 u32 DMA_ScuResult(void);
+void saturn_debug_printf(const char* format, ...);
 
 static void boot_check_backup(void);
 static void boot_logo(void);
@@ -99,6 +104,10 @@ const char saturn_ascii_archive[] = "ASCII.ARC";
 const char saturn_low_image_name[] = "X4LOW.X4";
 
 const char saturn_sound_command_archive[] = "SNDCOM.ARC";
+
+#ifdef VERSION_SATURN_PROTO
+const char saturn_show_version[] = "ROCKMAN X4  SHOW VERSION";
+#endif
 
 const u16 saturn_low_vdp1_palette[LOW_PALETTE_WORDS] = {
     0x6318,
@@ -165,6 +174,7 @@ const u16 saturn_low_vdp1_palette[LOW_PALETTE_WORDS] = {
     0x03FF,
     0x0210,
     0x03FF,
+#ifndef VERSION_SATURN_PROTO
     0x43E8,
     0x43E8,
     0x411F,
@@ -185,6 +195,7 @@ const u16 saturn_low_vdp1_palette[LOW_PALETTE_WORDS] = {
     0x7FFF,
     0x7C00,
     0x7C00,
+#endif
 };
 
 const u16 saturn_boot_cycle_patterns[8] = {
@@ -224,7 +235,11 @@ void saturn_background_copy_screen_tiles(void)
     }
 }
 
+#ifdef VERSION_SATURN_PROTO
+void boot_vdp2_setup(void)
+#else
 static void boot_vdp2_setup(void)
+#endif
 {
     u32 i;
     saturn_vdp2_ram_control_config[0] = 1;
@@ -251,13 +266,81 @@ static void boot_vdp2_setup(void)
     SHADOW16(0x4A) = 0x1E1E;
     SHADOW16(0x4C) = 0x1F1F;
     SHADOW16(0x4E) = 0x1F1F;
+#ifndef VERSION_SATURN_PROTO
     SHADOW32(0xAC) = 0x12F37FFF;
+#endif
     SHADOW16(0x9A) = 0;
     SHADOW32(0xA0) = 0;
     for (i = 0; i < 8; i++)
         SHADOW16(0x10 + i * 2) = saturn_boot_cycle_patterns[i];
 }
 
+#ifdef VERSION_SATURN_PROTO
+#define BACKUP_FULL_MASK 0x44
+#define BACKUP_INTERNAL_FULL 0x04
+#define BACKUP_CARTRIDGE_FULL 0x40
+
+static void boot_check_backup(void)
+{
+    const char* warning;
+    u8 full;
+    if (saturn_boot_substate == 0) {
+        saturn_stage_commit_video();
+        saturn_vdp1_local_x = 0;
+        saturn_vdp1_local_y = 0;
+        saturn_backup_cart_status = (u8)saturn_backup_status();
+        if (saturn_backup_cart_status == 0) {
+            saturn_boot_state++;
+            return;
+        }
+        full = saturn_backup_cart_status & BACKUP_FULL_MASK;
+        if (full == BACKUP_INTERNAL_FULL || full == BACKUP_CARTRIDGE_FULL) {
+            saturn_boot_state++;
+            return;
+        }
+        saturn_vdp2_set_display(0);
+        boot_vdp2_setup();
+        SHADOW32(0x70) = 0;
+        SHADOW32(0x74) = 0;
+        SHADOW16(0x20) = 1;
+        switch (saturn_backup_cart_status) {
+        case BACKUP_NO_INTERNAL:
+            warning = saturn_warning_no_internal;
+            break;
+        case BACKUP_UNFORMATTED:
+            warning = saturn_warning_unformatted;
+            break;
+        case BACKUP_FULL:
+            warning = saturn_warning_full;
+            break;
+        case BACKUP_FAILED:
+            warning = saturn_warning_failed;
+            break;
+        default:
+            warning = NULL;
+            break;
+        }
+        if (warning)
+            saturn_archive_load_blocking(warning);
+        need_palette_load = 1;
+        saturn_thread_sleep(1);
+        saturn_vdp2_set_display(1);
+        saturn_boot_substate++;
+        return;
+    }
+    if (!(saturn_pad_pressed & PAD_ANY_BUTTON))
+        return;
+    if (saturn_backup_cart_status & BACKUP_FAILED) {
+        ((void (*)(s32))saturn_cd_error_hook)(0);
+        return;
+    }
+    saturn_vdp2_set_display(0);
+    saturn_vram_clear_banks(VRAM_ALL_BANKS);
+    saturn_text_layers_clear(TEXT_LAYERS_ALL);
+    saturn_boot_state++;
+    saturn_boot_substate = 0;
+}
+#else
 static void boot_check_backup(void)
 {
     const char* warning;
@@ -328,7 +411,15 @@ static void boot_check_backup(void)
     saturn_boot_state++;
     saturn_boot_substate = 0;
 }
+#endif
 
+#ifdef VERSION_SATURN_PROTO
+static void boot_logo(void)
+{
+    saturn_movie_play(saturn_logo_movie, 0);
+    saturn_boot_state++;
+}
+#else
 static void boot_logo(void)
 {
     struct SaturnDmaScuParameters dma;
@@ -358,8 +449,13 @@ static void boot_logo(void)
     }
     saturn_boot_state++;
 }
+#endif
 
+#ifdef VERSION_SATURN_PROTO
+void boot_upload_low_palette(void)
+#else
 static void boot_upload_low_palette(void)
+#endif
 {
     u32 i;
     for (i = 0; i < LOW_PALETTE_WORDS; i++)
@@ -369,16 +465,38 @@ static void boot_upload_low_palette(void)
 static void boot_load_low(void)
 {
     u32 i;
+#ifdef VERSION_SATURN_PROTO
+    saturn_video_start();
+#endif
     saturn_archive_load_blocking(saturn_ascii_archive);
     saturn_cd_load_file(saturn_low_image_name, LOW_IMAGE);
     for (i = 0; i < FONT_WORDS; i++)
         VDP1_FONT[i] = VDP2_FONT[i];
+#ifdef VERSION_SATURN_PROTO
+    need_palette_load = 1;
+#else
     need_palette_load |= 1;
+#endif
     saturn_thread_sleep(1);
     boot_upload_low_palette();
     saturn_boot_state++;
 }
 
+#ifdef VERSION_SATURN_PROTO
+static void boot_title_prepare(void)
+{
+    saturn_debug_set_cursor(8, 15);
+    saturn_debug_printf(saturn_show_version);
+    saturn_loading_draw(LOADING_FULL, 1);
+    saturn_loading_draw(LOADING_STEP, 1);
+    saturn_archive_queue_push(saturn_sound_command_archive, 1);
+    SHADOW16(0x20) = 15;
+    saturn_fade_in();
+    saturn_loading_draw(LOADING_STEP, 1);
+    saturn_boot_timer = 120;
+    saturn_boot_state++;
+}
+#else
 static void boot_title_prepare(void)
 {
     saturn_loading_draw(LOADING_FULL, 1);
@@ -393,6 +511,7 @@ static void boot_title_prepare(void)
     saturn_boot_timer = 1;
     saturn_boot_state++;
 }
+#endif
 
 static void boot_title_wait(void)
 {
@@ -405,7 +524,9 @@ static void boot_sound_wait(void)
 {
     saturn_loading_draw(LOADING_STEP, 1);
     if (!saturn_archive_queue_busy) {
+#ifndef VERSION_SATURN_PROTO
         saturn_stage_sound_finalize();
+#endif
         saturn_fade_start_out();
         saturn_boot_state++;
     }
@@ -433,6 +554,9 @@ static void boot_start_low(void)
 {
     u32 i;
     saturn_boot_substate = 0;
+#ifdef VERSION_SATURN_PROTO
+    cur_random = 0x0D37;
+#endif
     for (i = 0; i < BG_COLOR_OFFSET_WORDS; i++)
         SHADOW16(BG_COLOR_OFFSET + i * 2) = COLOR_OFFSET_BLACK;
     saturn_fade_level_b = (s16)COLOR_OFFSET_BLACK;

@@ -108,8 +108,110 @@ static u32 ready_steps(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800AC12C_demo(struct MiscObj*);
+#define RT(field, value) PS(struct MiscObj, field, value)
+#define RT_RUN(arg) (void (*)(void)) func_800AC12C_demo, PP_VOID, (arg)
+static const struct ProtoPoke proto_cursor_base[] = { RT(id, 18), RT(state, 1), RT(x_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_cursor_rows[] = {
+    { RT_RUN(0x04), { RT(unk2, 0x13), PP_ENG(state, 0) } },
+    { RT_RUN(0), { RT(unk2, 0x13), PP_ENG(state, 2), PP_ENG(cur_character, 0) } },
+    { RT_RUN(0), { RT(unk2, 0x13), PP_ENG(state, 2), PP_ENG(cur_character, 1) } },
+    { RT_RUN(0x110), { RT(unk2, 0x15) } },
+    { RT_RUN(0x1000), { RT(unk2, 0x14) } },
+};
+static const u32 proto_cursor_expected[][8] = {
+#include "misc_18_ready_text_proto_expected.inc"
+};
+static void proto_cursor_setup(void* object, u32 row)
+{
+    u32 arg = (u32)proto_cursor_rows[row].arg;
+    (void)object;
+    game_info.unk2 = (u8)arg;
+    saturn_frame_counter = arg >> 8;
+}
+static u32 proto_cursor(u32 row)
+{
+    return proto_object_case_at(1, row, proto_cursor_rows, proto_cursor_expected, proto_cursor_base,
+        COUNT(proto_cursor_base), NULL, proto_cursor_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_CURSOR_CASES COUNT(proto_cursor_rows)
+#else
+#define PROTO_CURSOR_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+extern u16 D_8013B940[16];
+void ready_text_init(struct MiscObj*);
+static const struct ProtoObjectRow proto_ready_init_rows[] = {
+    { PP_CALL(ready_text_init), { RT(unk2, 1), PP_ENG(cur_character, 1) } },
+    { PP_CALL(ready_text_init), { RT(unk2, 2), PP_ENG(cur_character, 0) } },
+};
+static const u32 proto_ready_init_expected[][8] = {
+#include "misc_18_ready_text_init_proto_expected.inc"
+};
+static void proto_ready_init_setup(void* object, u32 row)
+{
+    u32 i;
+    (void)object;
+    (void)row;
+    for (i = 0; i < 16; i++) {
+        SP_PALETTE[0x100 + i] = (u16)(0x8421 + i * 0x111);
+        D_8013B940[i] = 0;
+    }
+    need_palette_load = 0;
+}
+static u32 proto_ready_init_extra(u32 result)
+{
+    result = proto_hash(result, D_8013B940, sizeof(D_8013B940));
+    result = proto_hash(result, SP_PALETTE + 0x100, 16 * sizeof(u16));
+    return proto_hash(result, &need_palette_load, 1);
+}
+static u32 proto_ready_init(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_ready_init_extra;
+    seen = proto_object_case_at(2, row, proto_ready_init_rows, proto_ready_init_expected, proto_cursor_base,
+        COUNT(proto_cursor_base), NULL, proto_ready_init_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects),
+        PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_READY_INIT_CASES COUNT(proto_ready_init_rows)
+
+void func_800ABFDC_demo(struct MiscObj*);
+static const struct ProtoObjectRow proto_title_text_rows[] = {
+    { PP_CALL(func_800ABFDC_demo), { RT(state, 0), RT(unk2, 2) } },
+    { PP_CALL(func_800ABFDC_demo), { RT(state, 0), RT(unk2, 0x16) } },
+};
+static const u32 proto_title_text_expected[][8] = {
+#include "misc_18_title_text_proto_expected.inc"
+};
+static u32 proto_title_text(u32 row)
+{
+    return proto_object_case_at(3, row, proto_title_text_rows, proto_title_text_expected, proto_cursor_base,
+        COUNT(proto_cursor_base), NULL, NULL, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_TITLE_TEXT_CASES COUNT(proto_title_text_rows)
+#else
+#define PROTO_READY_INIT_CASES 0
+#define PROTO_TITLE_TEXT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_menu_cursor_text", 0, 0, PROTO_CURSOR_CASES, proto_cursor },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ready_text_init", 0, 0, PROTO_READY_INIT_CASES, proto_ready_init },
+    { "proto_title_text_init", 0, 0, PROTO_TITLE_TEXT_CASES, proto_title_text },
+#endif
     { "ready_steps", 0, 0, 19, ready_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 19;
+const u32 c_test_count = PROTO_CURSOR_CASES + PROTO_READY_INIT_CASES + PROTO_TITLE_TEXT_CASES + 19;

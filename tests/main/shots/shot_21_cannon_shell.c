@@ -299,7 +299,48 @@ static u32 test_cs(u32 row)
     return object_run(cs_cases[row], row, &cs_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define CS(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_shell_turn_base[] = {
+    CS(id, 21),
+    CS(state, 1),
+    CS(unk17, 7),
+    CS(x_pos.i.hi, 0x100),
+    CS(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_shell_turn_rows[] = {
+    { PP_CALL(func_8009D588), { CS(unk84.value, 1), CS(x_vel.val, 0x40000), CS(y_vel.val, -0x40000) } },
+    { PP_CALL(func_8009D588), { CS(unk84.value, 2), CS(x_vel.val, -0x10000), CS(y_vel.val, 0x40000) } },
+};
+#undef CS
+static const u32 proto_shell_turn_expected[][8] = {
+#include "shot_21_cannon_shell_turn_proto_expected.inc"
+};
+static void proto_shell_turn_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->animation_table = (u32**)train_cannon_animations;
+    self->unk68 = (struct Unk_unk68*)cannon_shell_terrain_box;
+    self->unk54 = self->unk50.data = cannon_shell_hit_box;
+}
+static u32 proto_shell_turn(u32 row)
+{
+    return proto_object_case_at(1, row, proto_shell_turn_rows, proto_shell_turn_expected, proto_shell_turn_base,
+        COUNT(proto_shell_turn_base), NULL, proto_shell_turn_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SHELL_TURN_CASES COUNT(proto_shell_turn_rows)
+#else
+#define PROTO_SHELL_TURN_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_cannon_shell_turn", 0, 0, PROTO_SHELL_TURN_CASES, proto_shell_turn },
+#endif
     { "cannon_shell_flight", 0, 0, COUNT(cs_cases), test_cs },
     { "cannon_shell_animation", NULL, cannon_shell_animation_cases_expected, COUNT(cannon_shell_animation_cases_expected), cannon_shell_animation_cases_row },
     { "cannon_shell_distance_animation_start", NULL, cannon_shell_distance_animation_start_cases_expected, COUNT(cannon_shell_distance_animation_start_cases_expected), cannon_shell_distance_animation_start_shell_case },
@@ -307,4 +348,4 @@ const struct CTestGroup c_test_groups[] = {
     { "bottom_margin_trail_pool_and_despawn_edges", NULL, NULL, COUNT(positions) * 8, viewport },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(cannon_shell_animation_cases_expected) + COUNT(cannon_shell_distance_animation_start_cases_expected) + COUNT(func_8009D588_cases) + COUNT(positions) * 8 + COUNT(cs_cases);
+const u32 c_test_count = PROTO_SHELL_TURN_CASES + COUNT(cannon_shell_animation_cases_expected) + COUNT(cannon_shell_distance_animation_start_cases_expected) + COUNT(func_8009D588_cases) + COUNT(positions) * 8 + COUNT(cs_cases);

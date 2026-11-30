@@ -250,10 +250,106 @@ static u32 test_eh(u32 row)
     return object_run(eh_cases[row], row, &eh_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800CBF14(struct MiscObj*);
+static const struct ProtoPoke proto_hatch_base[] = {
+    PS(struct MiscObj, id, 24),
+    PS(struct MiscObj, x_pos.i.hi, 0x100),
+    PS(struct MiscObj, y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_hatch_rows[] = {
+    { PP_CALL(enemy_hatch_release_spawn), { PS(struct MiscObj, unk2, 1) } },
+    { PP_CALL(enemy_hatch_release_spawn), { PS(struct MiscObj, unk2, 0) } },
+};
+static const u32 proto_hatch_expected[][8] = {
+#include "misc_24_enemy_hatch_release_proto_expected.inc"
+};
+static u32 proto_hatch(u32 row)
+{
+    return proto_object_case_at(1, row, proto_hatch_rows, proto_hatch_expected, proto_hatch_base,
+        COUNT(proto_hatch_base), (void (*)(void*))func_800CBF14, NULL,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_HATCH_CASES COUNT(proto_hatch_rows)
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void enemy_hatch_main(struct MiscObj*);
+void enemy_hatch_despawn(struct MiscObj*);
+static const struct ProtoPoke proto_hatch_child_base[] = { PS(struct MiscObj, id, 24) };
+static const struct ProtoObjectRow proto_hatch_child_rows[] = {
+    { PP_CALL(func_800CBF14), { PS(struct MiscObj, state, 0) } },
+    { PP_CALL(enemy_hatch_main), { PS(struct MiscObj, state, 0) } },
+    { PP_CALL(enemy_hatch_despawn), { PS(struct MiscObj, state, 0) } },
+};
+static const u32 proto_hatch_child_expected[][8] = {
+#include "misc_24_enemy_hatch_child_proto_expected.inc"
+};
+static void proto_hatch_child_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    struct MiscObj* child = &misc_objects[COUNT(misc_objects) - 2];
+    self->x_pos.i.hi = g_Player.x_pos.i.hi + (row == 0 ? 0 : 0x400);
+    self->y_pos = g_Player.y_pos;
+    if (row == 0)
+        return;
+    func_800CBF14(self);
+    memset(child, 0, sizeof(*child));
+    child->active = 1;
+    child->id = 11;
+    child->state = 1;
+    self->ext.misc_24.child = child;
+    self->ext.misc_24.child_active = 1;
+}
+static u32 proto_hatch_child(u32 row)
+{
+    return proto_object_case_at(2, row, proto_hatch_child_rows, proto_hatch_child_expected, proto_hatch_child_base,
+        COUNT(proto_hatch_child_base), NULL, proto_hatch_child_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_HATCH_CHILD_CASES COUNT(proto_hatch_child_rows)
+
+void enemy_hatch_close_start(struct MiscObj*);
+static const struct ProtoObjectRow proto_hatch_close_rows[] = {
+    { PP_CALL(enemy_hatch_close_start), { PS(struct MiscObj, state, 0) } },
+};
+static const u32 proto_hatch_close_expected[][8] = {
+#include "misc_24_enemy_hatch_close_proto_expected.inc"
+};
+static void proto_hatch_close_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    proto_hatch_child_setup(object, row + 1);
+    self->unk5 = 2;
+    self->unk6 = 0;
+}
+static u32 proto_hatch_close(u32 row)
+{
+    return proto_object_case_at(3, row, proto_hatch_close_rows, proto_hatch_close_expected, proto_hatch_child_base,
+        COUNT(proto_hatch_child_base), NULL, proto_hatch_close_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_HATCH_CLOSE_CASES COUNT(proto_hatch_close_rows)
+#else
+#define PROTO_HATCH_CHILD_CASES 0
+#define PROTO_HATCH_CLOSE_CASES 0
+#endif
+#ifndef VERSION_DEMO
+#define PROTO_HATCH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_enemy_hatch_release", 0, 0, PROTO_HATCH_CASES, proto_hatch },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_enemy_hatch_child", 0, 0, PROTO_HATCH_CHILD_CASES, proto_hatch_child },
+    { "proto_enemy_hatch_close", 0, 0, PROTO_HATCH_CLOSE_CASES, proto_hatch_close },
+#endif
     { "enemy_hatch_steps", 0, 0, COUNT(eh_cases), test_eh },
     { "own_hatch_animation_tick_44_child_all_64_misc_slots_full", NULL, NULL, 1, full },
     { "both_shipped_Cyber_Peacock_hatches_full_48_main_slots_and_last_slot", NULL, NULL, 8, release },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + 8 + COUNT(eh_cases);
+const u32 c_test_count = PROTO_HATCH_CASES + PROTO_HATCH_CHILD_CASES + PROTO_HATCH_CLOSE_CASES + 1 + 8 + COUNT(eh_cases);

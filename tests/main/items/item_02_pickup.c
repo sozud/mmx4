@@ -758,7 +758,52 @@ static u32 test_pickup_more(u32 row)
     return object_run(pickup_more_cases[row], row, &pickup_more_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define PK_KIND(kind) PS(struct ItemObj, unk2, kind)
+#define PK_TANKS(a, b) PP_ENG(sub_tanks[0], a), PP_ENG(sub_tanks[1], b)
+#define PK_FULL PP(hp, 0x20)
+static const struct ProtoPoke proto_pickup_base[] = { PS(struct ItemObj, id, 2), PP_ENG(max_hp, 0x20) };
+static const struct ProtoObjectRow proto_pickup_rows[] = {
+    { PP_CALL(func_800C00BC), { PK_KIND(0), PK_FULL, PK_TANKS(0x9F, 0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(0), PK_FULL, PK_TANKS(0x90, 0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(0), PK_FULL, PK_TANKS(0, 0xA0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(0), PP(hp, 0x10) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(1), PK_FULL, PK_TANKS(0x9F, 0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(1), PK_FULL, PK_TANKS(0, 0xA0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(1), PP(hp, 0x10) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(5), PK_FULL, PK_TANKS(0x9F, 0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(5), PK_FULL, PK_TANKS(0, 0xA0) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(5), PP(hp, 0x10) } },
+    { PP_CALL(func_800C00BC), { PK_KIND(0xF), PK_TANKS(0x80, 0) } },
+};
+static const u32 proto_pickup_expected[][8] = {
+#include "item_02_pickup_proto_expected.inc"
+};
+static void proto_pickup_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    SP_CUR_ITEM_OBJ = self;
+    player_set_collision_bounds(&g_Player);
+    func_800BF76C(self);
+}
+static u32 proto_pickup(u32 row)
+{
+    return proto_object_case_at(1, row, proto_pickup_rows, proto_pickup_expected, proto_pickup_base,
+        COUNT(proto_pickup_base), NULL, proto_pickup_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_PICKUP_CASES COUNT(proto_pickup_rows)
+#else
+#define PROTO_PICKUP_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_pickup_collect", 0, 0, PROTO_PICKUP_CASES, proto_pickup },
+#endif
     { "pickup_more_states", 0, 0, COUNT(pickup_more_cases), test_pickup_more },
     { "pickup_states", 0, 0, COUNT(pickup_states_cases), test_pickup_states },
 #ifndef VERSION_DEMO
@@ -770,4 +815,4 @@ const struct CTestGroup c_test_groups[] = {
     { "original_Jet_stage_second_health_tank_collects_from_real_ride_chaser", NULL, NULL, 1, collect },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(pickup_more_cases) + COUNT(pickup_states_cases) + COLLECT_STEP_CASES + 1;
+const u32 c_test_count = PROTO_PICKUP_CASES + COUNT(pickup_more_cases) + COUNT(pickup_states_cases) + COLLECT_STEP_CASES + 1;

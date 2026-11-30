@@ -3,8 +3,13 @@
 
 #include "common.h"
 
+#ifdef VERSION_SATURN_PROTO
+enum { SATURN_THREAD_COUNT = 5,
+    SATURN_THREAD_CONTEXT_BYTES = 64 };
+#else
 enum { SATURN_THREAD_COUNT = 6,
     SATURN_THREAD_CONTEXT_BYTES = 64 };
+#endif
 
 typedef struct {
     u32 state;

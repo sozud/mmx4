@@ -267,11 +267,72 @@ static const CTestCase boss_death_paths_cases[] = {
 };
 static const u32 boss_death_paths_cases_expected[] = { 0x4020402u, 0x20402u, 0x14040403u, 0x4036402u, 0x20104u, 0x6020504u, 0x2C805u, 0u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_800BB750(struct EffectObj*);
+void boss_death_fx_wait(struct EffectObj*);
+void func_800BB888(struct EffectObj*);
+#define BD(field, value) PS(struct EffectObj, field, value)
+#define BD_WHITE(r)            \
+    {                          \
+        PP_RAW, 2, 0, (s32)(r) \
+    }
+static const struct ProtoPoke proto_late_base[] = {
+    BD(id, 26),
+    PO_SEED(1),
+};
+static const struct ProtoObjectRow proto_late_rows[] = {
+    { PP_CALL(func_800BB750), { BD(state, 4), BD(ext.effect_26.timer, 4), BD_WHITE(0x1E) } },
+    { PP_CALL(boss_death_fx_wait), { BD(state, 5), BD(ext.effect_26.timer, 0) } },
+    { PP_CALL(func_800BB888), { BD(state, 6), BD(ext.effect_26.timer, 4), BD_WHITE(1) } },
+    { PP_CALL(func_800BB888), { BD(state, 6), BD(ext.effect_26.timer, 4), BD_WHITE(5) } },
+    { PP_CALL(func_800BB364), { BD(state, 1), BD(unk2, 5), BD(ext.effect_26.timer, 0), BD_WHITE(5) } },
+};
+#undef BD
+static const u32 proto_late_expected[][8] = {
+#include "effect_26_boss_death_fx_late_proto_expected.inc"
+};
+static u32 proto_late_extra(u32 result)
+{
+    result = proto_hash(result, &g_FilterAmountR, sizeof(g_FilterAmountR));
+    result = proto_hash(result, &g_FilterAmountG, sizeof(g_FilterAmountG));
+    return proto_hash(result, &g_FilterAmountB, sizeof(g_FilterAmountB));
+}
+static void proto_late_setup(void* self, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_late_rows[row];
+    u32 i, level = 0;
+    (void)self;
+    for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+        if (r->pokes[i].target == PP_RAW)
+            level = (u32)r->pokes[i].value;
+    g_FilterAmountR = level;
+    g_FilterAmountG = level << 5;
+    g_FilterAmountB = level << 10;
+}
+static u32 proto_late(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_late_extra;
+    seen = proto_object_case_at(5, row, proto_late_rows, proto_late_expected, proto_late_base, COUNT(proto_late_base),
+        NULL, proto_late_setup, &effect_objects[COUNT(effect_objects) - 1],
+        sizeof(struct EffectObj), COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_LATE_CASES COUNT(proto_late_rows)
+#else
+#define PROTO_LATE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_boss_death_late", 0, 0, PROTO_LATE_CASES, proto_late },
+#endif
     { "boss_death_quad_allocation_steps", NULL, boss_death_quad_allocation_steps_cases_expected, COUNT(boss_death_quad_allocation_steps_cases_expected), death_case },
     { "normal_burst_and_sixteen_ray_transitions_full_partial_available_quads", NULL, NULL, 6, late_quads },
     { "boss_death_actual_spark_angles_zero_to_three_quad_slots", NULL, NULL, 12, spark },
     { "boss_death_paths", boss_death_paths_cases, boss_death_paths_cases_expected, COUNT(boss_death_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(boss_death_quad_allocation_steps_cases_expected) + 6 + 12 + COUNT(boss_death_paths_cases);
+const u32 c_test_count = PROTO_LATE_CASES + COUNT(boss_death_quad_allocation_steps_cases_expected) + 6 + 12 + COUNT(boss_death_paths_cases);

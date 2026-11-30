@@ -178,14 +178,49 @@ static u32 owner_cleanup(u32 row)
 }
 
 static u32 mushroom_steps(u32 row);
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define MS(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_spore_base[] = { MS(id, 39), PO_OWN(active, 1), PO_OWN(id, 0x3D), PO_OWN(state, 1),
+    MS(x_pos.i.hi, 0x2000) };
+static const struct ProtoObjectRow proto_spore_rows[] = {
+    { PP_CALL(mushroom_shot_spore_fly), { MS(state, 1), MS(timer, 0x10), PO_STEP(2, 0, 1) } },
+    { PP_CALL(mushroom_shot_spray_fly), { MS(state, 8), PO_STEP(2, 0, 1) } },
+};
+#undef MS
+static const u32 proto_spore_expected[][8] = {
+#include "shot_39_mushroom_shot_proto_expected.inc"
+};
+static void proto_spore_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+    self->bg_offset = g_Player.bg_offset;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_spore(u32 row)
+{
+    return proto_object_case_at(1, row, proto_spore_rows, proto_spore_expected, proto_spore_base,
+        COUNT(proto_spore_base), NULL, proto_spore_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SPORE_CASES COUNT(proto_spore_rows)
+#else
+#define PROTO_SPORE_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_mushroom_shot_fly", 0, 0, PROTO_SPORE_CASES, proto_spore },
+#endif
     { "mushroom_steps", 0, 0, 20, mushroom_steps },
     { "mushroom_sprout_states", 0, 0, COUNT(mushroom_sprout_states_cases), test_mushroom_sprout_states },
     { "mushroom_launch_context", NULL, mushroom_launch_context_cases_expected, COUNT(mushroom_launch_context_cases_expected), launch_case },
     { "spore_spray_owner_death_and_margin_boundaries", NULL, NULL, COUNT(screen_x) * 8, owner_cleanup },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(mushroom_sprout_states_cases) + COUNT(mushroom_launch_context_cases_expected) + COUNT(screen_x) * 8 + 20;
+const u32 c_test_count = PROTO_SPORE_CASES + COUNT(mushroom_sprout_states_cases) + COUNT(mushroom_launch_context_cases_expected) + COUNT(screen_x) * 8 + 20;
 
 void mushroom_shot_spore_init(struct ShotObj*);
 void mushroom_shot_spore_burst(struct ShotObj*);

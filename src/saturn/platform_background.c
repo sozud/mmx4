@@ -129,6 +129,7 @@ void saturn_background_refresh(void)
         } else {
             saturn_background_redraw(1);
         }
+#ifndef VERSION_SATURN_PROTO
     } else if (stage == STAGE_FINAL_WEAPON) {
         x = CAMERA_LONG(camera, BG_X);
         y = CAMERA_LONG(camera, BG_Y);
@@ -141,6 +142,7 @@ void saturn_background_refresh(void)
         saturn_background_redraw(1);
         CAMERA_LONG(camera, BG_X) = x;
         CAMERA_LONG(camera, BG_Y) = y;
+#endif
     } else {
         saturn_background_redraw(1);
     }
@@ -455,11 +457,18 @@ void saturn_background_load_layout(void)
     saturn_background_redraw_word = 0;
 }
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_text_grid_draw(void);
+#endif
+
 void saturn_render_frame(void)
 {
     saturn_sprite_draw_passes();
     saturn_background_update();
     saturn_hud_draw();
+#ifdef VERSION_SATURN_PROTO
+    saturn_text_grid_draw();
+#endif
 }
 
 void saturn_background_update(void)

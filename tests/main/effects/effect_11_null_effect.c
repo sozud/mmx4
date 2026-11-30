@@ -100,11 +100,90 @@ static u32 heat_wave_row(u32 row)
     return heat_wave(row + HEAT_FIRST_ROW);
 }
 
+#ifdef VERSION_SATURN_PROTO
+static const struct {
+    s16 split_y;
+    u16 phase_y, delay_y;
+} vertical_rows[] = { { 0x201, 3, 3 }, { 0x200, 20, 1 }, { 0x200, 31, 1 } };
+static const u32 vertical_expected[COUNT(vertical_rows)][3] = {
+#include "effect_11_vertical_proto_expected.inc"
+};
+static u32 proto_vertical(u32 row)
+{
+    struct EffectObj obj;
+    u32 seen[3], i, hash = 0;
+    memset(&obj, 0, sizeof(obj));
+    obj.active = 1;
+    obj.id = 11;
+    obj.unk2 = 2;
+    obj.state = 1;
+    WAVE(obj)->phase_x = 3;
+    WAVE(obj)->delay_x = 3;
+    WAVE(obj)->phase_y = vertical_rows[row].phase_y;
+    WAVE(obj)->delay_y = vertical_rows[row].delay_y;
+    background_objects[2].y_pos.i.hi = vertical_rows[row].split_y;
+    null_effect_update(&obj);
+    for (i = 0; i < sizeof(obj); i++)
+        hash = hash * 31 + ((const u8*)&obj)[i];
+    seen[0] = hash;
+    seen[1] = CONTROL;
+    for (hash = 0, i = 0; i < 512; i++)
+        hash = hash * 31 + (u32)HEAT_TABLE[i];
+    seen[2] = hash;
+    return c_test_observe(1, row, seen, vertical_expected[row], 3);
+}
+#define VERTICAL_CASES COUNT(vertical_rows)
+
+static const struct {
+    u8 variant;
+    s16 surface_y, split_y;
+    u16 phase_y, delay_y;
+} wave_rows[] = { { 0, 0x200, 0x200, 3, 3 }, { 1, 0x100, 0x201, 3, 3 }, { 1, 0x100, 0x200, 20, 1 } };
+static const u32 wave_expected[COUNT(wave_rows)][3] = {
+#include "effect_11_wave_proto_expected.inc"
+};
+static u32 proto_wave(u32 row)
+{
+    struct EffectObj obj;
+    u32 seen[3], i, hash = 0;
+    memset(&obj, 0, sizeof(obj));
+    obj.active = 1;
+    obj.id = 11;
+    obj.unk2 = wave_rows[row].variant;
+    obj.state = 1;
+    WAVE(obj)->phase_x = 3;
+    WAVE(obj)->delay_x = 3;
+    WAVE(obj)->phase_y = wave_rows[row].phase_y;
+    WAVE(obj)->delay_y = wave_rows[row].delay_y;
+    background_objects[0].x_pos.i.hi = 200;
+    background_objects[0].y_pos.i.hi = wave_rows[row].surface_y;
+    background_objects[2].y_pos.i.hi = wave_rows[row].split_y;
+    CONTROL = 0x1234;
+    null_effect_update(&obj);
+    for (i = 0; i < sizeof(obj); i++)
+        hash = hash * 31 + ((const u8*)&obj)[i];
+    seen[0] = hash;
+    seen[1] = CONTROL;
+    for (hash = 0, i = 0; i < 512; i++)
+        hash = hash * 31 + (u32)HEAT_TABLE[i];
+    seen[2] = hash;
+    return c_test_observe(2, row, seen, wave_expected[row], 3);
+}
+#define WAVE_CASES COUNT(wave_rows)
+#else
+#define VERTICAL_CASES 0
+#define WAVE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_line_wave_vertical", 0, 0, VERTICAL_CASES, proto_vertical },
+    { "proto_line_wave", 0, 0, WAVE_CASES, proto_wave },
+#endif
     { "heat_wave", 0, 0, 9 - HEAT_FIRST_ROW, heat_wave_row },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 9 - HEAT_FIRST_ROW;
+const u32 c_test_count = VERTICAL_CASES + WAVE_CASES + 9 - HEAT_FIRST_ROW;
 #else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;

@@ -345,7 +345,50 @@ static u32 test_tl(u32 row)
     return object_run(tl_cases[row], row, &tl_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#include "main/object_motion.h"
+void title_logo_fade_palette(struct MiscObj*);
+void title_logo_sparkle(struct MiscObj*);
+#define TL(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_logo_base[] = { TL(id, 0x13), TL(bg_offset, -1), TL(x_pos.i.hi, 216 - 0x40), TL(y_pos.i.hi, 72) };
+static const struct ProtoObjectRow proto_logo_rows[] = {
+    { PP_CALL(title_logo_star_fly), { TL(state, 2), TL(ext.title_logo.palette_shift_speed, 0) } },
+    { PP_CALL(title_logo_fade_palette), { TL(state, 6), TL(ext.title_logo.palette_shift_speed, 1), TL(ext.title_logo.palette_shift_value, 1) } },
+    { PP_CALL(title_logo_sparkle), { TL(state, 7), TL(animation_step.packed, 2u << 24 | 0u << 8) } },
+};
+#undef TL
+static const u32 proto_logo_expected[][8] = {
+#include "misc_29_title_logo_proto_expected.inc"
+};
+static void proto_logo_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    struct MiscObj* other = &misc_objects[COUNT(misc_objects) - 2];
+    if (row == 0)
+        self->ext.title_logo.palette_shift_value = angle_to_point(OBJECT_HEADER(self), FIXED(216), FIXED(72));
+    if (row == 2) {
+        memset(other, 0, sizeof(*other));
+        other->active = 1;
+        other->id = 0x13;
+        self->ext.title_logo.unk50 = other;
+    }
+}
+static u32 proto_logo(u32 row)
+{
+    return proto_object_case_at(1, row, proto_logo_rows, proto_logo_expected, proto_logo_base, COUNT(proto_logo_base),
+        NULL, proto_logo_setup, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_LOGO_CASES COUNT(proto_logo_rows)
+#else
+#define PROTO_LOGO_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_title_logo_parts", 0, 0, PROTO_LOGO_CASES, proto_logo },
+#endif
     { "title_logo_parts", 0, 0, COUNT(tl_cases), test_tl },
     { "title_logo_star_pool", NULL, title_logo_star_pool_cases_expected, COUNT(title_logo_star_pool_cases_expected), star_case },
     { "title_star_hold_context", NULL, title_star_hold_context_cases_expected, COUNT(title_star_hold_context_cases_expected), hold_case },
@@ -354,4 +397,4 @@ const struct CTestGroup c_test_groups[] = {
     { "title_logo_trail_fade", 0, 0, 2, test_title_logo_trail_fade },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(title_logo_star_pool_cases_expected) + COUNT(title_star_hold_context_cases_expected) + 3 + 2 + 2 + COUNT(tl_cases);
+const u32 c_test_count = PROTO_LOGO_CASES + COUNT(title_logo_star_pool_cases_expected) + COUNT(title_star_hold_context_cases_expected) + 3 + 2 + 2 + COUNT(tl_cases);

@@ -102,8 +102,43 @@ static u32 test_small(u32 row)
     return object_run(small_cases[row], row, &small_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#include "main/sprite_animations.h"
+#define SE(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_small_base[] = { SE(id, 3) };
+static const struct ProtoObjectRow proto_small_rows[] = {
+    { PP_CALL(small_effect_update), { SE(state, 0), SE(unk2, 3) } },
+};
+#undef SE
+static const u32 proto_small_expected[][8] = {
+#include "visual_03_small_effect_proto_expected.inc"
+};
+static void proto_small_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->animation_table = (void*)D_8011BF40;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_small(u32 row)
+{
+    return proto_object_case_at(1, row, proto_small_rows, proto_small_expected, proto_small_base,
+        COUNT(proto_small_base), NULL, proto_small_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_SMALL_CASES COUNT(proto_small_rows)
+#else
+#define PROTO_SMALL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_small_effect_spawn", 0, 0, PROTO_SMALL_CASES, proto_small },
+#endif
     { "small_effect_states", 0, 0, COUNT(small_cases), test_small },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(small_cases);
+const u32 c_test_count = PROTO_SMALL_CASES + COUNT(small_cases);

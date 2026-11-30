@@ -67,8 +67,46 @@ static u32 test_overlay(u32 row)
     return object_run(overlay_cases[row], row, &overlay_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+extern union AnimationStep* D_8011C0B0[];
+#define WO(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_overlay_base[] = { WO(id, 26) };
+static const struct ProtoObjectRow proto_overlay_rows[] = {
+    { PP_CALL(weapon_overlay_update), { WO(state, 0), WO(unk2, 0), PP_WPN(0, active, 1), PP_WPN(0, id, 4), PP_WPN(0, state, 1), PP_WPN(0, unk42, 1) } },
+};
+#undef WO
+static const u32 proto_overlay_expected[][8] = {
+#include "visual_26_weapon_overlay_proto_expected.inc"
+};
+static void proto_overlay_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    struct WeaponObj* owner = &weapon_objects[0];
+    (void)row;
+    owner->unk38 = (u8*)SP_PLAYER_GFX + SP_PLAYER_GFX[5];
+    owner->animation_table = (void*)D_8011C0B0;
+    owner->x_pos.i.hi = g_Player.x_pos.i.hi + 0x10;
+    owner->y_pos = g_Player.y_pos;
+    self->unk50 = (void*)owner;
+}
+static u32 proto_overlay(u32 row)
+{
+    return proto_object_case_at(1, row, proto_overlay_rows, proto_overlay_expected, proto_overlay_base,
+        COUNT(proto_overlay_base), NULL, proto_overlay_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_OVERLAY_CASES COUNT(proto_overlay_rows)
+#else
+#define PROTO_OVERLAY_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_weapon_overlay_spawn", 0, 0, PROTO_OVERLAY_CASES, proto_overlay },
+#endif
     { "weapon_overlay_states", 0, 0, COUNT(overlay_cases), test_overlay },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(overlay_cases);
+const u32 c_test_count = PROTO_OVERLAY_CASES + COUNT(overlay_cases);

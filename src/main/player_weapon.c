@@ -365,15 +365,38 @@ void func_80043990_demo(struct PlayerObj* self); // player_fire_charged_buster
 void func_80043A34_demo(struct PlayerObj* self);
 
 union PlayerChargeData player_weapon_energy = {
-    {
-        { 0, 4, 3, 6, 3, 1 },
-        { 1, 1, 1 },
-        { 0, 12, 12, 12, 12, 6, 12, 12, 6, 0, 0, 0, 0, 0, 0 },
-    },
+    0,
+    4,
+    3,
+    6,
+    3,
+    1,
+    1,
+    1,
+    1,
+    0,
+    12,
+    12,
+    12,
+    12,
+    6,
+    12,
+    12,
+    6,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
 };
 
 // player_shot_has_pose
+#ifdef VERSION_SATURN_PROTO
+s8 D_800CC728_demo[21] = { 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1 };
+#else
 s8 D_800CC728_demo[24] = { 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1 };
+#endif
 
 // player_weapon_bits
 u8 D_800CC740_demo[12] = { 0, 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80 };
@@ -405,6 +428,31 @@ struct PlayerShotTiming D_800CC74C_demo[22] = {
 };
 
 // player_fire_funcs
+#ifdef VERSION_SATURN_PROTO
+void (*D_800CC778_demo[])(struct PlayerObj*) = {
+    func_80043914_demo,
+    func_80043914_demo,
+    player_fire_none,
+    func_80043914_demo,
+    func_8004390C_demo,
+    player_fire_none,
+    func_8004390C_demo,
+    func_8004390C_demo,
+    player_fire_none,
+    func_80043990_demo,
+    player_fire_lightning_web_charged,
+    player_fire_none,
+    func_8004390C_demo,
+    player_fire_none,
+    player_fire_none,
+    func_80043914_demo,
+    func_8004390C_demo,
+    player_fire_none,
+    func_80043990_demo,
+    func_80043990_demo,
+    func_80043990_demo,
+};
+#else
 void (*D_800CC778_demo[])(struct PlayerObj*) = {
     func_80043914_demo,
     func_80043914_demo,
@@ -428,6 +476,7 @@ void (*D_800CC778_demo[])(struct PlayerObj*) = {
     func_80043990_demo,
     func_80043990_demo,
 };
+#endif
 
 // player_shot_counts_as_shot
 s8 D_800CC7CC_demo[24] = { 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1 };
@@ -824,10 +873,14 @@ void func_8004345C_demo(struct PlayerObj* self)
     }
     switch (self->shot_type) {
     case 1:
+#ifndef VERSION_SATURN_PROTO
     case 2:
+#endif
     case 3:
     case 4:
+#ifndef VERSION_SATURN_PROTO
     case 5:
+#endif
     case 7:
         if (self->special_shot_count != 0) {
             return;
@@ -848,6 +901,7 @@ void func_8004345C_demo(struct PlayerObj* self)
         }
         limit = 4;
         break;
+#ifndef VERSION_SATURN_PROTO
     case 11:
         if (self->special_shot_count != 0) {
             if (self->last_shot_type == 11) {
@@ -856,14 +910,21 @@ void func_8004345C_demo(struct PlayerObj* self)
         }
         limit = 4;
         break;
+#endif
     case 15:
         limit = 1;
         break;
+#ifndef VERSION_SATURN_PROTO
     case 8:
+#endif
     case 12:
+#ifndef VERSION_SATURN_PROTO
     case 14:
+#endif
     case 16:
+#ifndef VERSION_SATURN_PROTO
     case 17:
+#endif
         limit = 4;
         break;
     default:
@@ -1098,7 +1159,7 @@ s32 player_check_nova_strike(struct PlayerObj* self)
     if (engine_obj.unk37 == 0) {
         self->weapon_energy[0] = 0;
     }
-    self->spike_immune = 1;
+    SPIKE_IMMUNE_SET(*self, 1);
     self->nova_strike_active = 1;
     self->nova_strike_timer = 0x18;
     engine_obj.gameplay_locked = 1;
@@ -1183,7 +1244,8 @@ void player_check_shoot_button(struct PlayerObj* self)
         } else {
             self->shot_type = self->shot_types[1];
         }
-    } else if ((self->input.history & ((PLAYER_INPUT_SHOOT << 16) | PLAYER_INPUT_SHOOT)) == (PLAYER_INPUT_SHOOT << 16)) {
+    } else if ((self->input.history & INPUT_HISTORY(PLAYER_INPUT_SHOOT, PLAYER_INPUT_SHOOT))
+        == INPUT_HISTORY(0, PLAYER_INPUT_SHOOT)) {
         temp = self->shot_types[0];
         if (temp >= 9 && temp != 0x13) {
             if (self->weapon != 0) {
@@ -1255,8 +1317,8 @@ void player_check_special_button(struct PlayerObj* self)
             return;
         }
 #ifdef VERSION_DEMO
-        if ((self->input.history & ((PLAYER_INPUT_SPECIAL << 16) | PLAYER_INPUT_SPECIAL))
-            == (PLAYER_INPUT_SPECIAL << 16)) {
+        if ((self->input.history & INPUT_HISTORY(PLAYER_INPUT_SPECIAL, PLAYER_INPUT_SPECIAL))
+            == INPUT_HISTORY(0, PLAYER_INPUT_SPECIAL)) {
 #else
         if (!(self->input.buttons.held & PLAYER_INPUT_SPECIAL) && (self->input.buttons.previous & PLAYER_INPUT_SPECIAL)) {
 #endif
@@ -1425,6 +1487,11 @@ void player_fire_lightning_web_charged(struct PlayerObj* self)
             weapon->id = self->shot_type;
             weapon->unk2 = i;
             weapon->bg_offset = self->bg_offset;
+#ifdef VERSION_SATURN_PROTO
+            weapon->state = 0;
+            weapon->unk5 = 0;
+            weapon->unk6 = 0;
+#endif
             if (i == 0) {
                 first_weapon = weapon;
             } else {
@@ -1450,7 +1517,7 @@ void player_enter_soul_body(struct PlayerObj* self)
 {
     player_set_animation(self, 0x60);
     self->controlling_clone = 1;
-    self->spike_immune = 1;
+    SPIKE_IMMUNE_SET(*self, 1);
     self->invincibility_timer = 0;
     self->hurt_phase = 0;
     self->air_state = 1;
@@ -1497,7 +1564,7 @@ void player_enter_rising_fire_charged(struct PlayerObj* self, s32 airborne)
     self->shot_count++;
     self->special_shot_count++;
     self->air_state = 1;
-    self->spike_immune = 1;
+    SPIKE_IMMUNE_SET(*self, 1);
     self->unk5 = PLAYER_RISING_FIRE_CHARGED;
     self->unk6 = 0;
 }

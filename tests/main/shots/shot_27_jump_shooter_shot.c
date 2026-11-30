@@ -49,8 +49,51 @@ static u32 test_jump_shooter_shot_steps(u32 row)
     return object_run(jump_shooter_shot_steps_cases[row], row, &jump_shooter_shot_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void jump_shooter_shot_fly(struct ShotObj*);
+extern u8 jump_shooter_shot_hit_box[4];
+#define JS(field, value) PS(struct ShotObj, field, value)
+#define JS_TOUCH 1
+static const struct ProtoPoke proto_jss_base[] = { JS(id, 27), JS(state, 1) };
+static const struct ProtoObjectRow proto_jss_rows[] = {
+    { (void (*)(void))jump_shooter_shot_fly, PP_VOID, JS_TOUCH },
+    { PP_CALL(jump_shooter_shot_fly), { PO(hp, 1) }, PO_HIT },
+};
+#undef JS
+static const u32 proto_jss_expected[][8] = {
+#include "shot_27_jump_shooter_shot_fly_proto_expected.inc"
+};
+static void proto_jss_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (proto_jss_rows[row].arg & JS_TOUCH) {
+        self->unk50.data = jump_shooter_shot_hit_box;
+        MAIN_OBJECT(&g_Player)->hurt_box = jump_shooter_shot_hit_box;
+        MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+        g_Player.unk15 = self->unk15;
+    }
+}
+#undef JS_TOUCH
+static u32 proto_jss(u32 row)
+{
+    return proto_object_case_at(1, row, proto_jss_rows, proto_jss_expected, proto_jss_base, COUNT(proto_jss_base),
+        NULL, proto_jss_setup, &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_JSS_CASES COUNT(proto_jss_rows)
+#else
+#define PROTO_JSS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jump_shooter_shot_fly", 0, 0, PROTO_JSS_CASES, proto_jss },
+#endif
     { "jump_shooter_shot_steps", 0, 0, COUNT(jump_shooter_shot_steps_cases), test_jump_shooter_shot_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(jump_shooter_shot_steps_cases);
+const u32 c_test_count = PROTO_JSS_CASES + COUNT(jump_shooter_shot_steps_cases);

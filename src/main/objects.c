@@ -625,9 +625,6 @@ void func_8002B450(void)
 extern const volatile s8 saturn_sprite_group_ids[4];
 extern volatile s8 saturn_sprite_list_counts[20];
 extern volatile u32 saturn_sprite_object_lists[768];
-#ifdef VERSION_DEMO
-extern volatile u32* const saturn_sprite_list_targets[20];
-#else
 volatile u32* const saturn_sprite_list_targets[20] = {
     (volatile u32*)(saturn_sprite_object_lists + 0),
     (volatile u32*)(saturn_sprite_object_lists + 32),
@@ -650,7 +647,6 @@ volatile u32* const saturn_sprite_list_targets[20] = {
     (volatile u32*)(saturn_sprite_object_lists + 704),
     (volatile u32*)(saturn_sprite_object_lists + 736),
 };
-#endif
 
 static void queue_sprite_object(volatile u8* object, unsigned priority_offset)
 {

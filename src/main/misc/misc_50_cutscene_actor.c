@@ -140,15 +140,30 @@ struct DemoMenuCursorExt {
 };
 
 extern u32* title_animations[];
+#ifdef VERSION_SATURN_PROTO
+extern u8 saturn_stage_background_work[];
+#endif
 
 void func_800AE858_demo(struct MiscObj* self)
 {
+#ifdef VERSION_SATURN_PROTO
+    self->unk3C = saturn_stage_background_work;
+#else
     self->unk3C = SP_TITLE_FRAMES;
+#endif
+#ifdef VERSION_SATURN_PROTO
+    self->unk40 = 0x4000;
+#else
     self->unk40 = 0x600;
+#endif
     self->animation_table = title_animations;
     self->bg_offset = -1;
     self->unk15 = 0;
+#ifdef VERSION_SATURN_PROTO
+    self->unk42 = 4;
+#else
     self->unk42 = 0x7804;
+#endif
     set_animation_frame(ANIMATED_OBJECT(self), 1, 0xC);
     self->y_pos.i.hi = ((struct DemoMenuCursorExt*)&self->ext)->base_y + main_bss_state.transition.selection * 2;
     ((struct DemoMenuCursorExt*)&self->ext)->selection = main_bss_state.transition.selection;

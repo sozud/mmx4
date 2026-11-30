@@ -105,7 +105,11 @@ void layout_gate_init(struct ItemObj* self)
 {
     s8 state;
     self->unk54 = layout_gate_hurt_box;
+#ifdef VERSION_DEMO
+    self->unk58 = (u8*)D_800D84E8_demo;
+#else
     self->unk58 = (u8*)D_80108584;
+#endif
     self->bg_offset = g_Player.bg_offset;
     self->unk5C = 3;
     self->unk40 = OBJECT_STAGE_TEXTURE(func_8002938C(0x28));
@@ -143,6 +147,13 @@ void layout_gate_finish(struct ItemObj* arg0)
     despawn_object_permanently(OBJECT_HEADER(arg0));
 }
 
+#ifdef VERSION_DEMO
+void boss_teleporter_warp_start(struct ItemObj* arg0);
+#define LAYOUT_GATE_SPAWN_ALARM boss_teleporter_warp_start
+#else
+#define LAYOUT_GATE_SPAWN_ALARM layout_gate_spawn_alarm
+#endif
+
 void layout_gate_wait_hit(struct ItemObj* arg0)
 {
     s32 hit;
@@ -151,14 +162,14 @@ void layout_gate_wait_hit(struct ItemObj* arg0)
     if (hit < 0) {
         arg0->unk5++;
         arg0->ext.item_22.collision_side = 1;
-        layout_gate_spawn_alarm(arg0);
+        LAYOUT_GATE_SPAWN_ALARM(arg0);
         return;
     }
     arg0->x_pos.i.hi += 0x1A0;
     hit = func_8002DD04(MAIN_OBJECT(arg0));
     if (hit < 0) {
         arg0->unk5++;
-        layout_gate_spawn_alarm(arg0);
+        LAYOUT_GATE_SPAWN_ALARM(arg0);
         arg0->ext.item_22.collision_side = 2;
     }
     arg0->x_pos.i.hi -= 0x1A0;

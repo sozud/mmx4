@@ -206,9 +206,51 @@ static u32 test_gate_core_states(u32 row)
     return object_run(gate_core_states_cases[row], row, &gate_core_states_expected[row * 10]);
 }
 #undef gc
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_gate_core_base[] = { PS(struct ItemObj, id, 6), PS(struct ItemObj, unk2, 1) };
+static const struct ProtoObjectRow proto_gate_core_rows[] = {
+    { (void (*)(void))gate_core_init, PP_VOID, 0, { 0 } },
+};
+static const u32 proto_gate_core_expected[][8] = {
+#include "item_06_gate_core_init_proto_expected.inc"
+};
+static u32 proto_gate_core(u32 row)
+{
+    return proto_object_case_at(1, row, proto_gate_core_rows, proto_gate_core_expected, proto_gate_core_base,
+        COUNT(proto_gate_core_base), NULL, NULL, &item_objects[COUNT(item_objects) - 1],
+        sizeof(struct ItemObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_GATE_CORE_CASES COUNT(proto_gate_core_rows)
+
+void gate_core_exit(struct ItemObj*);
+static const struct ProtoObjectRow proto_gate_core_exec_rows[] = {
+    { PP_CALL(gate_core_exit), { PS(struct ItemObj, state, 3), PP(script_state, 0), PP(script_action, 0), PP(script_facing, 0) } },
+};
+static const u32 proto_gate_core_exec_expected[][8] = {
+#include "item_06_gate_core_exec_proto_expected.inc"
+};
+static u32 proto_gate_core_exec(u32 row)
+{
+    return proto_object_case_at(2, row, proto_gate_core_exec_rows, proto_gate_core_exec_expected,
+        proto_gate_core_base, COUNT(proto_gate_core_base), NULL, NULL,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_GATE_CORE_EXEC_CASES COUNT(proto_gate_core_exec_rows)
+#else
+#define PROTO_GATE_CORE_CASES 0
+#define PROTO_GATE_CORE_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_gate_core_init", 0, 0, PROTO_GATE_CORE_CASES, proto_gate_core },
+    { "proto_gate_core_exec", 0, 0, PROTO_GATE_CORE_EXEC_CASES, proto_gate_core_exec },
+#endif
     { "supported_gate_core_subtype1_real_record_loader_constructor", NULL, NULL, 1, subtype_one },
     { "gate_core_states", 0, 0, COUNT(gate_core_states_cases), test_gate_core_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(gate_core_states_cases);
+const u32 c_test_count = PROTO_GATE_CORE_CASES + PROTO_GATE_CORE_EXEC_CASES + 1 + COUNT(gate_core_states_cases);

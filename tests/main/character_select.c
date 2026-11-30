@@ -390,7 +390,85 @@ static u32 character_palette_wait(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+#include "main/55C4.h"
+void func_80038418_demo(struct EngineObj* arg0);
+static const u16 proto_choice_pads[] = { SATURN_PAD_DOWN | SATURN_PAD_START, SATURN_PAD_UP };
+static const u32 proto_choice_expected[COUNT(proto_choice_pads)][1] = {
+#include "character_select_choice_proto_expected.inc"
+};
+static u32 proto_choice(u32 row)
+{
+    u32 seen[1];
+    engine_obj.cur_character = CHARACTER_ZERO;
+    engine_obj.character_state.bytes[0] = 0;
+    engine_obj.unk1 = 1;
+    saturn_pad_pressed = proto_choice_pads[row];
+    func_80038418_demo(&engine_obj);
+    seen[0] = proto_hash(0, &engine_obj, sizeof(engine_obj));
+    saturn_pad_pressed = 0;
+    return c_test_observe(1, row, seen, proto_choice_expected[row], 1);
+}
+#define PROTO_CHOICE_CASES COUNT(proto_choice_pads)
+
+void character_select_state_5(struct EngineObj* arg0);
+static const u16 proto_leave_waits[] = { 0, 3 };
+static const u32 proto_leave_expected[COUNT(proto_leave_waits)][2] = {
+#include "character_select_leave_proto_expected.inc"
+};
+static u32 proto_leave(u32 row)
+{
+    struct EngineObj engine;
+    u32 seen[2];
+    memset(&engine, 0, sizeof(engine));
+    engine.state = 1;
+    engine.unk1 = 5;
+    engine.unk4 = proto_leave_waits[row];
+    main_bss_state.transition.active = 2;
+    character_select_state_5(&engine);
+    seen[0] = proto_hash(0, &engine, sizeof(engine));
+    seen[1] = proto_hash(0, &main_bss_state.transition, sizeof(main_bss_state.transition));
+    return c_test_observe(2, row, seen, proto_leave_expected[row], 2);
+}
+#define PROTO_LEAVE_CASES COUNT(proto_leave_waits)
+
+void character_select_state_2(struct EngineObj* arg0);
+static const u32 proto_state_2_expected[][2] = {
+#include "character_select_state_2_proto_expected.inc"
+};
+static u32 proto_state_2(u32 row)
+{
+    struct EngineObj engine;
+    u32 seen[2];
+    memset(&engine, 0, sizeof(engine));
+    engine.state = 1;
+    engine.unk1 = 2;
+    engine.unk2 = 0;
+    engine.unk4 = 2;
+    g_FilterAmountR = 0;
+    g_FilterAmountG = 0;
+    g_FilterAmountB = 0;
+    character_select_state_2(&engine);
+    seen[0] = proto_hash(0, &engine, sizeof(engine));
+    seen[1] = proto_hash(proto_hash(proto_hash(0, &g_FilterAmountR, sizeof(g_FilterAmountR)), &g_FilterAmountG,
+                             sizeof(g_FilterAmountG)),
+        &g_FilterAmountB, sizeof(g_FilterAmountB));
+    return c_test_observe(3, row, seen, proto_state_2_expected[row], 2);
+}
+#define PROTO_STATE_2_CASES 1
+#else
+#define PROTO_CHOICE_CASES 0
+#define PROTO_LEAVE_CASES 0
+#define PROTO_STATE_2_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_character_choice", 0, 0, PROTO_CHOICE_CASES, proto_choice },
+    { "proto_character_leave_wait", 0, 0, PROTO_LEAVE_CASES, proto_leave },
+    { "proto_character_state_2", 0, 0, PROTO_STATE_2_CASES, proto_state_2 },
+#endif
 #ifndef VERSION_DEMO
     { "secret_code_sequence", 0, 0, 26, test_secret_code_sequence },
 #endif
@@ -404,4 +482,4 @@ const struct CTestGroup c_test_groups[] = {
     { "character_palette_wait", NULL, NULL, 6, character_palette_wait },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = STATE_3_CASES + COUNT(portrait_entries) + COUNT(character_select_allocation_steps_cases_expected) + 12 + 6;
+const u32 c_test_count = PROTO_CHOICE_CASES + PROTO_LEAVE_CASES + PROTO_STATE_2_CASES + STATE_3_CASES + COUNT(portrait_entries) + COUNT(character_select_allocation_steps_cases_expected) + 12 + 6;

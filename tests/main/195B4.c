@@ -109,7 +109,115 @@ static u32 saturn_heat(u32 row)
     return 1;
 }
 #endif
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static u8 proto_scan_direction;
+static struct StageObjectRecord* proto_scan_saved;
+static void proto_scan_call(void)
+{
+    func_80028FEC(0x100, 0x140, 0x100, 0x140, proto_scan_direction);
+}
+static const struct ProtoObjectRow proto_scan_rows[] = {
+    { (void (*)(void))proto_scan_call, PP_NONE, 2 },
+    { (void (*)(void))proto_scan_call, PP_NONE, 3 },
+    { (void (*)(void))proto_scan_call, PP_NONE, 4 },
+};
+static const u32 proto_scan_expected[][8] = {
+#include "195B4_proto_scan_expected.inc"
+};
+static void proto_scan_setup(struct MainObj* self, u32 row)
+{
+    struct StageObjectRecord** entry = &D_800F43C8[engine_obj.stage][engine_obj.substage];
+    struct StageObjectRecord* stage = *entry;
+    struct StageObjectRecord* list = (struct StageObjectRecord*)&misc_objects[COUNT(misc_objects) - 1];
+    (void)self;
+    proto_scan_direction = (u8)proto_scan_rows[row].arg;
+    while (stage->object_type != 0 && stage->object_type != 0xFF)
+        stage++;
+    assert(stage->object_type == 0);
+    memset(list, 0, sizeof(misc_objects[0]));
+    list[0].flags = 1;
+    list[0].object_type = 3;
+    list[0].x = list[0].y = 0x120;
+    list[1] = *stage;
+    list[1].flags = 0x10;
+    list[1].x = proto_scan_direction == 2 ? 0xF0 : 0x120;
+    list[1].y = proto_scan_direction == 3 ? 0x150 : proto_scan_direction == 4 ? 0xF0
+                                                                              : 0x120;
+    list[2].object_type = 0xFF;
+    proto_scan_saved = *entry;
+    *entry = list;
+}
+static void proto_scan_after(void* self)
+{
+    (void)self;
+    D_800F43C8[engine_obj.stage][engine_obj.substage] = proto_scan_saved;
+}
+static u32 proto_scan(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_scan_after;
+    seen = proto_object_case(1, row, proto_scan_rows, proto_scan_expected, NULL, 0, NULL, proto_scan_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_SCAN_CASES COUNT(proto_scan_rows)
+
+void func_80028E24(void);
+static const s16 proto_scroll_records[2][2][2] = {
+    { { 0x360, 0x210 }, { 0x250, 0x310 } },
+    { { 0x1E0, 0x210 }, { 0x250, 0x1E0 } },
+};
+static const struct ProtoObjectRow proto_scroll_rows[] = {
+    { (void (*)(void))func_80028E24, PP_NONE, 0x1F0 },
+    { (void (*)(void))func_80028E24, PP_NONE, 0x210 },
+};
+static const u32 proto_scroll_expected[][8] = {
+#include "195B4_scroll_scan_proto_expected.inc"
+};
+static void proto_scroll_setup(struct MainObj* self, u32 row)
+{
+    struct StageObjectRecord** entry = &D_800F43C8[engine_obj.stage][engine_obj.substage];
+    struct StageObjectRecord* stage = *entry;
+    struct StageObjectRecord* list = (struct StageObjectRecord*)&misc_objects[COUNT(misc_objects) - 1];
+    struct BackgroundObj* layer = &background_objects[0];
+    u32 i;
+    (void)self;
+    while (stage->object_type != 0 && stage->object_type != 0xFF)
+        stage++;
+    assert(stage->object_type == 0);
+    memset(list, 0, sizeof(misc_objects[0]));
+    for (i = 0; i < 2; i++) {
+        list[i] = *stage;
+        list[i].flags = 0;
+        list[i].x = proto_scroll_records[row][i][0];
+        list[i].y = proto_scroll_records[row][i][1];
+    }
+    list[2].object_type = 0xFF;
+    layer->x_pos.i.hi = layer->y_pos.i.hi = 0x200;
+    layer->unk14.i.hi = layer->unk18.i.hi = (s16)proto_scroll_rows[row].arg;
+    proto_scan_saved = *entry;
+    *entry = list;
+}
+static u32 proto_scroll(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_scan_after;
+    seen = proto_object_case(2, row, proto_scroll_rows, proto_scroll_expected, NULL, 0, NULL, proto_scroll_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_SCROLL_CASES COUNT(proto_scroll_rows)
+#else
+#define PROTO_SCAN_CASES 0
+#define PROTO_SCROLL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_record_scan", 0, 0, PROTO_SCAN_CASES, proto_scan },
+    { "proto_scroll_scan", 0, 0, PROTO_SCROLL_CASES, proto_scroll },
+#endif
     { "stage_record_checkpoint_pool", NULL, stage_record_checkpoint_pool_cases_expected, COUNT(stage_record_checkpoint_pool_cases_expected), record_case },
     { "three_real_jungle_records_remain_unspawned_when_effect_pool_is_full", NULL, NULL, 3, scan },
 #ifdef MMX4_PC
@@ -117,7 +225,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(stage_record_checkpoint_pool_cases_expected) + 3
+const u32 c_test_count = PROTO_SCAN_CASES + PROTO_SCROLL_CASES + COUNT(stage_record_checkpoint_pool_cases_expected) + 3
 #ifdef MMX4_PC
     + 1
 #endif

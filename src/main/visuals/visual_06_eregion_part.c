@@ -286,7 +286,7 @@ void func_800B0320(struct VisualObj* arg0)
         arg0->animation_table = (u32**)D_800FADD0;
 #ifdef MMX4_SATURN
         arg0->unk42 = VISUAL_STAGE_PALETTE(func_8002938C(9));
-        arg0->unk40 = (u16)((((saturn_stage_graphics_offsets_pointer[1] >> 7) + 0xB0) * 128u + 0x25C24000u) >> 3);
+        arg0->unk40 = (u16)((((saturn_stage_graphics_offsets_pointer[1] >> 7) + 0xB0) * 128u + SATURN_STAGE_GRAPHICS_BASE) >> 3);
 #else
         arg0->unk42 = OBJECT_STAGE_CLUT(9);
         arg0->unk40 = (u16)((D_801406A8[1] >> 7) + 0xB0);

@@ -301,3 +301,48 @@ void saturn_hud_draw_sprite(struct SaturnHudSprite* sprite)
     }
     saturn_sprite_pending = 1;
 }
+
+#ifdef VERSION_SATURN_PROTO
+#define TEXT_GRID_COLUMNS 40
+#define TEXT_GRID_ROWS 30
+#define TEXT_GRID_CELL_BYTES 3
+#define TEXT_GRID_CELL_PIXELS 8
+#define TEXT_GRID_FIRST_CHARACTER 0x20
+#define TEXT_GRID_FONT 0x25C7E000
+#define TEXT_GRID_SPRITE_SIZE 0x108
+
+extern u8 saturn_text_grid[];
+
+void saturn_text_grid_draw(void)
+{
+    u8* cell = saturn_text_grid;
+    u16* command;
+    s16 y = 0;
+    s32 x;
+    s32 rows;
+    s32 columns;
+    saturn_vdp1_begin_group(HUD_GROUP);
+    command = (u16*)(saturn_sprite_commands + saturn_sprite_command_count * HUD_COMMAND_BYTES);
+    for (rows = TEXT_GRID_ROWS; rows != 0; rows--) {
+        x = 0;
+        for (columns = TEXT_GRID_COLUMNS; columns != 0; columns--) {
+            if (cell[2] >= TEXT_GRID_FIRST_CHARACTER) {
+                command[0] = 0;
+                command[2] = HUD_SPRITE_MODE;
+                command[3] = (u16)(((cell[0] & 0x30) >> 4) << 4);
+                command[4] = (u16)((TEXT_GRID_FONT + (cell[2] << 5)) >> 3);
+                command[5] = TEXT_GRID_SPRITE_SIZE;
+                command[6] = (u16)((cell[1] >> 4) + x);
+                command[7] = (u16)((cell[1] & 15) + y);
+                command += HUD_COMMAND_BYTES / 2;
+                saturn_sprite_command_count++;
+            }
+            x += TEXT_GRID_CELL_PIXELS;
+            cell += TEXT_GRID_CELL_BYTES;
+        }
+        y += TEXT_GRID_CELL_PIXELS;
+    }
+    saturn_sprite_pending = 1;
+    saturn_vdp1_end_group();
+}
+#endif

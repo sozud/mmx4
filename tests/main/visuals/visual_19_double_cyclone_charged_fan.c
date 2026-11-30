@@ -121,9 +121,35 @@ static u32 front_fan(u32 row)
     return C_TEST_PSX_FACING(obj.unk15) | GFX_QUEUED() << 8 | (u32)obj.previous_animation_index << 16;
 }
 static const u32 front_fan_expected[] = { (GFX_ONE_UPLOAD >> 8) | GFX_DECODED_FRAME(0x14) << 16 };
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define CF(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_fan_base[] = { CF(id, 19) };
+static const struct ProtoObjectRow proto_fan_rows[] = {
+    { PP_CALL(func_800B2698), { CF(state, 0), CF(unk2, 1), PP(unk15, PLAYER_FACING_RIGHT), PP(input_locked, 0), PP(weapon, 7), PP(actions_reset, 0), PP(hp, 16) } },
+};
+#undef CF
+static const u32 proto_fan_expected[][8] = {
+#include "visual_19_cyclone_fan_proto_expected.inc"
+};
+static u32 proto_fan(u32 row)
+{
+    return proto_object_case_at(1, row, proto_fan_rows, proto_fan_expected, proto_fan_base, COUNT(proto_fan_base),
+        NULL, NULL, &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_FAN_CASES COUNT(proto_fan_rows)
+#else
+#define PROTO_FAN_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_cyclone_fan_spawn", 0, 0, PROTO_FAN_CASES, proto_fan },
+#endif
     { "double_cyclone_fan_player_gates", NULL, double_cyclone_fan_player_gates_cases_expected, COUNT(double_cyclone_fan_player_gates_cases_expected), fan_case },
     { "double_cyclone_front_fan_decode", NULL, front_fan_expected, 1, front_fan },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(double_cyclone_fan_player_gates_cases_expected) + 1;
+const u32 c_test_count = PROTO_FAN_CASES + COUNT(double_cyclone_fan_player_gates_cases_expected) + 1;

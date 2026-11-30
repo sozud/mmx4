@@ -612,10 +612,39 @@ static u32 test_rocket_spiker_tiles(u32 row)
     return state_run(rocket_spiker_tiles_cases[row], row, &rocket_spiker_tiles_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8005FE1C(struct MainObj*);
+#define RK_AT(x, y) PO(x_pos.i.hi, x), PO(y_pos.i.hi, y)
+static const struct ProtoPoke proto_spiker_base[] = { PO(id, 37) };
+static const struct ProtoObjectRow proto_spiker_rows[] = {
+    { PP_CALL(func_8005FE1C), { PO(unk2, 3), RK_AT(0x1800, 0x300) } },
+    { PP_CALL(func_8005FE1C), { PO(unk2, 3), RK_AT(0x1700, 0x400) } },
+    { PP_CALL(func_8005FE1C), { PO(unk2, 3), RK_AT(0x1700, 0x380) } },
+    { PP_CALL(func_8005FE1C), { PO(unk2, 3), RK_AT(0x1700, 0x300) } },
+    { PP_CALL(func_8005FE1C), { PO(unk2, 4) } },
+};
+static const u32 proto_spiker_expected[][8] = {
+#include "main_37_rocket_spiker_proto_expected.inc"
+};
+static u32 proto_spiker(u32 row)
+{
+    return proto_object_case_at(1, row, proto_spiker_rows, proto_spiker_expected, proto_spiker_base,
+        COUNT(proto_spiker_base), NULL, NULL, &main_objects[PO_SLOT], sizeof(struct MainObj),
+        PO_SLOT, PO_MORE);
+}
+#define PROTO_SPIKER_CASES COUNT(proto_spiker_rows)
+#else
+#define PROTO_SPIKER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_rocket_spiker_init", 0, 0, PROTO_SPIKER_CASES, proto_spiker },
+#endif
     { "rocket_spiker_misc", 0, 0, COUNT(rocket_spiker_misc_cases), test_rocket_spiker_misc },
     { "func_8005FE1C", 0, 0, 8, test_func_8005FE1C },
     { "rocket_spiker_tiles", 0, 0, COUNT(rocket_spiker_tiles_cases), test_rocket_spiker_tiles },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(rocket_spiker_misc_cases) + 8 + COUNT(rocket_spiker_tiles_cases);
+const u32 c_test_count = PROTO_SPIKER_CASES + COUNT(rocket_spiker_misc_cases) + 8 + COUNT(rocket_spiker_tiles_cases);

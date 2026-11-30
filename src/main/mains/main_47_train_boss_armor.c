@@ -92,7 +92,7 @@ void func_80066F1C(struct MainObj* self)
     self->unk1C = self->y_pos;
     train_boss_armor_step_funcs[self->unk5](self);
     if (self->invincibility_timer == 0) {
-#ifdef VERSION_JP
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
         if (self->ext.main_47.train_boss->unk8A - 8 < g_Player.x_pos.i.hi
             && ((self->ext.main_47.train_boss->unk87 & D_800FF9FC[self->unk2]) || (self->ext.main_47.train_boss->attack_flags & D_800FFA00[self->unk2]))) {
 #else
@@ -111,7 +111,7 @@ void func_80066F1C(struct MainObj* self)
                 self->ext.main_47.train_boss->attack_flags |= D_800FFA00[self->unk2];
                 if ((self->ext.main_47.train_boss->attack_flags & 7) == 7) {
 #ifndef VERSION_DEMO
-                    g_Player.spike_immune = 1;
+                    SPIKE_IMMUNE_SET(g_Player, 1);
                     self->on_screen = 0;
 #endif
                     self->state = 3;

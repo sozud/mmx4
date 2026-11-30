@@ -95,9 +95,9 @@ static u16 fade_tile_pixels[256];
 static u32 test_fade_route(u32 row)
 {
     struct GameInfo info, expected;
-    u32 scene = row % 4;
-    s8 fade = row < 4 ? 0 : row < 8 ? 1
-                                    : -1;
+    u32 scene = row == 12 ? 6 : row % 4;
+    s8 fade = row < 4 ? 0 : row < 8 || row == 12 ? 1
+                                                 : -1;
     if (fade != 0)
         reset_objects();
     memset(&engine_obj, 0, sizeof(engine_obj));
@@ -130,6 +130,11 @@ static u32 test_fade_route(u32 row)
     return 1;
 }
 
+#ifdef MMX4_PC
+#define DEMO_REPLAY_INPUTS (0xC + 2 * 0x64)
+#else
+#define DEMO_REPLAY_INPUTS (0xC + 2 * sizeof(struct EngineObj))
+#endif
 static u32 test_demo_end(u32 row)
 {
     static const u32 expected[5][4] = {
@@ -167,7 +172,7 @@ static u32 test_demo_end(u32 row)
     engine_obj.stage = 5;
     func_80021E74();
     if (row >= 3)
-        *(u16*)(REPLAY_DATA + 0xD4) = 0x20;
+        *(u16*)(REPLAY_DATA + DEMO_REPLAY_INPUTS) = 0x20;
     if (row == 4)
         *(u32*)REPLAY_DATA = 0xE10;
     engine_obj.stage = 9;
@@ -385,11 +390,41 @@ static u32 test_title_return(u32 row)
 }
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+void func_8001D1A4(struct GameInfo*);
+void func_8001D514(struct GameInfo*);
+static void (*const proto_reset_wait_steps[])(struct GameInfo*) = { func_8001D1A4, func_8001D514 };
+static const u32 proto_reset_wait_expected[COUNT(proto_reset_wait_steps)][2] = {
+#include "game_info_reset_wait_proto_expected.inc"
+};
+static u32 proto_reset_wait(u32 row)
+{
+    struct GameInfo game;
+    u32 seen[2];
+    memset(&game, 0, sizeof(game));
+    game.unk0 = 2;
+    game.mode = 3;
+    main_bss_state.transition.active = 1;
+    main_bss_state.transition.suspended = 1;
+    proto_reset_wait_steps[row](&game);
+    seen[0] = proto_hash(0, &game, sizeof(game));
+    seen[1] = proto_hash(0, &main_bss_state.transition, sizeof(main_bss_state.transition));
+    return c_test_observe(1, row, seen, proto_reset_wait_expected[row], 2);
+}
+#define PROTO_RESET_WAIT_CASES COUNT(proto_reset_wait_steps)
+#else
+#define PROTO_RESET_WAIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_reset_wait", 0, 0, PROTO_RESET_WAIT_CASES, proto_reset_wait },
+#endif
     { "game_over_inputs", 0, 0, COUNT(game_over_inputs), test_game_over_inputs },
     { "game_over_route", 0, 0, 4, test_game_over_route },
     { "func_8001D698", 0, 0, 2, test_func_8001D698 },
-    { "fade_route", 0, 0, 12, test_fade_route },
+    { "fade_route", 0, 0, 13, test_fade_route },
     { "demo_end", 0, 0, 5, test_demo_end },
 #ifdef MMX4_PC
     { "game_reset_lifecycle", NULL, NULL, 18, reset_lifecycle },
@@ -399,7 +434,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(game_over_inputs) + 4 + 2 + 12 + 5
+const u32 c_test_count = PROTO_RESET_WAIT_CASES + COUNT(game_over_inputs) + 4 + 2 + 13 + 5
 #ifdef MMX4_PC
     + 18 + 1
 #else

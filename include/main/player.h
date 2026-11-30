@@ -15,6 +15,14 @@ enum PlayerCollision {
     PLAYER_COLLIDE_GROUND = 0x8
 };
 
+#ifdef VERSION_DEMO
+#define player_update_weapon player_update_shot_types
+#define player_reset_charge_and_weapon player_reset_weapon
+#define player_enter_land_or_fall player_enter_fall
+#define player_zero_check_ground_technique player_zero_check_raijingeki
+#define player_zero_saber_on_event player_zero_spawn_saber
+#endif
+
 // player_state_funcs
 extern void (*player_state_funcs[])(struct PlayerObj*);
 

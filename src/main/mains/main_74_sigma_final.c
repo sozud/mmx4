@@ -1453,7 +1453,7 @@ void func_8008F1A8(struct MainObj* self)
             if (D_8013B8B8 != 0) {
                 self->ext.main_74.death_kind = 2;
                 player_start_script_action(0x14, g_Player.unk15);
-                g_Player.spike_immune = 1;
+                SPIKE_IMMUNE_SET(g_Player, 1);
                 engine_obj.gameplay_locked = 1;
                 return;
             }
@@ -1639,7 +1639,7 @@ void sigma_final_death_finish(struct MainObj* self)
         engine_obj.character_state.fields.active = 1;
         background_objects[0].unk26 = 0x450;
         background_objects[0].unk24 = 0x480;
-        g_Player.spike_immune = 0;
+        SPIKE_IMMUNE_SET(g_Player, 0);
         apply_tile_effect(8U, 0, 0);
         ZeroObjectState(OBJECT_HEADER(self));
         return;
@@ -1727,21 +1727,21 @@ extern union AnimationStep D_8010578C[];
 extern union AnimationStep D_801057AC[];
 extern union AnimationStep D_801057D4[];
 extern void* sigma_final_animations[39];
-extern void (*sigma_final_intro_funcs[5])();
-extern void (*sigma_final_appear_funcs[4])();
+extern void (*sigma_final_intro_funcs[5])(struct MainObj*);
+extern void (*sigma_final_appear_funcs[4])(struct MainObj*);
 extern u8 sigma_final_laser_animations[8];
-extern void (*sigma_final_laser_funcs[5])();
-extern void (*sigma_final_big_beam_funcs[5])();
-extern void (*sigma_final_hide_upper_funcs[2])();
-extern void (*sigma_final_show_upper_funcs[2])();
-extern void (*sigma_final_hide_lower_funcs[2])();
-extern void (*sigma_final_show_lower_funcs[2])();
+extern void (*sigma_final_laser_funcs[5])(struct MainObj*);
+extern void (*sigma_final_big_beam_funcs[5])(struct MainObj*);
+extern void (*sigma_final_hide_upper_funcs[2])(struct MainObj*);
+extern void (*sigma_final_show_upper_funcs[2])(struct MainObj*);
+extern void (*sigma_final_hide_lower_funcs[2])(struct MainObj*);
+extern void (*sigma_final_show_lower_funcs[2])(struct MainObj*);
 extern void (*sigma_final_grab_funcs[4])(struct MainObj*);
 extern void (*sigma_final_spit_funcs[3])(struct MainObj*);
 extern void (*sigma_final_wind_funcs[5])(struct MainObj*);
-extern void (*sigma_final_summon_funcs[2])();
+extern void (*sigma_final_summon_funcs[2])(struct MainObj*);
 extern void (*sigma_final_step_funcs[14])();
-extern void (*sigma_final_death_funcs[7])();
+extern void (*sigma_final_death_funcs[7])(struct MainObj*);
 extern void (*sigma_final_state_funcs[3])(struct MainObj*);
 #else
 struct Unk_unk68 D_8010535C = { -10, -81, 103, 70 };

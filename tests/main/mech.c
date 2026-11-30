@@ -2296,6 +2296,139 @@ static u32 test_ride_mount_out_of_reach(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#include "main/player_check.h"
+void func_8003FF9C(struct RideArmorObj*);
+#define RA(field, value) PS(struct RideArmorObj, field, value)
+#define RA_PH(n) RA(unk6, n)
+#define RA_FL(n) RA(unk94.bytes.unk97, n)
+#define RA_CF(n) RA(collision_flags, n)
+#define RA_PR(n) RA(unk8A, n)
+#define RA_IN(n) RA(unk70, n)
+#define RA_CH(n) RA(unk94.bytes.pad94[0], n)
+#define RA_CT(n) RA(unk94.bytes.pad94[1], n)
+#define RA_T(n) RA(unk90.byte, n)
+#define RA_K1 RA(unk2, 1)
+#define RA_R RA(unk15, PLAYER_FACING_RIGHT)
+#define RA_STEP(duration, event, step) RA(animation_step.packed, (u32)(u8)(duration) << 24 | (u32)(u8)(event) << 16 | (u32)(u8)(step) << 8)
+#define RA_PL(field, value) PS(struct PlayerObj, field, value)
+#define RA_JUMP RA_PR(PLAYER_INPUT_JUMP)
+#define RA_HIT RA_PR(PLAYER_INPUT_SHOOT)
+#define RA_EJECT RA_CF(4), RA_JUMP
+static const struct ProtoPoke proto_armor_base[] = { RA(id, 0) };
+static const struct ProtoObjectRow proto_armor_rows[] = {
+    { PP_CALL(func_8003D9E0), { RA_CF(0x10) } },
+    { PP_CALL(func_8003D9E0), { RA_CH(1), RA_CF(0) } },
+    { PP_CALL(func_8003D9E0), { RA_CH(2), RA_K1, RA(unk5, 1) } },
+    { PP_CALL(func_8003D9E0), { RA_CH(3) } },
+    { PP_CALL(func_8003E0D0), { RA_PH(1), RA_IN(8) } },
+    { PP_CALL(func_8003E274), { RA_PH(0) } },
+    { PP_CALL(func_8003E274), { RA_PH(1), RA_STEP(5, 0, 0), RA(unk8C.bytes.cooldown, 1) } },
+    { PP_CALL(func_8003E274), { RA_PH(1), RA_STEP(5, 1, 1) } },
+    { PP_CALL(func_8003E368), { RA_PH(0), RA_IN(8) } },
+    { PP_CALL(func_8003E368), { RA_PH(1), RA_EJECT } },
+    { PP_CALL(func_8003E368), { RA_PH(1), RA_IN(8), RA_CF(1) } },
+    { PP_CALL(func_8003E368), { RA_PH(1), RA_IN(8), RA_JUMP } },
+    { PP_CALL(func_8003E368), { RA_PH(1), RA_IN(8), RA_HIT } },
+    { PP_CALL(func_8003E488), { RA_PH(0), RA_IN(8), RA_CF(2) } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_CH(2) } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_EJECT } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_IN(8) } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_IN(8), RA_CF(2), RA_JUMP } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_IN(8), RA_CF(1), RA_HIT } },
+    { PP_CALL(func_8003E488), { RA_PH(1), RA_IN(8), RA_CF(1), RA_STEP(5, 2, 1), RA_K1 } },
+    { PP_CALL(func_8003E5F8), { RA_PH(0), RA(unk87, 1) } },
+    { PP_CALL(func_8003E5F8), { RA_PH(0) } },
+    { PP_CALL(func_8003E5F8), { RA_PH(1), RA_STEP(5, 0, 0) } },
+    { PP_CALL(func_8003E750), { RA_PH(0) } },
+    { PP_CALL(func_8003E750), { RA_PH(1), RA_HIT } },
+    { PP_CALL(func_8003E750), { RA_PH(1), RA_EJECT } },
+    { PP_CALL(func_8003E750), { RA_PH(1), RA_CF(0x41), RA(y_vel.val, 0x10000), RA_R } },
+    { PP_CALL(func_8003E8A0), { RA_PH(0), RA_IN(8) } },
+    { PP_CALL(func_8003E8A0), { RA_PH(1), RA_EJECT, RA_STEP(5, 0, 1) } },
+    { PP_CALL(func_8003E8A0), { RA_PH(1), RA_STEP(5, 0, 0) } },
+    { PP_CALL(func_8003E8A0), { RA_PH(1), RA_STEP(5, 0, 1), RA_IN(8), RA_HIT } },
+    { PP_CALL(func_8003E8A0), { RA_PH(1), RA_STEP(5, 0, 1), RA_IN(8), RA_CF(2) } },
+    { PP_CALL(func_8003EA08), { RA_PH(0) } },
+    { PP_CALL(func_8003EA08), { RA_PH(1), RA_IN(8) } },
+    { PP_CALL(func_8003EB4C), { RA_PH(0), RA_R } },
+    { PP_CALL(func_8003EB4C), { RA_PH(0) } },
+    { PP_CALL(func_8003EB4C), { RA_PH(1), RA_EJECT } },
+    { PP_CALL(func_8003EB4C), { RA_PH(1), RA_JUMP } },
+    { PP_CALL(func_8003EB4C), { RA_PH(1), RA_IN(8), RA_CF(2), RA_T(5) } },
+    { PP_CALL(func_8003EB4C), { RA_PH(1), RA_IN(8), RA_CF(0x100), RA_PL(last_shot_type, 8), RA_T(5) } },
+    { PP_CALL(func_8003ED00), { RA_PH(0) } },
+    { PP_CALL(func_8003ED00), { RA_PH(1), RA_EJECT } },
+    { PP_CALL(func_8003ED00), { RA_PH(1), RA_STEP(5, 0, 1), RA_JUMP } },
+    { PP_CALL(func_8003EDF0), { RA_PH(0), RA_IN(8) } },
+    { PP_CALL(func_8003EDF0), { RA_PH(1), RA_IN(9), RA_T(5) } },
+    { PP_CALL(func_8003EDF0), { RA_PH(1), RA_IN(8), RA_STEP(5, 1, 1), RA_T(0) } },
+    { PP_CALL(func_8003EDF0), { RA_PH(1), RA_IN(8), RA_CF(2) } },
+    { PP_CALL(func_8003EEF8), { RA_PH(0), RA_IN(8), RA_FL(0x40) } },
+    { PP_CALL(func_8003EEF8), { RA_PH(0), RA_IN(0) } },
+    { PP_CALL(func_8003F068), { RA_PH(0), RA_FL(0x40) } },
+    { PP_CALL(func_8003F068), { RA_PH(1), RA_FL(0x40), RA_EJECT } },
+    { PP_CALL(func_8003F068), { RA_PH(1), RA_FL(0x40), RA_IN(8) } },
+    { PP_CALL(func_8003F068), { RA_PH(1), RA_IN(8) } },
+    { PP_CALL(func_8003F068), { RA_PH(1), RA_FL(0x40), RA_K1, RA_JUMP } },
+    { PP_CALL(func_8003F068), { RA_PH(1), RA_FL(0x40), RA(y_vel.val, -0x70000), RA_CF(2) } },
+    { PP_CALL(func_8003F244), { RA_EJECT } },
+    { PP_CALL(func_8003F244), { RA_IN(8), RA_T(1) } },
+    { PP_CALL(func_8003F31C), { RA_EJECT } },
+    { PP_CALL(func_8003F31C), { RA_IN(8), RA_CF(1) } },
+    { PP_CALL(func_8003F44C), { RA_EJECT } },
+    { PP_CALL(func_8003F570), { RA_IN(8), RA_K1 } },
+    { PP_CALL(func_8003F698), { RA_PH(0), RA_K1 } },
+    { PP_CALL(func_8003F698), { RA_PH(1), RA_K1, RA_STEP(5, 0, 0) } },
+    { PP_CALL(func_8003F76C), { RA_PH(0), RA_K1, RA_CF(8) } },
+    { PP_CALL(func_8003F76C), { RA_PH(1), RA_K1, RA_IN(8) } },
+    { PP_CALL(func_8003F908), { RA_PH(0), RA_K1, RA_R } },
+    { PP_CALL(func_8003F908), { RA_PH(0), RA_K1 } },
+    { PP_CALL(func_8003F908), { RA_PH(1), RA_K1, RA_EJECT } },
+    { PP_CALL(func_8003FA58), { RA_PH(0), RA_K1, RA_CF(8), RA_T(5) } },
+    { PP_CALL(func_8003FBD8), { RA_PH(0), RA_K1 } },
+    { PP_CALL(func_8003FBD8), { RA_PH(1), RA_K1, RA_EJECT } },
+    { PP_CALL(func_8003FBD8), { RA_PH(1), RA_K1, RA_IN(8) } },
+    { PP_CALL(func_8003FBD8), { RA_PH(1), RA_K1, RA_JUMP } },
+    { PP_CALL(func_8003FD08), { RA_PH(0), RA_K1, RA_CF(8) } },
+    { PP_CALL(func_8003FD08), { RA_PH(1), RA_K1, RA_EJECT } },
+    { PP_CALL(func_8003FD08), { RA_PH(1), RA_K1, RA_IN(8) } },
+    { PP_CALL(func_8003FD08), { RA_PH(1), RA_K1, RA_JUMP } },
+    { PP_CALL(func_8003FD08), { RA_PH(1), RA_K1, RA_STEP(5, 1, 1), RA_HIT, RA_CF(8) } },
+    { PP_CALL(func_8003FD08), { RA_PH(1), RA_K1, RA_STEP(5, 1, 1), RA_HIT } },
+    { PP_CALL(func_8003FF9C), { RA(unk90.bytes.action_state, 2), RA(x_vel.val, 0x100) } },
+    { PP_CALL(func_8003FF9C), { RA(unk90.bytes.action_state, 2), RA(x_vel.val, -0x10000), RA_IN(8) } },
+    { PP_CALL(func_8003D4C8), { RA_K1 } },
+    { PP_CALL(func_8003DF9C), { RA_PR(PLAYER_INPUT_DASH), RA(unk5, 1) } },
+    { PP_CALL(func_8003DF9C), { RA_PR(PLAYER_INPUT_DASH), RA(unk5, 1), RA_PL(air_state, 1) } },
+    { PP_CHECK(func_8003E048), { RA_PL(last_shot_type, 8), RA_CF(1), RA_R } },
+    { PP_CALL(func_800403DC), { RA(x_pos.i.hi, 0x7000) } },
+    { PP_CALL(func_800400C8), { RA_PL(unk8D, 2), RA_PL(attack_ended, 1) } },
+};
+static const u32 proto_armor_expected[][8] = {
+#include "mech_proto_expected.inc"
+};
+static void proto_armor_init(void* object)
+{
+    struct RideArmorObj* self = object;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    func_8003D4C8(self);
+    set_animation(self, 0);
+    player_set_collision_bounds(&g_Player);
+}
+static u32 proto_armor(u32 row)
+{
+    return proto_object_case_at(1, row, proto_armor_rows, proto_armor_expected, proto_armor_base,
+        COUNT(proto_armor_base), proto_armor_init, NULL, &qux_object,
+        sizeof(struct RideArmorObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ARMOR_CASES COUNT(proto_armor_rows)
+#else
+#define PROTO_ARMOR_CASES 0
+#endif
+
 static u32 test_ride_release_backref(u32 row)
 {
     u8 record = 1;
@@ -2309,6 +2442,9 @@ static u32 test_ride_release_backref(u32 row)
 }
 
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_ride_armor", 0, 0, PROTO_ARMOR_CASES, proto_armor },
+#endif
     { "armor_recovery", 0, 0, COUNT(armor_recovery_cases) * 2, test_armor_recovery },
     { "armor_part_release", 0, 0, 48, test_armor_part_release },
     { "ride_armor_states", 0, 0, COUNT(ride_armor_states_cases), test_ride_armor_states },
@@ -2339,4 +2475,4 @@ const struct CTestGroup c_test_groups[] = {
     { "ride_mount_out_of_reach", 0, 0, 1, test_ride_mount_out_of_reach },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(armor_recovery_cases) * 2 + 48 + COUNT(ride_armor_states_cases) + COUNT(ride_armor_init_resources_cases_expected) + COUNT(ride_armor_jump_attack_transitions_cases_expected) + 1 + 4 + 5 + 1 + COUNT(armor_bounds_clamp_cases) + COUNT(dash_scenes) * 4 + 19 + 54 + 22 + 12 + 5 + 32 + 1 + COUNT(ride_handler_rows) + COUNT(ride_hold_rows) + COUNT(ride_kind_rows) + COUNT(ride_tap_rows) + COUNT(ride_launch_rows) + COUNT(ride_wreck_rows) + COUNT(ride_update_rows) + 1 + 1 + 1;
+const u32 c_test_count = PROTO_ARMOR_CASES + COUNT(armor_recovery_cases) * 2 + 48 + COUNT(ride_armor_states_cases) + COUNT(ride_armor_init_resources_cases_expected) + COUNT(ride_armor_jump_attack_transitions_cases_expected) + 1 + 4 + 5 + 1 + COUNT(armor_bounds_clamp_cases) + COUNT(dash_scenes) * 4 + 19 + 54 + 22 + 12 + 5 + 32 + 1 + COUNT(ride_handler_rows) + COUNT(ride_hold_rows) + COUNT(ride_kind_rows) + COUNT(ride_tap_rows) + COUNT(ride_launch_rows) + COUNT(ride_wreck_rows) + COUNT(ride_update_rows) + 1 + 1 + 1;

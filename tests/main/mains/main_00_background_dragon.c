@@ -1232,7 +1232,85 @@ static u32 bdm_run(u32 row)
     return state_run(bdm_cases[row], row, &bdm_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_dragon_base[] = { PO(id, 0) };
+static const struct ProtoObjectRow proto_dragon_pick_rows[] = {
+    { PP_CHECK(func_80040ABC),
+        { PO(x_pos.i.hi, 0x670), PP(x_pos.i.hi, 0x670), PO(ext.main_0.index, 1), PO(ext.main_0.flags[0], 1),
+            PO_SEED(1) } },
+    { PP_CHECK(func_80040ABC), { PO(x_pos.i.hi, 0x770), PP(x_pos.i.hi, 0x670), PO_SEED(1) } },
+};
+static const u32 proto_dragon_pick_expected[][8] = {
+#include "main_00_background_dragon_pick_proto_expected.inc"
+};
+static u32 proto_dragon_pick(u32 row)
+{
+    return proto_object_case(1, row, proto_dragon_pick_rows, proto_dragon_pick_expected, proto_dragon_base,
+        COUNT(proto_dragon_base), NULL, NULL);
+}
+#define PROTO_DRAGON_PICK_CASES COUNT(proto_dragon_pick_rows)
+
+static const struct ProtoObjectRow proto_dragon_wall_rows[] = {
+    { PP_CALL(background_dragon_projectile_attack_update),
+        { PO(state, 1), PO(unk5, 3), PO_STEP(2, 2, 1), PO(ext.main_0.index, 0), PO(ext.main_0.flags[0], 0),
+            PO(x_speed, 0), PO(y_speed, 0), PP_ENG(stage, 1), PP_ENG(substage, 0), PP_ENG(character_state.bytes[1], 0) } },
+};
+static const u32 proto_dragon_wall_expected[][8] = {
+#include "main_00_background_dragon_wall_proto_expected.inc"
+};
+static void proto_dragon_wall_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->bg_offset = g_Player.bg_offset;
+}
+static u32 proto_dragon_wall_extra(u32 result)
+{
+    return proto_hash(result, &background_objects[0], sizeof(background_objects[0]));
+}
+static u32 proto_dragon_wall(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_dragon_wall_extra;
+    seen = proto_object_case(2, row, proto_dragon_wall_rows, proto_dragon_wall_expected, proto_dragon_base,
+        COUNT(proto_dragon_base), NULL, proto_dragon_wall_setup);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_DRAGON_WALL_CASES COUNT(proto_dragon_wall_rows)
+
+void background_dragon_cleanup(struct MainObj* self);
+static const struct ProtoObjectRow proto_dragon_exec_rows[] = {
+    { PP_CALL(background_dragon_cleanup), { PO(state, 2), PO(hp, 5), PP_ENG(enable_boss, 1) } },
+};
+static const u32 proto_dragon_exec_expected[][8] = {
+#include "main_00_background_dragon_exec_proto_expected.inc"
+};
+static void proto_dragon_exec_setup(struct MainObj* self, u32 row)
+{
+    proto_dragon_wall_setup(self, row);
+    engine_obj.boss_ptr = self;
+}
+static u32 proto_dragon_exec(u32 row)
+{
+    return proto_object_case(3, row, proto_dragon_exec_rows, proto_dragon_exec_expected, proto_dragon_base,
+        COUNT(proto_dragon_base), NULL, proto_dragon_exec_setup);
+}
+#define PROTO_DRAGON_EXEC_CASES COUNT(proto_dragon_exec_rows)
+#else
+#define PROTO_DRAGON_PICK_CASES 0
+#define PROTO_DRAGON_WALL_CASES 0
+#define PROTO_DRAGON_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_dragon_pick", 0, 0, PROTO_DRAGON_PICK_CASES, proto_dragon_pick },
+    { "proto_dragon_wall", 0, 0, PROTO_DRAGON_WALL_CASES, proto_dragon_wall },
+    { "proto_dragon_exec", 0, 0, PROTO_DRAGON_EXEC_CASES, proto_dragon_exec },
+#endif
     { "background_dragon_attacks", 0, 0, COUNT(background_dragon_attacks_cases), test_background_dragon_attacks },
     { "background_dragon_states", 0, 0, COUNT(background_dragon_states_cases), test_background_dragon_states },
     { "dragon_attack_context", NULL, dragon_attack_context_cases_expected, COUNT(dragon_attack_context_cases_expected), dragon_attack_context_cases_row },
@@ -1248,4 +1326,4 @@ const struct CTestGroup c_test_groups[] = {
     { "background_dragon_more_states", NULL, NULL, COUNT(bdm_cases), bdm_run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(background_dragon_attacks_cases) + COUNT(background_dragon_states_cases) + COUNT(dragon_attack_context_cases_expected) + 1 + COUNT(pool_full_cases) + COUNT(paths) * 2 + COUNT(paths) * 2 + COUNT(paths) * 2 + 16 + 36 + 24 + COUNT(chase_cases) + COUNT(bdm_cases);
+const u32 c_test_count = PROTO_DRAGON_PICK_CASES + PROTO_DRAGON_WALL_CASES + PROTO_DRAGON_EXEC_CASES + COUNT(background_dragon_attacks_cases) + COUNT(background_dragon_states_cases) + COUNT(dragon_attack_context_cases_expected) + 1 + COUNT(pool_full_cases) + COUNT(paths) * 2 + COUNT(paths) * 2 + COUNT(paths) * 2 + 16 + 36 + 24 + COUNT(chase_cases) + COUNT(bdm_cases);

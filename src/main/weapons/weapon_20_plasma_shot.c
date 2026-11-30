@@ -145,6 +145,7 @@ void plasma_orb_linger(struct WeaponObj* arg0)
     update_on_screen(BASE_OBJECT(arg0), 0x2A, 0x22);
 }
 
+#ifndef VERSION_DEMO
 void buster_shot_follow_muzzle(struct WeaponObj* arg0)
 {
     struct PlayerObj* owner;
@@ -162,6 +163,7 @@ void buster_shot_follow_muzzle(struct WeaponObj* arg0)
         }
     }
 }
+#endif
 
 void (*plasma_shot_state_funcs[])(struct WeaponObj*) = {
     func_800929DC,

@@ -209,8 +209,8 @@ void spike_crawler_despawn(struct MainObj* self)
 #endif
 
 #ifdef VERSION_DEMO
-void ride_armor_pilot_stub(struct MainObj*);
-void ride_armor_pilot_despawn_idle(struct MainObj*);
+void ride_armor_pilot_stub(struct MainObj*, s32, s32);
+void ride_armor_pilot_despawn_idle(void);
 void general_slam_land(struct MainObj* self);
 void general_slam(struct MainObj* self);
 
@@ -911,12 +911,12 @@ union AnimationStep* D_800D6744_demo[38] = {
     D_800D66B8_demo,
 };
 
-void (*D_800D67DC_demo[2])(struct MainObj*) = {
+void (*D_800D67DC_demo[2])() = {
     enemy_hit_reaction,
     ride_armor_pilot_despawn_idle,
 };
 
-void (*spike_crawler_state_funcs[3])(struct MainObj*) = {
+void (*spike_crawler_state_funcs[3])() = {
     ride_armor_pilot_stub,
     general_slam_land,
     general_slam,

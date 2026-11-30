@@ -1,6 +1,12 @@
 #ifndef OBJ_H
 #define OBJ_H
 
+#ifdef MMX4_BIG_ENDIAN
+#define INPUT_HISTORY(held_bits, previous_bits) (((u32)(held_bits) << 16) | (u32)(previous_bits))
+#else
+#define INPUT_HISTORY(held_bits, previous_bits) (((u32)(previous_bits) << 16) | (u32)(held_bits))
+#endif
+
 #define OBJECT_HEADER_FIELDS \
     s8 active;               \
     s8 id;                   \
@@ -1046,6 +1052,30 @@ union MainObjExt {
 MMX4_STATIC_ASSERT(main_obj_ext_size, sizeof(union MainObjExt) == 0x1C);
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#define OBJ_SLOT_74
+#define OBJ_PROTO_SHRINK 4
+#define OBJ_SLOT_78
+#define MAIN_OBJ_79 s8 unk7A;
+#define SPIKE_IMMUNE(obj) 0
+#define SPIKE_IMMUNE_SET(obj, value) ((void)0)
+#define OBJ_UNK74(obj) 0
+#define OBJ_UNK74_SET(obj, value) ((void)0)
+#define OBJ_UNK78(obj) 0
+#define OBJ_UNK78_SET(obj, value) ((void)0)
+#else
+#define OBJ_SLOT_74 s8 unk74;
+#define OBJ_PROTO_SHRINK 0
+#define OBJ_SLOT_78 s8 unk78;
+#define MAIN_OBJ_79 s8 unk79; s8 unk7A; u8 unk7B;
+#define SPIKE_IMMUNE(obj) ((obj).spike_immune)
+#define SPIKE_IMMUNE_SET(obj, value) ((obj).spike_immune = (value))
+#define OBJ_UNK74(obj) ((obj).unk74)
+#define OBJ_UNK74_SET(obj, value) ((obj).unk74 = (value))
+#define OBJ_UNK78(obj) ((obj).unk78)
+#define OBJ_UNK78_SET(obj, value) ((obj).unk78 = (value))
+#endif
+
 #define MAIN_OBJ_TAIL_FIELDS            \
     s32 x_speed;                        \
     s32 y_speed;                        \
@@ -1086,14 +1116,12 @@ MMX4_STATIC_ASSERT(main_obj_ext_size, sizeof(union MainObjExt) == 0x1C);
     8;                                  \
     s8 unk72;                           \
     s8 unk73;                           \
-    s8 unk74;                           \
+    OBJ_SLOT_74                         \
     s8 unk75;                           \
     s8 unk76;                           \
     s8 unk77;                           \
-    s8 unk78;                           \
-    s8 unk79;                           \
-    s8 unk7A;                           \
-    u8 unk7B;                           \
+    OBJ_SLOT_78                         \
+    MAIN_OBJ_79                         \
     s16 unk7C;                          \
     s16 unk7E;                          \
     union MainObjExt ext;
@@ -1202,13 +1230,19 @@ struct PlayerObj {
     s8 unk71;
     u8 unk72;
     u8 unk73;
+#ifndef VERSION_SATURN_PROTO
     u8 unk74;
+#endif
     s8 unk75;
     s8 unk76;
     s8 unk77;
+#ifndef VERSION_SATURN_PROTO
     s8 unk78;
+#endif
     s8 touching_spikes;
+#ifndef VERSION_SATURN_PROTO
     s8 spike_immune;
+#endif
     union {
         u32 history;
         struct {
@@ -1313,7 +1347,7 @@ MMX4_STATIC_ASSERT(player_pressed_input_offset,
     MMX4_OFFSET_OF(struct PlayerObj, pressed_input) == MMX4_OFFSET_OF(struct PlayerObj, input) + sizeof(((struct PlayerObj*)0)->input));
 #ifndef MMX4_PC
 MMX4_STATIC_ASSERT(psx_player_input_offset,
-    MMX4_OFFSET_OF(struct PlayerObj, input) == 0x7C);
+    MMX4_OFFSET_OF(struct PlayerObj, input) == 0x7C - OBJ_PROTO_SHRINK);
 #endif
 
 struct Unk_unk68 {
@@ -1416,14 +1450,22 @@ struct ShotObj {
     s8 pad71;
     s8 unk72;
     s8 unk73;
+#ifndef VERSION_SATURN_PROTO
     s8 unk74;
+#endif
     s8 unk75;
     s8 unk76;
     s8 unk77;
+#ifndef VERSION_SATURN_PROTO
     s8 unk78;
+#endif
+#ifndef VERSION_SATURN_PROTO
     s8 : 8;
+#endif
     s8 unk7A;
+#ifndef VERSION_SATURN_PROTO
     s8 : 8;
+#endif
     struct WeaponObj* unk7C;
     s32 : 32;
     union {
@@ -1639,14 +1681,22 @@ struct WeaponObj {
     s8 unk71;
     u8 unk72;
     s8 unk73;
+#ifndef VERSION_SATURN_PROTO
     s8 unk74;
+#endif
     s8 unk75;
     s8 unk76;
     s8 unk77;
+#ifndef VERSION_SATURN_PROTO
     s8 unk78;
+#endif
+#ifndef VERSION_SATURN_PROTO
     s8 : 8;
+#endif
     s8 unk7A;
+#ifndef VERSION_SATURN_PROTO
     s8 pad7B;
+#endif
     struct PlayerObj* owner;
     union WeaponUnk80 unk80;
     union WeaponUnk84 unk84;
@@ -1667,9 +1717,9 @@ MMX4_STATIC_ASSERT(weapon_unk54_width,
 
 #ifndef MMX4_PC
 MMX4_STATIC_ASSERT(psx_weapon_owner_offset,
-    MMX4_OFFSET_OF(struct WeaponObj, owner) == 0x7C);
+    MMX4_OFFSET_OF(struct WeaponObj, owner) == 0x7C - OBJ_PROTO_SHRINK);
 MMX4_STATIC_ASSERT(psx_weapon_ext_offset,
-    MMX4_OFFSET_OF(struct WeaponObj, ext) == 0x8C);
+    MMX4_OFFSET_OF(struct WeaponObj, ext) == 0x8C - OBJ_PROTO_SHRINK);
 #endif
 
 union UnkObjLink {
@@ -1820,14 +1870,22 @@ struct ItemObj {
     s8 : 8;
     s8 unk72;
     s8 unk73;
+#ifndef VERSION_SATURN_PROTO
     s8 unk74;
+#endif
     s8 unk75;
     s8 unk76;
     s8 unk77;
+#ifndef VERSION_SATURN_PROTO
     s8 unk78;
+#endif
+#ifndef VERSION_SATURN_PROTO
     s8 : 8;
+#endif
     s8 unk7A;
+#ifndef VERSION_SATURN_PROTO
     s8 pad7B;
+#endif
     union ItemUnk7C unk7C;
     union ItemExt ext;
     union ItemTailExt tail_ext;
@@ -2248,14 +2306,22 @@ struct RideArmorObj {
     u8 unk71;
     u8 unk72;
     u8 unk73;
+#ifndef VERSION_SATURN_PROTO
     u8 unk74;
+#endif
     s8 unk75;
     s8 unk76;
     s8 unk77;
+#ifndef VERSION_SATURN_PROTO
     s8 unk78;
+#endif
     s8 unk79;
+#ifndef VERSION_SATURN_PROTO
     s8 unk7A;
+#endif
+#ifndef VERSION_SATURN_PROTO
     s8 pad7B;
+#endif
     u8 unk7C;
     u8 unk7D;
     u8 unk7E;
@@ -2290,7 +2356,9 @@ ASSERT_RIDE_ARMOR_FIELD(unk50, unk50);
 ASSERT_RIDE_ARMOR_FIELD(hp, hp);
 ASSERT_RIDE_ARMOR_FIELD(unk68, unk68);
 ASSERT_RIDE_ARMOR_FIELD(unk70, unk70);
+#ifndef VERSION_SATURN_PROTO
 ASSERT_RIDE_ARMOR_FIELD(unk7A, spike_immune);
+#endif
 ASSERT_RIDE_ARMOR_FIELD(unk7C, input);
 ASSERT_RIDE_ARMOR_FIELD(unk80, pressed_input);
 ASSERT_RIDE_ARMOR_FIELD(collision_flags, unk88);
@@ -2298,7 +2366,7 @@ ASSERT_RIDE_ARMOR_FIELD(unk8A, unk8A);
 ASSERT_RIDE_ARMOR_FIELD(unk8E, attacking);
 #undef ASSERT_RIDE_ARMOR_FIELD
 #ifndef MMX4_PC
-MMX4_STATIC_ASSERT(psx_ride_armor_size, sizeof(struct RideArmorObj) == 0xB0);
+MMX4_STATIC_ASSERT(psx_ride_armor_size, sizeof(struct RideArmorObj) == 0xB0 - OBJ_PROTO_SHRINK);
 #endif
 
 // D_8013BC28

@@ -1,6 +1,15 @@
 #ifndef SCRATCHPAD_H
 #define SCRATCHPAD_H
 
+#ifndef SATURN_SCRATCH
+#ifdef VERSION_SATURN_PROTO
+extern volatile u16 saturn_runtime_header_words[2048];
+#define SATURN_SCRATCH ((u32)saturn_runtime_header_words)
+#else
+#define SATURN_SCRATCH 0x0600D000
+#endif
+#endif
+
 struct Scratchpad1C {
     s8 unk0[1];
     s8 pad[0xf];
@@ -85,9 +94,9 @@ extern u8 gc_scratchpad[];
 #endif
 #define SP_DRAW_BUFFER (*(s32*)SP(0x000))
 #ifdef MMX4_SATURN
-#define SP_BG_TILEMAP (*(u8**)0x0600D024)
-#define SP_BG_TILE_PIXELS (*(u16**)0x0600D028)
-#define SP_BG_TILE_ATTRS (*(u32**)0x0600D02C)
+#define SP_BG_TILEMAP (*(u8**)(SATURN_SCRATCH + 0x24))
+#define SP_BG_TILE_PIXELS (*(u16**)(SATURN_SCRATCH + 0x28))
+#define SP_BG_TILE_ATTRS (*(u32**)(SATURN_SCRATCH + 0x2C))
 #else
 #define SP_BG_TILEMAP (*(u8**)SP(0x004))
 #define SP_BG_TILE_PIXELS (*(u16**)SP(0x008))
@@ -110,16 +119,16 @@ extern u8 gc_scratchpad[];
 #define SP_ARC_44 (*(void**)SP(0x044))
 #define SP_ARC_48 (*(void**)SP(0x048))
 #ifdef MMX4_SATURN
-#define SP_CUR_MAIN_OBJ (*(struct MainObj**)0x0600D000)
-#define SP_CUR_WEAPON_OBJ (*(struct WeaponObj**)0x0600D004)
-#define SP_CUR_SHOT_OBJ (*(struct ShotObj**)0x0600D004)
-#define SP_CUR_VISUAL_OBJ (*(struct VisualObj**)0x0600D008)
-#define SP_CUR_EFFECT_OBJ (*(struct EffectObj**)0x0600D010)
-#define SP_CUR_ITEM_OBJ (*(struct ItemObj**)0x0600D018)
-#define SP_CUR_MISC_OBJ (*(struct MiscObj**)0x0600D01C)
-#define SP_CUR_UNK_OBJ (*(struct UnkObj**)0x0600D01C)
-#define SP_CUR_QUAD_OBJ (*(struct QuadObj**)0x0600D020)
-#define SP_CUR_LAYER_OBJ (*(struct LayerObj**)0x0600D014)
+#define SP_CUR_MAIN_OBJ (*(struct MainObj**)(SATURN_SCRATCH + 0x00))
+#define SP_CUR_WEAPON_OBJ (*(struct WeaponObj**)(SATURN_SCRATCH + 0x04))
+#define SP_CUR_SHOT_OBJ (*(struct ShotObj**)(SATURN_SCRATCH + 0x04))
+#define SP_CUR_VISUAL_OBJ (*(struct VisualObj**)(SATURN_SCRATCH + 0x08))
+#define SP_CUR_EFFECT_OBJ (*(struct EffectObj**)(SATURN_SCRATCH + 0x10))
+#define SP_CUR_ITEM_OBJ (*(struct ItemObj**)(SATURN_SCRATCH + 0x18))
+#define SP_CUR_MISC_OBJ (*(struct MiscObj**)(SATURN_SCRATCH + 0x1C))
+#define SP_CUR_UNK_OBJ (*(struct UnkObj**)(SATURN_SCRATCH + 0x1C))
+#define SP_CUR_QUAD_OBJ (*(struct QuadObj**)(SATURN_SCRATCH + 0x20))
+#define SP_CUR_LAYER_OBJ (*(struct LayerObj**)(SATURN_SCRATCH + 0x14))
 #else
 #define SP_CUR_MAIN_OBJ (*(struct MainObj**)SP(0x04C))
 #define SP_CUR_WEAPON_OBJ (*(struct WeaponObj**)SP(0x050))

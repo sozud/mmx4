@@ -158,9 +158,57 @@ static u32 test_drone_beam_states(u32 row)
     return object_run(drone_beam_states_cases[row], row, &drone_beam_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A3A4C(struct ShotObj*);
+#define DB(field, value) PS(struct ShotObj, field, value)
+#define DB_FAR PP(x_pos.i.hi, 0x200)
+#define DB_RIGHT DB(unk15, PLAYER_FACING_RIGHT)
+static const struct ProtoPoke proto_beam_base[] = {
+    DB(id, 36),
+    DB(state, 1),
+    DB(unk84.value, 0x30),
+    PO_OWN(active, 1),
+    PO_OWN(state, 1),
+    PO_OWN(x_pos.i.hi, 0x400),
+    PP(x_pos.i.hi, 0x400),
+};
+static const struct ProtoObjectRow proto_beam_rows[] = {
+    { PP_CALL(func_800A3A4C), { DB(unk84.value, 0x46) } },
+    { PP_CALL(func_800A3A4C), { DB(unk84.value, 0x46), DB(unk2, 1) } },
+    { PP_CALL(func_800A3A4C), { DB(unk84.value, 0x19) } },
+    { PP_CALL(func_800A3A4C), { DB(unk84.value, 0x19), DB(unk2, 1) } },
+    { PP_CALL(func_800A3A4C), { DB_FAR, DB(unk2, 1) } },
+    { PP_CALL(func_800A3A4C), { DB_FAR, DB(unk2, 1), DB_RIGHT } },
+    { PP_CALL(func_800A3A4C), { DB_FAR } },
+    { PP_CALL(func_800A3A4C), { DB_FAR, DB_RIGHT } },
+    { PP_CALL(func_800A3A4C), { PO_OWN(state, 2) } },
+};
+static const u32 proto_beam_expected[][8] = {
+#include "shot_36_drone_beam_proto_expected.inc"
+};
+static void proto_beam_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_beam(u32 row)
+{
+    return proto_object_case_at(1, row, proto_beam_rows, proto_beam_expected, proto_beam_base, COUNT(proto_beam_base),
+        NULL, proto_beam_setup, &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_BEAM_CASES COUNT(proto_beam_rows)
+#else
+#define PROTO_BEAM_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_drone_beam", 0, 0, PROTO_BEAM_CASES, proto_beam },
+#endif
     { "func_800A3A4C", 0, 0, 4, test_func_800A3A4C },
     { "drone_beam_states", 0, 0, COUNT(drone_beam_states_cases), test_drone_beam_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 4 + COUNT(drone_beam_states_cases);
+const u32 c_test_count = PROTO_BEAM_CASES + 4 + COUNT(drone_beam_states_cases);

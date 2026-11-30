@@ -102,8 +102,49 @@ static u32 test_crescent(u32 row)
     return object_run(crescent_cases[row], row, &crescent_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_8009FF4C(struct ShotObj*);
+extern union AnimationStep* D_800D3D50_demo[];
+#define CS(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_crescent_base[] = {
+    CS(id, 31),
+    CS(unk42, 0x8123),
+    CS(x_pos.i.hi, 0x100),
+    CS(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_crescent_rows[] = {
+    { PP_CALL(func_8009FF4C), { CS(unk2, 0), CS(unk15, 0) } },
+    { PP_CALL(func_8009FF4C), { CS(unk2, 0), CS(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_8009FF4C), { CS(unk2, 1), CS(unk15, 0) } },
+    { PP_CALL(func_8009FF4C), { CS(unk2, 1), CS(unk15, PLAYER_FACING_RIGHT) } },
+};
+#undef CS
+static const u32 proto_crescent_expected[][8] = {
+#include "shot_31_slash_beast_crescent_proto_expected.inc"
+};
+static void proto_crescent_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->animation_table = (u32**)D_800D3D50_demo;
+}
+static u32 proto_crescent(u32 row)
+{
+    return proto_object_case_at(1, row, proto_crescent_rows, proto_crescent_expected, proto_crescent_base,
+        COUNT(proto_crescent_base), NULL, proto_crescent_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_CRESCENT_CASES COUNT(proto_crescent_rows)
+#else
+#define PROTO_CRESCENT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_slash_beast_crescent", 0, 0, PROTO_CRESCENT_CASES, proto_crescent },
+#endif
     { "slash_beast_crescent_states", 0, 0, COUNT(crescent_cases), test_crescent },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(crescent_cases);
+const u32 c_test_count = PROTO_CRESCENT_CASES + COUNT(crescent_cases);

@@ -430,7 +430,71 @@ static u32 demo_talk_countdown(u32 row)
     assert(abc_object.unkC == (row ? 0 : 0x80));
     return abc_object.unkC;
 }
-#define DIALOGUE_CASES 2
+#ifdef MMX4_SATURN
+#include "main/13A8C.h"
+#include "saturn/game_low.h"
+#include "support/proto_object_fixture.h"
+void func_8002328C(struct AbcObj*);
+#define PROTO_GLYPHS ((struct DialogueGlyphData*)0x00280800)
+#define PROTO_GLYPH_BYTES 0xBC
+#define PROTO_TEXT_OBJECTS ((struct MiscObj**)0x002808BC)
+#define PROTO_GLYPH_COUNT ((s16*)0x002808DC)
+#define PROTO_PAD_PRESSED ((u16*)0x060568F8)
+#define AB(field, value) PS(struct AbcObj, field, value)
+static const struct ProtoObjectRow proto_writer_rows[] = {
+    { PP_CALL(func_8002328C), { AB(unkF, 2) } },
+    { PP_CALL(func_8002328C), { AB(unkF, 2) } },
+    { PP_CALL(func_8002328C), { AB(unkF, 0) } },
+    { PP_CALL(func_8002328C), { AB(unkF, 0) } },
+    { PP_CALL(func_8002328C), { AB(unkF, 2) } },
+    { PP_CALL(func_8002328C), { AB(unkF, 2) } },
+};
+static const struct {
+    u16 text[3];
+    u8 glyphs, pad;
+} proto_writer_data[] = {
+    { { 0x0041, 0x4042, 0x1043 }, 0, 1 },
+    { { 0x0841, 0x1042, 0 }, 0, 0 },
+    { { 0x1041, 0, 0 }, 0, 1 },
+    { { 0x1041, 0, 0 }, 0, 0 },
+    { { 0x01FF, 0x2041, 0 }, 0, 0 },
+    { { 0x0841, 0x2842, 0 }, 0, 0 },
+};
+static const u32 proto_writer_expected[][8] = {
+#include "128C4_proto_writer_expected.inc"
+};
+static void proto_writer_setup(void* object, u32 row)
+{
+    u16* stream = (u16*)&main_objects[PO_SLOT - 1];
+    u32 i;
+    for (i = 0; i < 3; i++)
+        stream[i] = proto_writer_data[row].text[i];
+    ((struct AbcObj*)object)->unk0 = stream;
+    memset(PROTO_GLYPHS, 0, PROTO_GLYPH_BYTES);
+    *PROTO_GLYPH_COUNT = proto_writer_data[row].glyphs;
+    PROTO_TEXT_OBJECTS[0] = PROTO_TEXT_OBJECTS[1] = NULL;
+    *PROTO_PAD_PRESSED = proto_writer_data[row].pad ? 0x0100 : 0;
+}
+static u32 proto_writer_extra(u32 result)
+{
+    result = proto_hash(result, PROTO_GLYPHS, PROTO_GLYPH_BYTES);
+    result = proto_hash(result, PROTO_GLYPH_COUNT, sizeof(*PROTO_GLYPH_COUNT));
+    return proto_hash(result, PROTO_TEXT_OBJECTS, 2 * sizeof(*PROTO_TEXT_OBJECTS));
+}
+static u32 proto_writer(u32 row)
+{
+    u32 result;
+    proto_object_extra = proto_writer_extra;
+    result = proto_object_case_at(1, row, proto_writer_rows, proto_writer_expected, NULL, 0, NULL, proto_writer_setup,
+        &abc_object, sizeof(abc_object), 0, PO_MORE);
+    proto_object_extra = NULL;
+    return result;
+}
+#define PROTO_WRITER_CASES COUNT(proto_writer_rows)
+#else
+#define PROTO_WRITER_CASES 0
+#endif
+#define DIALOGUE_CASES (2 + PROTO_WRITER_CASES)
 #endif
 
 void func_800220C4(void);
@@ -667,6 +731,9 @@ static u32 native_snapshot(u32 row)
 const struct CTestGroup c_test_groups[] = {
 #ifdef VERSION_DEMO
     { "demo_talk_countdown", NULL, NULL, 2, demo_talk_countdown },
+#ifdef MMX4_SATURN
+    { "proto_dialogue_writer", NULL, NULL, PROTO_WRITER_CASES, proto_writer },
+#endif
 #else
     { "dialogue_window", 0, 0, WINDOW_CASES, test_dialogue_window },
     { "dialogue_portraits", 0, 0, COUNT(dialogue_portraits_cases), test_dialogue_portraits },

@@ -188,7 +188,7 @@ void func_800722A0(struct MainObj* arg0)
     arg0->gravity = 0;
     arg0->air_state = 0;
     arg0->unk15 = 0;
-    arg0->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(5), 6);
+    arg0->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(5, 6));
     arg0->hp = 0;
     arg0->contact_damage = 6;
     arg0->invincibility_timer = 0;
@@ -276,7 +276,7 @@ void func_80072418(struct MainObj* arg0)
             arg0->unk5 = 0;
             arg0->unk6 = 0;
             arg0->unk42 &= 0x7FFF;
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
             update_on_screen(BASE_OBJECT(arg0), 0x60, 0x60);
             return;
         }
@@ -513,7 +513,7 @@ void frost_walrus_intro_fill_health(struct MainObj* self)
     }
 #endif
     if (--self->unk7E == 0) {
-        func_8001540C(0, DEMO_ALT(SATURN_SOUND(0xE, 0x14), 0xF), NULL);
+        func_8001540C(0, DEMO_ALT(SATURN_SOUND(0xE, 0x14), SATURN_SOUND(0xF, 0x14)), NULL);
         self->unk7E = 3;
     }
     if (++self->hp == 0x30) {
@@ -1235,8 +1235,12 @@ void frost_walrus_set_floor_tiles(s32 self)
 
     list = frost_walrus_floor_tiles;
     for (i = 0; list[i] != 0; i++) {
+#ifdef MMX4_SATURN
+        SATURN_TILE_ATTRS[list[i]] = (SATURN_TILE_ATTRS[list[i]] & 0xFFFFFF) | self;
+#else
         SP_BG_TILE_ATTRS[list[i]] &= ~0xFF;
         SP_BG_TILE_ATTRS[list[i]] |= self;
+#endif
     }
 #else
     list = engine_obj.stage == 0xC ? frost_walrus_floor_tiles_rush : frost_walrus_floor_tiles;

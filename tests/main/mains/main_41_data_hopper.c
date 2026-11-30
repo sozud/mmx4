@@ -667,7 +667,73 @@ static u32 dh2_run(u32 row)
     return state_run(dh2_cases[row], row, &dh2_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_hopper_base[] = {
+    PO(id, 41),
+    PO(state, 1),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_hopper_rows[] = {
+    { PP_CALL(func_80062AEC), { PO(unk5, 2) } },
+};
+static const u32 proto_hopper_expected[][8] = {
+#include "main_41_data_hopper_capsules_proto_expected.inc"
+};
+static void proto_hopper_setup(struct MainObj* self, u32 row)
+{
+    static const u8 ids[3] = { 0x13, 0x12, 0x13 }, kinds[3] = { 1, 1, 3 };
+    u32 i;
+    (void)row;
+    for (i = 0; i < 3; i++) {
+        memset(&item_objects[i], 0, sizeof(item_objects[i]));
+        item_objects[i].active = 1;
+        item_objects[i].id = ids[i];
+        item_objects[i].unk2 = kinds[i];
+        item_objects[i].x_pos = self->x_pos;
+        item_objects[i].y_pos = self->y_pos;
+    }
+}
+static u32 proto_hopper(u32 row)
+{
+    return proto_object_case(1, row, proto_hopper_rows, proto_hopper_expected, proto_hopper_base,
+        COUNT(proto_hopper_base), NULL, proto_hopper_setup);
+}
+#define PROTO_HOPPER_CASES COUNT(proto_hopper_rows)
+#else
+#define PROTO_HOPPER_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_hopper_leave_rows[] = {
+    { PP_CALL(func_80062BBC), { PO(unk5, 1), PO(unk2, 1), PO(unk7E, 0), PO(x_pos.i.hi, 0x2000) } },
+};
+static const u32 proto_hopper_leave_expected[][8] = {
+#include "main_41_data_hopper_leave_proto_expected.inc"
+};
+static void proto_hopper_leave_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+}
+static u32 proto_hopper_leave(u32 row)
+{
+    return proto_object_case(2, row, proto_hopper_leave_rows, proto_hopper_leave_expected, proto_hopper_base,
+        COUNT(proto_hopper_base), NULL, proto_hopper_leave_setup);
+}
+#define PROTO_HOPPER_LEAVE_CASES COUNT(proto_hopper_leave_rows)
+#else
+#define PROTO_HOPPER_LEAVE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_data_hopper_capsules", 0, 0, PROTO_HOPPER_CASES, proto_hopper },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_data_hopper_leave", 0, 0, PROTO_HOPPER_LEAVE_CASES, proto_hopper_leave },
+#endif
     { "data_hopper_branch_steps", 0, 0, COUNT(dh2_cases), dh2_run },
     { "data_hopper_misc", 0, 0, COUNT(data_hopper_misc_cases), test_data_hopper_misc },
     { "data_hopper_vanish_animation", NULL, data_hopper_vanish_animation_cases_expected, COUNT(data_hopper_vanish_animation_cases_expected), vanish_case },
@@ -678,4 +744,4 @@ const struct CTestGroup c_test_groups[] = {
     { "terrain_kind_layers_and_block_edges", NULL, NULL, COUNT(materials) * 6, terrain_kind },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(dh2_cases) + COUNT(data_hopper_misc_cases) + COUNT(data_hopper_vanish_animation_cases_expected) + 4 + 1 + 1 + COUNT(data_hopper_blink_reset_cases) + COUNT(materials) * 6;
+const u32 c_test_count = PROTO_HOPPER_LEAVE_CASES + PROTO_HOPPER_CASES + COUNT(dh2_cases) + COUNT(data_hopper_misc_cases) + COUNT(data_hopper_vanish_animation_cases_expected) + 4 + 1 + 1 + COUNT(data_hopper_blink_reset_cases) + COUNT(materials) * 6;

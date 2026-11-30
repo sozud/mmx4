@@ -217,10 +217,99 @@ static u32 test_stage_music_load_states(u32 row)
 #define STAGE_MUSIC_LOAD_CASES 0
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_8009AC6C_demo(struct EffectObj*);
+#define SM_FADING ((volatile s16*)0x060641C6)
+#define SM_RUN(arg) (void (*)(void)) func_8009AC6C_demo, PP_VOID, (arg)
+#define SM_STEP(n) PS(struct EffectObj, unk5, n)
+static const struct ProtoPoke proto_music_base[] = { PS(struct EffectObj, id, 4), PS(struct EffectObj, state, 1) };
+static const struct ProtoObjectRow proto_music_rows[] = {
+    { SM_RUN(0), { SM_STEP(0) } },
+    { SM_RUN(0), { SM_STEP(1), PP_ENG(stage, 1) } },
+    { SM_RUN(0), { SM_STEP(2) } },
+    { SM_RUN(0), { SM_STEP(3), PP_ENG(stage, 0) } },
+    { SM_RUN(0), { SM_STEP(3), PP_ENG(stage, 1) } },
+    { SM_RUN(0), { SM_STEP(4) } },
+};
+static const u32 proto_music_expected[][8] = {
+#include "effect_04_stage_music_proto_expected.inc"
+};
+static void proto_music_setup(void* object, u32 row)
+{
+    u32 arg = (u32)proto_music_rows[row].arg;
+    (void)object;
+    *SM_FADING = arg & 1;
+    saturn_archive_queue_busy = (arg & 2) != 0;
+    D_80171EA8 = (arg & 4) != 0;
+}
+static u32 proto_music_extra(u32 result)
+{
+    return result ^ (u32)D_80171EA8 << 8 ^ (u32)saturn_archive_queue_busy << 16;
+}
+static u32 proto_music(u32 row)
+{
+    proto_object_extra = proto_music_extra;
+    return proto_object_case_at(1, row, proto_music_rows, proto_music_expected, proto_music_base,
+        COUNT(proto_music_base), NULL, proto_music_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define SM_PLAYING ((volatile u16*)0x06064208)
+#define SM_QUEUE ((char* const*)0x060566AC)
+#define SM_QUEUE_WRITE (*(volatile u8*)0x060566ED)
+static u8 proto_music_queue_write;
+static const struct ProtoObjectRow proto_music_more_rows[] = {
+    { SM_RUN(4), { SM_STEP(0) } },
+    { SM_RUN(0), { SM_STEP(1), PP_ENG(stage, 10) } },
+};
+static const u32 proto_music_more_expected[][8] = {
+#include "effect_04_stage_music_more_proto_expected.inc"
+};
+static void proto_music_more_setup(void* object, u32 row)
+{
+    u32 arg = (u32)proto_music_more_rows[row].arg;
+    (void)object;
+    *SM_FADING = 0;
+    *SM_PLAYING = 0;
+    saturn_archive_queue_busy = 0;
+    D_80171EA8 = (arg & 4) != 0;
+    proto_music_queue_write = SM_QUEUE_WRITE;
+}
+static u32 proto_music_more_extra(u32 result)
+{
+    const char* name;
+    if (SM_QUEUE_WRITE == proto_music_queue_write)
+        return proto_music_extra(result);
+    name = SM_QUEUE[(SM_QUEUE_WRITE - 1) & 15];
+    return proto_music_extra(result) ^ (u32)(u8)name[2] << 24;
+}
+static u32 proto_music_more(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_music_more_extra;
+    seen = proto_object_case_at(2, row, proto_music_more_rows, proto_music_more_expected, proto_music_base,
+        COUNT(proto_music_base), NULL, proto_music_more_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_MUSIC_CASES COUNT(proto_music_rows)
+#define PROTO_MUSIC_MORE_CASES COUNT(proto_music_more_rows)
+#else
+#define PROTO_MUSIC_CASES 0
+#define PROTO_MUSIC_MORE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_music", 0, 0, PROTO_MUSIC_CASES, proto_music },
+    { "proto_stage_music_more", 0, 0, PROTO_MUSIC_MORE_CASES, proto_music_more },
+#endif
 #ifndef VERSION_DEMO
     { "stage_music_load_states", 0, 0, COUNT(stage_music_load_states_cases), test_stage_music_load_states },
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = STAGE_MUSIC_LOAD_CASES;
+const u32 c_test_count = PROTO_MUSIC_CASES + PROTO_MUSIC_MORE_CASES + STAGE_MUSIC_LOAD_CASES;

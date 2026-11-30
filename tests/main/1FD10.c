@@ -749,7 +749,33 @@ const u32 c_test_count = COUNT(engine_transition_two_misc_pool_cases_expected) +
 #endif
     ;
 #else
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+void func_8002F584(struct EngineObj* arg0);
+static const u32 proto_select_leave_expected[][2] = {
+#include "1FD10_select_leave_proto_expected.inc"
+};
+static u32 proto_select_leave(u32 row)
+{
+    struct EngineObj engine;
+    u32 seen[2];
+    memset(&engine, 0, sizeof(engine));
+    engine.state = 3;
+    engine.unk1 = 7;
+    main_bss_state.transition.active = 2;
+    func_8002F584(&engine);
+    seen[0] = proto_hash(0, &engine, sizeof(engine));
+    seen[1] = proto_hash(0, &main_bss_state.transition, sizeof(main_bss_state.transition));
+    return c_test_observe(0, row, seen, proto_select_leave_expected[row], 2);
+}
+const struct CTestGroup c_test_groups[] = {
+    { "proto_stage_select_leave", 0, 0, 1, proto_select_leave },
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = 1;
+#else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;
 const u32 c_test_count = 0;
+#endif
 #endif

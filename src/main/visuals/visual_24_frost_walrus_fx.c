@@ -69,7 +69,7 @@ void frost_walrus_fx_init(struct VisualObj* self)
     } else {
         self->unk42 = self->unk50->unk42 & 0x7FFF;
     }
-    self->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(3), 4);
+    self->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(3, 4));
     self->bg_offset = (s8)(u8)g_Player.bg_offset;
     self->x_vel.val = 0;
     self->y_vel.val = 0;

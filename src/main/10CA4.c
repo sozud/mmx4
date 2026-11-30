@@ -162,13 +162,63 @@ void func_800204CC(s8* arg0, u32 arg1)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+void saturn_debug_set_cursor(u16 column, u16 row);
+void saturn_debug_printf(const char* format, ...);
+
+static const char* const saturn_proto_menu_0[] = { "CONTINUE    ", "STAGE SELECT", "SAVE SURU   ", "EXIT" };
+static const char* const saturn_proto_menu_1[] = { "CONTINUE    ", "STAGE SELECT", "YAMERU      " };
+static const char* const saturn_proto_menu_2[] = { "SAVE SURU   ", "SAVE SINAI  ", "EXIT        " };
+static const char* const saturn_proto_menu_3[] = { "TSUZUKERU   ", "YAMERU      " };
+static const char* const saturn_proto_menu_4[] = { "CONTINUE    ", "YAMERU      " };
+const char* const* const saturn_proto_menu_labels[] = {
+    saturn_proto_menu_0,
+    saturn_proto_menu_1,
+    saturn_proto_menu_2,
+    saturn_proto_menu_3,
+    saturn_proto_menu_4,
+};
+
+void func_800311E4_demo(s8 selection, s8 menu)
+{
+    saturn_debug_set_cursor(4, 3);
+    saturn_debug_printf("%d\n", selection);
+    saturn_debug_printf("%s", saturn_proto_menu_labels[menu][selection]);
+}
+#elif defined(VERSION_DEMO)
 void func_800311E4_demo(s8 selection, s8 menu)
 {
 }
 #endif
 
-#ifdef MMX4_SATURN
+#ifdef VERSION_SATURN_PROTO
+void func_80020580(struct EngineObj* arg0)
+{
+    struct BaseObj* obj;
+    u8 i;
+
+    func_8001D134();
+    arg0->unk1F = 0;
+    arg0->enable_boss = 0;
+    for (i = 0; i < 4; i++) {
+        obj = (struct BaseObj*)find_free_misc_obj();
+        if (obj != NULL) {
+            obj->active = 1;
+            obj->id = 0x13;
+            obj->unk2 = i;
+        }
+    }
+    arg0->unk4 = 0x78;
+    func_800129A4(8);
+    if (arg0->stage == 0) {
+        arg0->unk1 += 5;
+    } else if (saturn_backup_cart_status == SATURN_BACKUP_UNAVAILABLE) {
+        arg0->unk1 += 3;
+    } else {
+        arg0->unk1++;
+    }
+}
+#elif defined(MMX4_SATURN)
 void func_80020580(struct EngineObj* arg0)
 {
     func_8001D134();
@@ -282,7 +332,7 @@ void func_80020638(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_800206D0(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -390,6 +440,9 @@ void func_800206D0(struct EngineObj* arg0)
             break;
         default:
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+            saturn_soft_reset_mode = 0;
+#endif
             func_80012740(0, &func_8001DAF8);
 #else
             func_8001DC30();
@@ -434,7 +487,7 @@ void func_80020808(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_8002088C(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -525,6 +578,9 @@ void func_8002088C(struct EngineObj* arg0)
         case 2:
         default:
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+            saturn_soft_reset_mode = 0;
+#endif
             func_80012740(0, &func_8001DAF8);
 #else
             func_8001DC30();

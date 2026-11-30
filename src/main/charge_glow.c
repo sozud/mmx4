@@ -28,7 +28,11 @@ void func_800AE714(struct BazObj* arg0, struct PlayerObj* arg1)
 
     if (arg1->charge_state[0] == charge_state || arg1->charge_state[1] == charge_state) {
         arg0->on_screen = 1;
+#ifdef VERSION_SATURN_PROTO
+        set_animation(arg0, arg0->unk2 + 11);
+#else
         set_animation(arg0, arg0->unk2 + 8);
+#endif
         arg0->state++;
     }
 }

@@ -727,7 +727,52 @@ static u32 test_retry_title(u32 row)
 #define PC_THREAD_CASES 0
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define PR_ARG(reload, choice, state) ((reload) | (choice) << 8 | (state) << 16)
+#define PR_STEP(step) (((step) + 1) << 24)
+static const struct ProtoObjectRow proto_retry_rows[] = {
+    { (void (*)(void))(func_80020A08), PP_VOID, 0, { 0 } },
+    { (void (*)(void))(func_80020D3C), PP_VOID, 0, { 0 } },
+    { (void (*)(void))(func_80020C24), PP_VOID, PR_ARG(0, 0, 9), { 0 } },
+    { (void (*)(void))(func_80020C24), PP_VOID, PR_ARG(0, 1, 9), { 0 } },
+    { (void (*)(void))(func_80020AC8), PP_VOID, PR_STEP(6), { 0 } },
+    { (void (*)(void))(func_80020D98), PP_VOID, PR_STEP(4), { 0 } },
+};
+#undef PR_ARG
+#undef PR_STEP
+static const u32 proto_retry_expected[][8] = {
+#include "11184_retry_proto_expected.inc"
+};
+static struct EngineObj proto_retry_engine;
+static void proto_retry_setup(void* object, u32 row)
+{
+    struct EngineObj* engine = object;
+    u32 arg = (u32)proto_retry_rows[row].arg;
+    *engine = proto_retry_engine;
+    engine->unk2 = (s8)(arg >> 8);
+    if ((arg >> 16) & 0xFF)
+        engine->state = (s8)(arg >> 16);
+    if (arg >> 24)
+        engine->unk1 = (s8)((arg >> 24) - 1);
+    main_bss_state.transition.active = 0;
+    D_80171EA8 = (u8)arg;
+}
+static u32 proto_retry(u32 row)
+{
+    proto_retry_engine = engine_obj;
+    return proto_object_case_at(1, row, proto_retry_rows, proto_retry_expected, NULL, 0, NULL, proto_retry_setup,
+        &engine_obj, sizeof(struct EngineObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_RETRY_CASES COUNT(proto_retry_rows)
+#else
+#define PROTO_RETRY_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_retry_choice", 0, 0, PROTO_RETRY_CASES, proto_retry },
+#endif
 #ifndef MMX4_SATURN
     { "pause_transition_entry", 0, 0, 3, test_entry },
     { "pause_transition_input", 0, 0, COUNT(inputs), test_input },
@@ -747,7 +792,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = PAUSE_QUIT_CASES + 10 + LABEL_CASES + 36 + 13
+const u32 c_test_count = PROTO_RETRY_CASES + PAUSE_QUIT_CASES + 10 + LABEL_CASES + 36 + 13
 #ifdef MMX4_PC
     + 8
     + 2

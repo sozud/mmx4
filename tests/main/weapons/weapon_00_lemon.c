@@ -78,8 +78,45 @@ static u32 lemon_paths(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void buster_shot_launch(struct AnimatedObj*);
+#define BS(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoPoke proto_buster_base[] = { BS(id, 0) };
+static const struct ProtoObjectRow proto_buster_rows[] = {
+    { PP_CALL(lemon_init), { PP(unk15, PLAYER_FACING_RIGHT), PP(attacking, 1) } },
+    { PP_CALL(lemon_init), { PP(unk15, 0), PP(attacking, 0) } },
+    { (void (*)(void))lemon_main, PP_VOID, 0x400, { BS(state, 1) } },
+    { PP_CALL(buster_shot_launch), { BS(state, 1), BS(unk5, 1), BS(x_vel.val, 0x6C000) } },
+};
+#undef BS
+static const u32 proto_buster_expected[][8] = {
+#include "weapon_00_lemon_proto_expected.inc"
+};
+static void proto_buster_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    self->owner = &g_Player;
+    self->x_pos.val = g_Player.x_pos.val + (proto_buster_rows[row].arg << 16);
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_buster(u32 row)
+{
+    return proto_object_case_at(1, row, proto_buster_rows, proto_buster_expected, proto_buster_base,
+        COUNT(proto_buster_base), NULL, proto_buster_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_BUSTER_CASES COUNT(proto_buster_rows)
+#else
+#define PROTO_BUSTER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_buster_shot", 0, 0, PROTO_BUSTER_CASES, proto_buster },
+#endif
     { "lemon_paths", 0, 0, 10, lemon_paths },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 10;
+const u32 c_test_count = PROTO_BUSTER_CASES + 10;

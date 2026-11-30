@@ -129,7 +129,7 @@ void web_spider_intro_warning(struct MainObj* self)
         background_objects[0].unk26 = 0x1210;
         background_objects[0].unk24 = 0x1230;
         background_objects[0].unk2A = 0x500;
-        web_spider_arena_x = 0x500;
+        background_objects[0].unk28 = 0x500;
 #else
         web_spider_arena_x = background_objects[0].unk26;
         web_spider_arena_y = background_objects[0].unk2A;
@@ -357,7 +357,7 @@ void web_spider_intro_fill_health(struct MainObj* self)
         if (self->hp < 0x30) {
             timer = --self->unk7C;
             if (timer == 0) {
-                func_8001540C(0, 0xF, 0);
+                func_8001540C(0, SATURN_SOUND(0xF, 0x14), 0);
                 self->unk7C = 2;
             }
             self->hp++;
@@ -441,7 +441,7 @@ void func_8006398C(struct MainObj* arg0)
         arg0->unk6 = 0;
         arg0->unk42 &= 0x7FFF;
 #ifndef VERSION_DEMO
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
 #endif
     } else if (result != 0 && result != 0x7F) {
         arg0->collision_data = D_801060F0;
@@ -564,7 +564,7 @@ void web_spider_drop_climb(struct MainObj* self)
                 self->gravity = 0;
                 self->unk7 = 1;
                 set_animation(self, 0x1F);
-                func_8001540C(2, 0x70, self);
+                func_8001540C(2, PROTO_SOUND(0x70, 0x23), self);
             }
         } else {
             self->unk7C--;
@@ -581,7 +581,7 @@ void web_spider_drop_climb(struct MainObj* self)
         }
         if (self->animation_step.fields.event != 0) {
             self->animation_step.fields.event = 0;
-            func_8001540C(2, 0x70, self);
+            func_8001540C(2, PROTO_SOUND(0x70, 0x23), self);
         }
         animate_object(ANIMATED_OBJECT(self));
         move_with_gravity(ANIMATED_OBJECT(self));
@@ -627,7 +627,7 @@ void web_spider_shoot_fire(struct AnimatedObj* self)
         if (self->animation_step.fields.event == 1) {
             web_spider_spawn_web_shot(self, self->unk7);
             self->animation_step.fields.event = 0;
-            func_8001540C(2, 0x72, self);
+            func_8001540C(2, PROTO_SOUND(0x72, 0x25), self);
         }
         if (self->animation_step.fields.event == 2) {
             self->animation_step.fields.event = 0;
@@ -640,7 +640,7 @@ void web_spider_shoot_fire(struct AnimatedObj* self)
         self->unk6 = 1;
         self->unk7 = 1;
         set_animation(self, 0x1F);
-        func_8001540C(2, 0x70, self);
+        func_8001540C(2, PROTO_SOUND(0x70, 0x23), self);
     }
     animate_object(self);
 }
@@ -713,7 +713,7 @@ void func_80064154(struct MainObj* arg0)
     }
     if (arg0->animation_step.fields.event != 0) {
         arg0->animation_step.fields.event = 0;
-        func_8001540C(2, 0x70, arg0);
+        func_8001540C(2, PROTO_SOUND(0x70, 0x23), arg0);
     }
     animate_object(ANIMATED_OBJECT(arg0));
 }
@@ -779,7 +779,7 @@ void func_800643B0(struct MainObj* arg0)
                     child->ext.main_43.effect = (struct EffectObj*)arg0;
                 }
                 arg0->animation_step.fields.event = 0;
-                func_8001540C(2, 0x71, arg0);
+                func_8001540C(2, PROTO_SOUND(0x71, 0x24), arg0);
             }
         } else {
             arg0->unk6 = 2;
@@ -828,7 +828,7 @@ void web_spider_attack_web(struct MainObj* self)
         if (self->animation_step.fields.event == 1) {
             web_spider_spawn_web_shot(ANIMATED_OBJECT(self), self->unk7);
             self->animation_step.fields.event = 0;
-            func_8001540C(2, 0x72, self);
+            func_8001540C(2, PROTO_SOUND(0x72, 0x25), self);
         }
         if (self->animation_step.fields.event == 2) {
             self->animation_step.fields.event = 0;
@@ -928,7 +928,7 @@ void web_spider_big_web_spin(struct MainObj* arg0)
                 web_spider_spawn_web_piece(self, (i + 1) & 0xFF);
             }
             self->animation_step.fields.event = 0;
-            func_8001540C(2, 0x73, self);
+            func_8001540C(2, PROTO_SOUND(0x73, 0x26), self);
         }
         animate_object(ANIMATED_OBJECT(self));
         break;

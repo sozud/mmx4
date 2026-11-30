@@ -295,7 +295,65 @@ static u32 rock_kind(u32 row)
     return obj.ext.effect_33.timer | (u32)obj.ext.effect_33.period << 8 | (u32)obj.ext.effect_33.variant << 16 | (u32)obj.state << 24;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define RD(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_rock_start_base[] = { RD(id, 33) };
+static const struct ProtoObjectRow proto_rock_start_rows[] = {
+    { PP_CALL(func_800BC784), { RD(unk2, 0x00) } },
+    { PP_CALL(func_800BC784), { RD(unk2, 0x20) } },
+    { PP_CALL(func_800BC784), { RD(unk2, 0x21) } },
+    { PP_CALL(func_800BC784), { RD(unk2, 0x22) } },
+};
+#undef RD
+static const u32 proto_rock_start_expected[][8] = {
+#include "effect_33_rock_dropper_start_proto_expected.inc"
+};
+static void proto_rock_start_setup(void* object, u32 row)
+{
+    struct EffectObj* self = object;
+    (void)row;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi - 0x10;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_rock_start(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rock_start_rows, proto_rock_start_expected, proto_rock_start_base,
+        COUNT(proto_rock_start_base), NULL, proto_rock_start_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ROCK_START_CASES COUNT(proto_rock_start_rows)
+
+#define RD(field, value) PS(struct EffectObj, field, value)
+#define RD_DUE RD(ext.effect_33.timer, 1), RD(ext.effect_33.period, 40), RD(ext.effect_33.variant, 1), RD(unk6, 0)
+static const struct ProtoObjectRow proto_rock_drop_rows[] = {
+    { PP_CALL(func_800BC92C), { RD(unk2, 0x20), RD(state, 1), RD_DUE, RD(ext.effect_33.proximity, 0) } },
+    { PP_CALL(func_800BC92C), { RD(unk2, 0x20), RD(state, 1), RD_DUE, RD(ext.effect_33.proximity, 1) } },
+};
+#undef RD_DUE
+#undef RD
+static const u32 proto_rock_drop_expected[][8] = {
+#include "effect_33_rock_dropper_drop_proto_expected.inc"
+};
+static u32 proto_rock_drop(u32 row)
+{
+    return proto_object_case_at(2, row, proto_rock_drop_rows, proto_rock_drop_expected, proto_rock_start_base,
+        COUNT(proto_rock_start_base), NULL, proto_rock_start_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ROCK_DROP_CASES COUNT(proto_rock_drop_rows)
+#else
+#define PROTO_ROCK_START_CASES 0
+#define PROTO_ROCK_DROP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_rock_dropper_start", 0, 0, PROTO_ROCK_START_CASES, proto_rock_start },
+    { "proto_rock_dropper_drop", 0, 0, PROTO_ROCK_DROP_CASES, proto_rock_drop },
+#endif
     { "rock_dropper_backrefs", NULL, rock_dropper_backrefs_cases_expected, COUNT(rock_dropper_backrefs_cases_expected), rock_case },
     { "rock_dropper_context", NULL, rock_dropper_context_cases_expected, COUNT(rock_dropper_context_cases_expected), rock_dropper_context_cases_row },
     { "rock_dropper_phases", NULL, NULL, COUNT(rock_dropper_phase_expected), rock_dropper_phase },
@@ -304,4 +362,4 @@ const struct CTestGroup c_test_groups[] = {
     { "rock_dropper_kind_starts", NULL, NULL, COUNT(rock_kinds), rock_kind },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(rock_dropper_backrefs_cases_expected) + COUNT(rock_dropper_context_cases_expected) + COUNT(rock_dropper_phase_expected) + 2 + 6 + COUNT(rock_kinds);
+const u32 c_test_count = PROTO_ROCK_START_CASES + PROTO_ROCK_DROP_CASES + COUNT(rock_dropper_backrefs_cases_expected) + COUNT(rock_dropper_context_cases_expected) + COUNT(rock_dropper_phase_expected) + 2 + 6 + COUNT(rock_kinds);

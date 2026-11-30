@@ -203,10 +203,41 @@ static u32 test_hatch_turret_steps(u32 row)
     return state_run(hatch_turret_steps_cases[row], row, &hatch_turret_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void hatch_turret_update(struct MainObj*);
+static const struct ProtoPoke proto_turret_base[] = { PO(id, 0x3F) };
+static const struct ProtoObjectRow proto_turret_exec_rows[] = {
+    { PP_CALL(hatch_turret_update), { PO(state, 0), PO(unk5, 2), PO(unk7C, 5), PO(x_speed, 0x10000) } },
+};
+static const u32 proto_turret_exec_expected[][8] = {
+#include "main_63_hatch_turret_exec_proto_expected.inc"
+};
+static void proto_turret_exec_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_turret_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_turret_exec_rows, proto_turret_exec_expected, proto_turret_base,
+        COUNT(proto_turret_base), NULL, proto_turret_exec_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_TURRET_CASES COUNT(proto_turret_exec_rows)
+#else
+#define PROTO_TURRET_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_hatch_turret_exec", 0, 0, PROTO_TURRET_CASES, proto_turret_exec },
+#endif
     { "func_8007C090", 0, 0, 1, test_func_8007C090 },
     { "func_8007C144", 0, 0, 1, test_func_8007C144 },
     { "hatch_turret_steps", 0, 0, COUNT(hatch_turret_steps_cases), test_hatch_turret_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + 1 + COUNT(hatch_turret_steps_cases);
+const u32 c_test_count = PROTO_TURRET_CASES + 1 + 1 + COUNT(hatch_turret_steps_cases);

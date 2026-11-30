@@ -449,7 +449,40 @@ static u32 test_jet_drone_misc(u32 row)
     return state_run(jet_drone_misc_cases[row], row, &jet_drone_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_drone_base[] = { PO(id, 24) };
+static const struct ProtoObjectRow proto_drone_rows[] = {
+    { PP_CALL(func_800567C4), { PO(unk2, 4) } },
+    { PP_CALL(func_800567C4), { PO(unk2, 5) } },
+    { PP_CALL(func_800567C4), { PO(unk2, 6) } },
+    { PP_CALL(func_800567C4), { PO(unk2, 7) } },
+};
+static const u32 proto_drone_expected[][8] = {
+#include "main_24_jet_drone_init_proto_expected.inc"
+};
+static void proto_drone_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_drone(u32 row)
+{
+    return proto_object_case_at(1, row, proto_drone_rows, proto_drone_expected, proto_drone_base,
+        COUNT(proto_drone_base), NULL, proto_drone_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_DRONE_CASES COUNT(proto_drone_rows)
+#else
+#define PROTO_DRONE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_jet_drone_init", 0, 0, PROTO_DRONE_CASES, proto_drone },
+#endif
     { "jet_drone_misc", 0, 0, COUNT(jet_drone_misc_cases), test_jet_drone_misc },
     { "jet_drone_bomb_pools", NULL, jet_drone_bomb_pools_cases_expected, COUNT(jet_drone_bomb_pools_cases_expected), bomb_case },
     { "func_800567C4_0", 0, 0, 1, test_func_800567C4_0 },
@@ -458,4 +491,4 @@ const struct CTestGroup c_test_groups[] = {
     { "jet_drone_fly_turn", 0, 0, 1, test_jet_drone_fly_turn },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(jet_drone_misc_cases) + COUNT(jet_drone_bomb_pools_cases_expected) + 1 + 8 + 1 + 1;
+const u32 c_test_count = PROTO_DRONE_CASES + COUNT(jet_drone_misc_cases) + COUNT(jet_drone_bomb_pools_cases_expected) + 1 + 8 + 1 + 1;

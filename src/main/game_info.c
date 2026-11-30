@@ -482,8 +482,10 @@ void func_8001D2D0(struct GameInfo* arg0)
     func_80021E3C();
     if (engine_obj.cur_character != 0) {
         saturn_archive_load_blocking("PL01.ARC");
+#ifndef VERSION_SATURN_PROTO
     } else if (engine_obj.unk37 != 0) {
         saturn_archive_load_blocking("PL02.ARC");
+#endif
     } else {
         saturn_archive_load_blocking("PL00.ARC");
     }
@@ -711,11 +713,20 @@ void func_8001D77C(struct GameInfo* arg0)
 }
 
 #ifdef VERSION_DEMO
+#ifdef MMX4_SATURN
+void saturn_music_stop_paced(void);
+#endif
 void func_8002F654_demo(struct GameInfo* arg0)
 {
     main_bss_state.transition.suspended = 0;
+#ifdef MMX4_SATURN
+    saturn_music_request(3, 0, 0, 0);
+    saturn_music_stop_paced();
+    saturn_soft_reset_mode = 1;
+#else
     func_80016F0C();
     stop_sound(0xFF, 0);
+#endif
     func_80012740(1, &func_8001FB50);
     func_800127FC();
 }
@@ -880,7 +891,34 @@ void func_8001DAD0(struct GameInfo* arg0)
 }
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && defined(VERSION_SATURN_PROTO)
+void func_8001DAF8(void)
+{
+    game_info.unk0 = 0;
+    game_info.mode = 0;
+    game_info.unk2 = 0;
+    game_info.unk3 = 0;
+    game_info.unkD = 1;
+    main_bss_state.transition.suspended = 0;
+    func_8001D134();
+    while (1) {
+        D_800F21B0[game_info.unk0](&game_info);
+        if (game_info.unkD == 0 && (saturn_pad_pressed & SATURN_PAD_START)) {
+            game_info.unkD = 1;
+            game_info.unkE = game_info.unk0;
+            func_80012854(1);
+            if (main_bss_state.transition.active == 0) {
+                func_800129F0(8);
+            }
+            game_info.unk0 = 5;
+            game_info.mode = 0;
+            game_info.unk2 = 0;
+            game_info.unk3 = 0;
+        }
+        func_800127C8(1);
+    }
+}
+#elif defined(MMX4_SATURN)
 void func_8001DAF8(void)
 {
     if (saturn_demo_return != 0) {

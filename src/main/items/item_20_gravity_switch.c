@@ -124,9 +124,11 @@ void func_800C4F40(struct ItemObj* self)
 {
     s32 bg_y = background_objects[0].y_pos.val;
 
+#ifndef MMX4_SATURN
     background_objects[0].unk4C = 1;
     background_objects[1].unk4C = 1;
     background_objects[2].unk4C = 1;
+#endif
     g_Player.y_pos.val = 0x8000000 - g_Player.y_pos.val;
     background_objects[0].y_pos.val = 0x7000000 - bg_y;
     background_objects[0].unk18.val = 0x7000000 - background_objects[0].unk18.val;
@@ -134,6 +136,9 @@ void func_800C4F40(struct ItemObj* self)
     background_objects[1].unk18.val = 0x9000000 - background_objects[1].unk18.val;
     background_objects[2].y_pos.val = 0x9000000 - background_objects[2].y_pos.val;
     background_objects[2].unk18.val = 0x9000000 - background_objects[2].unk18.val;
+#ifdef MMX4_SATURN
+    saturn_background_refresh();
+#endif
     gravity_switch_flip_objects();
     engine_obj.character_state.bytes[0] = 1 - (u8)engine_obj.character_state.bytes[0];
     if (engine_obj.character_state.bytes[0] != 0) {

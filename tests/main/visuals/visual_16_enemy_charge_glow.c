@@ -150,8 +150,42 @@ static u32 test_glow(u32 row)
     return object_run(glow_cases[row], row, &glow_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define CG(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_glow_base[] = { CG(id, 16), CG(state, 1), CG(animation_step.packed, 2u << 24 | 1u << 8), PO_OWN(active, 1), PO_OWN(id, 0x27) };
+static const struct ProtoObjectRow proto_glow_rows[] = {
+    { PP_CALL(enemy_charge_glow_update), { PO_OWN(unk5, 2), PO_OWN(ext.main_38.unk88, 0) } },
+};
+#undef CG
+static const u32 proto_glow_expected[][8] = {
+#include "visual_16_enemy_charge_glow_proto_expected.inc"
+};
+static void proto_glow_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->unk50 = (struct PlayerObj*)&main_objects[PO_SLOT];
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_glow(u32 row)
+{
+    return proto_object_case_at(1, row, proto_glow_rows, proto_glow_expected, proto_glow_base,
+        COUNT(proto_glow_base), NULL, proto_glow_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_GLOW_CASES COUNT(proto_glow_rows)
+#else
+#define PROTO_GLOW_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_charge_glow_end", 0, 0, PROTO_GLOW_CASES, proto_glow },
+#endif
     { "enemy_charge_glow_states", 0, 0, COUNT(glow_cases), test_glow },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(glow_cases);
+const u32 c_test_count = PROTO_GLOW_CASES + COUNT(glow_cases);

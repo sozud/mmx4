@@ -16,6 +16,12 @@ void title_facet_despawn(struct QuadObj*);
 extern u8 title_facet_vertex_indices[][4];
 extern union TitleScratch D_80169498;
 
+#ifdef VERSION_SATURN_PROTO
+#define TITLE_FACET_DEPTH 0x15F
+#else
+#define TITLE_FACET_DEPTH SATURN_ALT(0x7FFF, 0x17F)
+#endif
+
 void title_facet_init(struct QuadObj* arg0)
 {
     u16* points;
@@ -51,7 +57,7 @@ void title_facet_init(struct QuadObj* arg0)
     arg0->unk36 = 0x11;
     arg0->ext.unk_ext.unk38 = 0x3C;
     arg0->state = state;
-    arg0->unk34 = SATURN_ALT(0x7FFF, 0x17F);
+    arg0->unk34 = TITLE_FACET_DEPTH;
     QUAD_SET_ON_SCREEN(arg0);
 }
 
@@ -117,7 +123,11 @@ void title_facet_update(struct QuadObj* arg0)
 u8 title_facet_vertex_indices[7][4] = {
     { 0, 1, 5, 4 },
     { 2, 3, 6, 6 },
+#ifdef VERSION_SATURN_PROTO
+    { 4, 5, 15, 14 },
+#else
     { 4, 5, 16, 17 },
+#endif
     { 6, 3, 8, 7 },
     { 7, 8, 9, 9 },
     { 10, 11, 13, 12 },

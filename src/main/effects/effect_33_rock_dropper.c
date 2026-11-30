@@ -124,7 +124,7 @@ void func_800BC784(struct EffectObj* arg0)
 }
 
 // rock_dropper_drop
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_800BC92C(struct EffectObj* arg0)
 {
     struct Effect33Ext* ext = &arg0->ext.effect_33;

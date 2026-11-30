@@ -67,13 +67,111 @@ static const CTestCase double_cyclone_charged_dispatch_cases[] = { CHARGED_BASIC
 
 static const u32 double_cyclone_charged_dispatch_cases_expected[] = { 0x10391u, 0x605u, 0x0u, 0x605u, 0x0u, 0x605u, 0x0u, 0x605u, 0x0u, 0x605u, 0x0u, 0x605u, 0x0u, 0x504u };
 static u32 cyclone_paths(u32 index);
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void double_cyclone_charged_main(struct WeaponObj*);
+#define CY(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoPoke proto_cyclone_main_base[] = {
+    CY(id, 7),
+    CY(unk2, 1),
+    CY(state, 1),
+    CY(ext.weapon_16.timer, 50),
+    CY(animation_step.packed, 2u << 24 | 1u << 8),
+};
+static const struct ProtoObjectRow proto_cyclone_main_rows[] = {
+    { PP_CALL(double_cyclone_charged_main), { CY(unk5, 0), CY(ext.weapon_16.delay, 0) } },
+    { PP_CALL(double_cyclone_charged_main), { CY(unk5, 0), CY(ext.weapon_16.delay, 3) } },
+    { PP_CALL(double_cyclone_charged_main), { CY(unk5, 1), CY(x_vel.val, -0x60000), CY(ext.weapon_16.unk91, 2) } },
+};
+#undef CY
+static const u32 proto_cyclone_main_expected[][8] = {
+#include "weapon_07_cyclone_main_proto_expected.inc"
+};
+static void proto_cyclone_main_setup(void* self, u32 row)
+{
+    struct WeaponObj* cyclone = self;
+    (void)row;
+    cyclone->x_pos.i.hi = g_Player.x_pos.i.hi;
+    cyclone->y_pos.i.hi = g_Player.y_pos.i.hi;
+}
+static u32 proto_cyclone_main(u32 row)
+{
+    return proto_object_case_at(2, row, proto_cyclone_main_rows, proto_cyclone_main_expected,
+        proto_cyclone_main_base, COUNT(proto_cyclone_main_base), NULL, proto_cyclone_main_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_CYCLONE_MAIN_CASES COUNT(proto_cyclone_main_rows)
+
+void double_cyclone_charged_fly(struct WeaponObj*);
+#define CY(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoObjectRow proto_cyclone_fly_rows[] = {
+    { PP_CALL(double_cyclone_charged_fly), { CY(unk5, 1), CY(x_vel.val, -0x60000), CY(ext.weapon_16.unk91, 0), CY(unk64, 3) } },
+    { PP_CALL(double_cyclone_charged_draw), { CY(unk5, 1), CY(x_vel.val, -0x60000), CY(ext.weapon_16.unk91, 2), CY(unk64, 3) } },
+};
+#undef CY
+static const u32 proto_cyclone_fly_expected[][8] = {
+#include "weapon_07_cyclone_fly_proto_expected.inc"
+};
+static u32 proto_cyclone_fly(u32 row)
+{
+    return proto_object_case_at(3, row, proto_cyclone_fly_rows, proto_cyclone_fly_expected, proto_cyclone_main_base,
+        COUNT(proto_cyclone_main_base), NULL, proto_cyclone_main_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_CYCLONE_FLY_CASES COUNT(proto_cyclone_fly_rows)
+
+void double_cyclone_charged_offscreen(struct WeaponObj*);
+#define CY(field, value) PS(struct WeaponObj, field, value)
+#define CY_HOLD CY(animation_step.packed, 2u << 24 | 1u << 8)
+static const struct ProtoPoke proto_cyclone_upload_base[] = { CY(id, 7), CY(unk2, 1) };
+static const struct ProtoObjectRow proto_cyclone_upload_rows[] = {
+    { PP_CALL(func_80097430), { CY(unk2, 0), PP(unk15, 0) } },
+    { PP_CALL(double_cyclone_charged_offscreen), { CY(unk2, 0), CY(state, 2), CY(ext.weapon_16.timer, 5), CY_HOLD } },
+    { PP_CALL(double_cyclone_charged_offscreen), { CY(unk2, 0), CY(state, 2), CY(ext.weapon_16.timer, 0), CY_HOLD } },
+};
+#undef CY_HOLD
+#undef CY
+static const u32 proto_cyclone_upload_expected[][8] = {
+#include "weapon_07_cyclone_upload_proto_expected.inc"
+};
+#define CYCLONE_UPLOAD_WORDS ((const u8*)0x060583D0)
+#define CYCLONE_STAGING_CURSOR ((const u8*)0x06060410)
+static u32 proto_cyclone_upload_extra(u32 result)
+{
+    return proto_hash(proto_hash(result, CYCLONE_UPLOAD_WORDS, 8), CYCLONE_STAGING_CURSOR, 4);
+}
+static u32 proto_cyclone_upload(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_cyclone_upload_extra;
+    seen = proto_object_case_at(4, row, proto_cyclone_upload_rows, proto_cyclone_upload_expected,
+        proto_cyclone_upload_base, COUNT(proto_cyclone_upload_base),
+        (void (*)(void*))func_80097430, NULL, &weapon_objects[COUNT(weapon_objects) - 1],
+        sizeof(struct WeaponObj), COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_CYCLONE_UPLOAD_CASES COUNT(proto_cyclone_upload_rows)
+#else
+#define PROTO_CYCLONE_MAIN_CASES 0
+#define PROTO_CYCLONE_FLY_CASES 0
+#define PROTO_CYCLONE_UPLOAD_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_cyclone_charged_main", 0, 0, PROTO_CYCLONE_MAIN_CASES, proto_cyclone_main },
+    { "proto_cyclone_fly", 0, 0, PROTO_CYCLONE_FLY_CASES, proto_cyclone_fly },
+    { "proto_cyclone_upload", 0, 0, PROTO_CYCLONE_UPLOAD_CASES, proto_cyclone_upload },
+#endif
     { "cyclone_paths", 0, 0, 20, cyclone_paths },
     { "double_cyclone_update", 0, 0, 1, test_double_cyclone_update },
     { "double_cyclone_charged_dispatch", double_cyclone_charged_dispatch_cases, double_cyclone_charged_dispatch_cases_expected, COUNT(double_cyclone_charged_dispatch_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(double_cyclone_charged_dispatch_cases) + 20;
+const u32 c_test_count = PROTO_CYCLONE_MAIN_CASES + PROTO_CYCLONE_FLY_CASES + PROTO_CYCLONE_UPLOAD_CASES + 1 + COUNT(double_cyclone_charged_dispatch_cases) + 20;
 
 #include "main/55C4.h"
 #include "support/player_gfx_archive.h"

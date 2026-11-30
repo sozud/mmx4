@@ -72,10 +72,97 @@ static u32 test_tile_effect_chain(u32 row)
 #define CHAIN_CASES 0
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#include "saturn/game_low.h"
+#include "saturn/platform.h"
+extern u16 saturn_tile_column, saturn_tile_row;
+extern u16* saturn_tile_source;
+static const struct {
+    u8 packed_count, apply, staging;
+    s16 x, y, view_x;
+} proto_tile_run_rows[] = {
+    { 7, 0, 0, 0x2E0, 0x10, 0x200 },
+    { 6, 0, 0, 0x20, 0xE0, 0 },
+    { 5, 1, 0, 0xE0, 0x10, -0x70 },
+    { 3, 1, 0, -8, 0x10, 0x100 },
+    { 3, 0, 2, 0x20, 0x10, 0 },
+    { 3, 1, 2, 0x20, -0x28, 0 },
+};
+static u32 proto_tile_runs(u32 row)
+{
+    static const u32 expected[][8] = {
+#include "CB184_tile_runs_proto_expected.inc"
+    };
+    struct TileEffectRecord** saved_table = tile_effect_tables[0];
+    u8* saved_map = SP_BG_TILEMAP;
+    u16* saved_pixels = SP_BG_TILE_PIXELS;
+    u32* saved_cells = SP_BG_TILE_ATTRS;
+    u8 width = layout_width, height = layout_height;
+    u16 size = layout_size;
+    u32 i, seen[8], hash;
+    memset(&engine_obj, 0, sizeof(engine_obj));
+    memset(background_objects, 0, sizeof(background_objects));
+    memset(records, 0, sizeof(records));
+    memset(saturn_tile_staging, 0, 0x200);
+    tile_effect_tables[0] = table;
+    table[0] = &records[0];
+    SP_BG_TILEMAP = tilemap;
+    TEST_BG_TILE_PIXELS = (u8*)&pixels[1];
+    SP_BG_TILE_ATTRS = cells;
+    tilemap[0] = 0;
+    layout_width = layout_height = 1;
+    layout_size = 1;
+    for (i = 0; i < COUNT(pixels); i++)
+        pixels[i] = 0xBEEF;
+    for (i = 0; i < 3; i++) {
+        tiles[i] = 0xA120 + i;
+        cells[0x2120 + i] = 0x112233 * (i + 1);
+    }
+    records[0].tiles = &tiles[0];
+    records[0].packed_count = proto_tile_run_rows[row].packed_count;
+    records[0].x = proto_tile_run_rows[row].x;
+    records[0].y = proto_tile_run_rows[row].y;
+    background_objects[0].x_pos.i.hi = proto_tile_run_rows[row].view_x;
+    saturn_vdp2_field = 0;
+    saturn_tile_staging_offset = proto_tile_run_rows[row].staging;
+    saturn_tile_column_offset = 0x100;
+    if (proto_tile_run_rows[row].apply)
+        apply_tile_effect(0, 0, 0);
+    else
+        refresh_visible_tile_effect(0, 0, 0);
+    seen[0] = saturn_tile_staging_offset | (u32)saturn_tile_column_offset << 16;
+    seen[1] = saturn_tile_run_state | (u32)saturn_tile_screen_state << 8 | (u32)saturn_tile_run_length << 16;
+    seen[2] = saturn_tile_run_start | (u32)saturn_tile_column_start << 16;
+    seen[3] = saturn_tile_column | (u32)saturn_tile_row << 16;
+    for (i = 0, hash = 0; i < 0x40; i++)
+        hash = hash * 31 + saturn_tile_staging[i] + saturn_tile_staging[0x100 + i] * 7;
+    seen[4] = hash;
+    for (i = 0, hash = 0; i < COUNT(pixels); i++)
+        hash = hash * 33 + pixels[i];
+    seen[5] = hash;
+    seen[6] = saturn_tile_run_destination;
+    seen[7] = (u32)(saturn_tile_source - &pixels[1]);
+    tile_effect_tables[0] = saved_table;
+    SP_BG_TILEMAP = saved_map;
+    TEST_BG_TILE_PIXELS = (u8*)saved_pixels;
+    SP_BG_TILE_ATTRS = saved_cells;
+    layout_width = width;
+    layout_height = height;
+    layout_size = size;
+    return c_test_observe(1, row, seen, expected[row], 8);
+}
+#define PROTO_TILE_RUN_CASES COUNT(proto_tile_run_rows)
+#else
+#define PROTO_TILE_RUN_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_tile_runs", 0, 0, PROTO_TILE_RUN_CASES, proto_tile_runs },
+#endif
     { "tile_effect_apply", tile_effect_apply_cases, tile_effect_apply_cases_expected, COUNT(tile_effect_apply_cases), 0 },
     { "tile_effect_above_view", 0, 0, 1, test_tile_effect_above_view },
     { "tile_effect_chain", 0, 0, CHAIN_CASES, test_tile_effect_chain },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(tile_effect_apply_cases) + 1 + CHAIN_CASES;
+const u32 c_test_count = PROTO_TILE_RUN_CASES + COUNT(tile_effect_apply_cases) + 1 + CHAIN_CASES;

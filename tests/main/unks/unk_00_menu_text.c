@@ -451,6 +451,49 @@ const struct CTestGroup c_test_groups[] = {
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
 const u32 c_test_count = 41 + 8 + 54 + 18 + 36 + 16 + 8 + COUNT(menu_binding_edges_cases);
+#elif defined(VERSION_SATURN_PROTO)
+#include "support/proto_object_fixture.h"
+void menu_text_init(struct UnkObj*);
+#define MT(field, value) PS(struct UnkObj, field, value)
+static const struct ProtoPoke proto_cursor_base[] = { MT(id, 0x1E), MT(state, 1), MT(bg_offset, -1), MT(x_pos.i.hi, 0x60), MT(y_pos.i.hi, 0x30), MT(link.value, 0x40), MT(animation_step.packed, 2u << 24 | 1u << 8) };
+static const struct ProtoObjectRow proto_cursor_rows[] = {
+    { PP_CALL(menu_text_init), { MT(ext.unk_0.selection_index, 3) } },
+};
+#undef MT
+static const u32 proto_cursor_expected[][8] = {
+#include "unk_00_menu_cursor_proto_expected.inc"
+};
+static void proto_cursor_setup(void* object, u32 row)
+{
+    (void)object;
+    (void)row;
+    main_bss_state.transition.selection = 1;
+}
+static u32 proto_cursor(u32 row)
+{
+    return proto_object_case_at(1, row, proto_cursor_rows, proto_cursor_expected, proto_cursor_base,
+        COUNT(proto_cursor_base), NULL, proto_cursor_setup, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+void menu_text_update(struct UnkObj*);
+static const struct ProtoObjectRow proto_menu_update_rows[] = {
+    { PP_CALL(menu_text_update), { PS(struct UnkObj, ext.unk_0.selection_index, 3), PS(struct UnkObj, on_screen, 1) } },
+};
+static const u32 proto_menu_update_expected[][8] = {
+#include "unk_00_menu_text_update_proto_expected.inc"
+};
+static u32 proto_menu_update(u32 row)
+{
+    return proto_object_case_at(2, row, proto_menu_update_rows, proto_menu_update_expected, proto_cursor_base,
+        COUNT(proto_cursor_base), NULL, proto_cursor_setup, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+const struct CTestGroup c_test_groups[] = {
+    { "proto_menu_cursor_follow", 0, 0, COUNT(proto_cursor_rows), proto_cursor },
+    { "proto_menu_text_update", 0, 0, COUNT(proto_menu_update_rows), proto_menu_update },
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = COUNT(proto_cursor_rows) + COUNT(proto_menu_update_rows);
 #else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;

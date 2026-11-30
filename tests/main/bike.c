@@ -696,7 +696,120 @@ static u32 left_edge_exact(u32 row)
     return x;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define BK(field, value) PS(struct PlayerObj, field, value)
+#define FORM(now, last) PS(struct RideArmorObj, unk80.bytes.unk82, now), PS(struct RideArmorObj, unk80.bytes.unk83, last)
+static const struct ProtoPoke proto_bike_flash_base[] = {
+    BK(charge_state[0], 1),
+    BK(shot_cycle, 1),
+    BK(dash_timer, 5),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_bike_flash_rows[] = {
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 0), FORM(1, 1) } },
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 0), FORM(2, 2) } },
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 0), FORM(3, 3) } },
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 5), FORM(0, 1) } },
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 5), FORM(1, 0) } },
+    { PP_CALL(func_8003B98C), { BK(invincibility_timer, 5), FORM(3, 0) } },
+};
+#undef BK
+#undef FORM
+static const u32 proto_bike_flash_expected[][8] = {
+#include "bike_flash_proto_expected.inc"
+};
+static u32 proto_bike_flash(u32 row)
+{
+    return proto_object_case_at(1, row, proto_bike_flash_rows, proto_bike_flash_expected, proto_bike_flash_base,
+        COUNT(proto_bike_flash_base), NULL, NULL, &qux_object, sizeof(qux_object),
+        COUNT(main_objects), 0);
+}
+#define PROTO_BIKE_FLASH_CASES COUNT(proto_bike_flash_rows)
+
+#define BJ(field, value) PS(struct RideArmorObj, field, value)
+static const struct ProtoPoke proto_bike_jump_base[] = {
+    BJ(unk5, 1),
+    BJ(unk6, 3),
+    BJ(unk8C.value, 0x40),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_bike_jump_rows[] = {
+    { PP_CALL(func_8003C8F4), { BJ(unk7D, 0) } },
+    { PP_CALL(func_8003C8F4), { BJ(unk7D, 1) } },
+};
+#undef BJ
+static const u32 proto_bike_jump_expected[][8] = {
+#include "bike_jump_proto_expected.inc"
+};
+static void proto_bike_jump_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct RideArmorObj*)object)->animation_table = (u32**)D_800F8FC4;
+}
+static u32 proto_bike_jump(u32 row)
+{
+    return proto_object_case_at(2, row, proto_bike_jump_rows, proto_bike_jump_expected, proto_bike_jump_base,
+        COUNT(proto_bike_jump_base), NULL, proto_bike_jump_setup, &qux_object,
+        sizeof(qux_object), COUNT(main_objects), 0);
+}
+#define PROTO_BIKE_JUMP_CASES COUNT(proto_bike_jump_rows)
+#else
+#define PROTO_BIKE_FLASH_CASES 0
+#define PROTO_BIKE_JUMP_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void func_8003C08C(struct RideArmorObj*);
+void func_8003BE28(struct RideArmorObj*);
+#define BR(field, value) PS(struct RideArmorObj, field, value)
+#define BR_DAMAGED                                                                  \
+    {                                                                               \
+        PP_SELF, 1, __builtin_offsetof(struct RideArmorObj, unk7C) + 0x9A - 0x7C, 1 \
+    }
+static const struct ProtoPoke proto_bike_ride_base[] = { BR(animation_step.packed, 2u << 24 | 1u << 8) };
+static const struct ProtoObjectRow proto_bike_ride_rows[] = {
+    { PP_CALL(func_8003C08C), { BR(unk5, 2), BR(unk6, 1), BR(x_vel.val, 0x40000), BR(unk70, 8), BR(unk8C.value, 0x40) } },
+    { PP_CALL(func_8003C08C), { BR(unk5, 2), BR(unk6, 3), BR(unk70, 8), BR(unk80.bytes.unk82, 1), BR(unk80.bytes.unk83, 1) } },
+    { PP_CALL(func_8003C08C), { BR(unk5, 2), BR(unk6, 3), BR(unk70, 8), BR(unk80.bytes.unk82, 2), BR(unk80.bytes.unk83, 2) } },
+    { PP_CALL(func_8003BE28), { BR(unk5, 3), BR(unk6, 0), BR(unk8A, 0x40) } },
+    { PP_CALL(func_8003CA44), { BR(unk80.bytes.unk82, 0), BR(unk80.bytes.unk83, 1), BR_DAMAGED } },
+    { PP_CALL(func_8003CA44), { BR(unk80.bytes.unk82, 1), BR(unk80.bytes.unk83, 0), BR_DAMAGED } },
+};
+#undef BR
+#undef BR_DAMAGED
+static const u32 proto_bike_ride_expected[][8] = {
+#include "bike_ride_proto_expected.inc"
+};
+static void proto_bike_ride_setup(void* object, u32 row)
+{
+    struct RideArmorObj* self = object;
+    (void)row;
+    self->animation_table = (u32**)D_800F8FC4;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_bike_ride(u32 row)
+{
+    return proto_object_case_at(3, row, proto_bike_ride_rows, proto_bike_ride_expected, proto_bike_ride_base,
+        COUNT(proto_bike_ride_base), NULL, proto_bike_ride_setup, &qux_object,
+        sizeof(qux_object), COUNT(main_objects), 0);
+}
+#define PROTO_BIKE_RIDE_CASES COUNT(proto_bike_ride_rows)
+#else
+#define PROTO_BIKE_RIDE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_bike_flash", 0, 0, PROTO_BIKE_FLASH_CASES, proto_bike_flash },
+    { "proto_bike_jump", 0, 0, PROTO_BIKE_JUMP_CASES, proto_bike_jump },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_bike_ride", 0, 0, PROTO_BIKE_RIDE_CASES, proto_bike_ride },
+#endif
     { "departure", NULL, NULL, 4, departure },
     { "invincibility", NULL, NULL, 5, invincibility },
     { "shot", NULL, NULL, 5, shot },
@@ -726,4 +839,4 @@ const struct CTestGroup c_test_groups[] = {
     { "left_edge_exact", NULL, NULL, 1, left_edge_exact },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + 3 + 1 + 4 + 5 + 5 + 5 + 8 + 6 + 12 + 6 + 6 + 5 + 3 + 5 + 7 + 21 + 4 + 13 + 6 + 4 + 3 + 2 + 5 + 3 + 10 + 1;
+const u32 c_test_count = PROTO_BIKE_FLASH_CASES + PROTO_BIKE_JUMP_CASES + PROTO_BIKE_RIDE_CASES + 1 + 3 + 1 + 4 + 5 + 5 + 5 + 8 + 6 + 12 + 6 + 6 + 5 + 3 + 5 + 7 + 21 + 4 + 13 + 6 + 4 + 3 + 2 + 5 + 3 + 10 + 1;

@@ -1134,7 +1134,11 @@ const union AnimationStep* D_80119DF0[128] = {
     D_800E6260_demo,
     D_800E626C_demo,
     D_800E6278_demo,
+#ifdef VERSION_SATURN_PROTO
+    D_80119584,
+#else
     D_800E6294_demo,
+#endif
     D_80119584,
     D_80119584,
     D_80119584,

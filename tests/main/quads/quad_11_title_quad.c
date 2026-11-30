@@ -327,7 +327,104 @@ static const CTestCase title_quad_waits_cases[] = {
 #endif
 static const u32 title_quad_waits_cases_expected[] = { 0x403u, 0x300u | TQ_SHOWN, 0x303u, 0x2C05u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define TM(field, value) PS(struct QuadObj, field, value)
+#define TM_RUN(arg) (void (*)(void)) title_quad_morph, PP_VOID, (arg)
+static const struct ProtoPoke proto_morph_base[] = { TM(id, 11), TM(state, 3) };
+static const struct ProtoObjectRow proto_morph_rows[] = {
+    { TM_RUN(2 | 4), { TM(ext.title_quad.unk38, 5) } },
+    { TM_RUN(0), { TM(ext.title_quad.unk38, 1) } },
+};
+static const u32 proto_morph_expected[][8] = {
+#include "quad_11_title_morph_proto_expected.inc"
+};
+static void proto_morph_setup(void* object, u32 row)
+{
+    struct QuadObj* self = object;
+    u32 arg = (u32)proto_morph_rows[row].arg, i;
+    for (i = 0; i < 4; i++) {
+        self->ext.title_quad.unk3A[i] = arg & 1;
+        self->ext.title_quad.unk3E[i] = arg & 2 ? 0x10 : 0;
+    }
+    self->ext.title_quad.unk42 = (arg & 4) != 0;
+}
+static u32 proto_morph(u32 row)
+{
+    return proto_object_case_at(1, row, proto_morph_rows, proto_morph_expected, proto_morph_base,
+        COUNT(proto_morph_base), NULL, proto_morph_setup,
+        &g_QuadObjects[COUNT(g_QuadObjects) - 1], sizeof(struct QuadObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_MORPH_CASES COUNT(proto_morph_rows)
+
+static const struct ProtoObjectRow proto_settle_rows[] = {
+    { (void (*)(void))func_800D7468, PP_VOID, 0x94, { TM(ext.title_quad.unk38, 2) } },
+    { (void (*)(void))func_800D7468, PP_VOID, 0x140, { TM(ext.title_quad.unk38, 2) } },
+};
+static const u32 proto_settle_expected[][8] = {
+#include "quad_11_title_settle_proto_expected.inc"
+};
+static void proto_settle_setup(void* object, u32 row)
+{
+    struct QuadObj* self = object;
+    u32 arg = (u32)proto_settle_rows[row].arg, i;
+    s32 dx, dy;
+    u8 heading;
+    for (i = 0; i < 4; i++) {
+        dx = (3 + i) * 65536 + 0x2468;
+        dy = -(s32)(2 + i) * 65536 + 0x1234;
+        self->vertices[i].x.val = title_quad_shapes[0][i * 2] * 65536 + dx;
+        self->vertices[i].y.val = title_quad_shapes[0][i * 2 + 1] * 65536 + dy;
+        heading = angle_from_delta(dx, dy);
+        self->ext.title_quad.unk3E[i] = arg >> i & 1 ? heading ^ 0x10 : heading;
+        self->ext.title_quad.unk3A[i] = arg >> (4 + i) & 1;
+    }
+    self->ext.title_quad.unk42 = arg >> 8 & 1;
+}
+static u32 proto_settle(u32 row)
+{
+    return proto_object_case_at(2, row, proto_settle_rows, proto_settle_expected, proto_morph_base,
+        COUNT(proto_morph_base), NULL, proto_settle_setup,
+        &g_QuadObjects[COUNT(g_QuadObjects) - 1], sizeof(struct QuadObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SETTLE_CASES COUNT(proto_settle_rows)
+
+static const struct ProtoObjectRow proto_waits_rows[] = {
+    { PP_CALL(title_quad_delay), { TM(ext.title_quad.unk38, 0) } },
+    { PP_CALL(TitleSetWhiteQuadSpeed), { TM(state, 4), TM(unk2, 4) } },
+    { PP_CALL(TitleSetWhiteQuadSpeed), { TM(state, 4), TM(unk2, 2) } },
+};
+static const u32 proto_waits_expected[][8] = {
+#include "quad_11_title_waits_proto_expected.inc"
+};
+static void proto_waits_setup(void* object, u32 row)
+{
+    (void)object;
+    (void)row;
+    game_info.unkA = 2;
+}
+static u32 proto_waits(u32 row)
+{
+    return proto_object_case_at(3, row, proto_waits_rows, proto_waits_expected, proto_morph_base,
+        COUNT(proto_morph_base), NULL, proto_waits_setup,
+        &g_QuadObjects[COUNT(g_QuadObjects) - 1], sizeof(struct QuadObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_WAITS_CASES COUNT(proto_waits_rows)
+#else
+#define PROTO_MORPH_CASES 0
+#define PROTO_SETTLE_CASES 0
+#define PROTO_WAITS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_title_morph", 0, 0, PROTO_MORPH_CASES, proto_morph },
+    { "proto_title_settle", 0, 0, PROTO_SETTLE_CASES, proto_settle },
+    { "proto_title_waits", 0, 0, PROTO_WAITS_CASES, proto_waits },
+#endif
     { "title_quad_init_states", 0, 0, COUNT(title_quad_init_states_cases), test_title_quad_init_states },
     { "title_morph_context", NULL, title_morph_context_cases_expected, COUNT(title_morph_context_cases_expected), morph_case },
     { "title_quad_converge", title_quad_converge_cases, title_quad_converge_cases_expected, COUNT(title_quad_converge_cases), 0 },
@@ -336,4 +433,4 @@ const struct CTestGroup c_test_groups[] = {
     { "title_quad_waits", title_quad_waits_cases, title_quad_waits_cases_expected, COUNT(title_quad_waits_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(title_quad_init_states_cases) + COUNT(title_morph_context_cases_expected) + COUNT(title_quad_converge_cases) + COUNT(title_quad_real_targets_cases_expected) + 5 + COUNT(title_quad_waits_cases);
+const u32 c_test_count = PROTO_MORPH_CASES + PROTO_SETTLE_CASES + PROTO_WAITS_CASES + COUNT(title_quad_init_states_cases) + COUNT(title_morph_context_cases_expected) + COUNT(title_quad_converge_cases) + COUNT(title_quad_real_targets_cases_expected) + 5 + COUNT(title_quad_waits_cases);

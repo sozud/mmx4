@@ -90,7 +90,11 @@ void lemon_init(struct WeaponObj* arg0)
     arg0->unk28.val = 0;
     arg0->y_vel.val = 0;
     arg0->unk2C = 0;
+#ifdef VERSION_SATURN_PROTO
+    set_animation(arg0, 8);
+#else
     set_animation(arg0, 0x15);
+#endif
     func_8001540C(1, 8, arg0);
     arg0->state++;
     update_on_screen(BASE_OBJECT(arg0), 0xC, 8);

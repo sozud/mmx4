@@ -205,6 +205,40 @@ const struct CTestGroup c_test_groups[] = {
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
 const u32 c_test_count = COUNT(flame_cases);
+#elif defined(VERSION_SATURN_PROTO)
+#include "support/proto_object_fixture.h"
+void func_800AE858_demo(struct MiscObj* self);
+void dragoon_flame_attached(struct MiscObj* self);
+extern u8 saturn_sound_output;
+#define DF(field, value) PS(struct MiscObj, field, value)
+#define DF_RUN(output) (void (*)(void))(dragoon_flame_attached), PP_VOID, (output)
+static const struct ProtoPoke proto_sound_mark_base[] = { DF(id, 50) };
+static const struct ProtoObjectRow proto_sound_mark_rows[] = {
+    { DF_RUN(1), { DF(ext.pointer.unk54, 0) } },
+    { DF_RUN(0), { DF(ext.pointer.unk54, 1) } },
+};
+#undef DF_RUN
+#undef DF
+static const u32 proto_sound_mark_expected[][8] = {
+#include "misc_38_sound_mark_proto_expected.inc"
+};
+static void proto_sound_mark_setup(void* object, u32 row)
+{
+    (void)object;
+    saturn_sound_output = (u8)proto_sound_mark_rows[row].arg;
+}
+static u32 proto_sound_mark(u32 row)
+{
+    return proto_object_case_at(1, row, proto_sound_mark_rows, proto_sound_mark_expected, proto_sound_mark_base,
+        COUNT(proto_sound_mark_base), (void (*)(void*))func_800AE858_demo,
+        proto_sound_mark_setup, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+}
+const struct CTestGroup c_test_groups[] = {
+    { "proto_sound_mark", 0, 0, COUNT(proto_sound_mark_rows), proto_sound_mark },
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = COUNT(proto_sound_mark_rows);
 #else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;

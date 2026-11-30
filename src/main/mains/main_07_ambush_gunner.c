@@ -52,6 +52,12 @@ void func_80047818(struct MainObj* arg0);
 extern struct Unk_unk68 ambush_gunner_terrain_box;
 extern union AnimationStep* ambush_gunner_animations[];
 
+#ifdef VERSION_DEMO
+#define AMBUSH_GUNNER_SET_UNK7A(obj)
+#else
+#define AMBUSH_GUNNER_SET_UNK7A(obj) (obj)->unk7A = 1
+#endif
+
 #ifdef MMX4_SATURN
 void func_80047404(struct MainObj* arg0)
 {
@@ -83,7 +89,7 @@ void func_80047404(struct MainObj* arg0)
     } else if (kind >= 2 && kind <= 7) {
         set_animation(arg0, 0);
         arg0->unk5 = 2;
-        arg0->unk7A = 1;
+        AMBUSH_GUNNER_SET_UNK7A(arg0);
         arg0->invincibility_timer = 1;
         arg0->unk15 = (kind & 1) ? PLAYER_FACING_RIGHT : 0;
         arg0->ext.main_7.unk80 = kind >= 6;
@@ -101,11 +107,6 @@ void func_80047404(struct MainObj* arg0)
     arg0->unk6 = 0;
 }
 #else
-#ifdef VERSION_DEMO
-#define AMBUSH_GUNNER_SET_UNK7A(obj)
-#else
-#define AMBUSH_GUNNER_SET_UNK7A(obj) (obj)->unk7A = 1
-#endif
 void func_80047404(struct MainObj* arg0)
 {
     arg0->hp = 6;

@@ -405,21 +405,23 @@ void func_800BF76C(struct ItemObj* arg0)
 
     kind = (u8)arg0->unk2;
     if ((u32)(kind - 7) < 8) {
-        arg0->unk7C.value = 7;
+        PICKUP_STATE(arg0)->unk7C.value = 7;
     } else if ((u32)(kind - 0xF) < 2) {
-        arg0->unk7C.value = 8;
+        PICKUP_STATE(arg0)->unk7C.value = 8;
     } else if ((s8)kind == 0x11) {
-        arg0->unk7C.value = 9;
+        PICKUP_STATE(arg0)->unk7C.value = 9;
     } else if ((s8)kind == 0x12) {
-        arg0->unk7C.value = 0xA;
+        PICKUP_STATE(arg0)->unk7C.value = 0xA;
+#ifndef VERSION_SATURN_PROTO
         arg0->unk42 = OBJECT_CLUT(0x780B);
+#endif
     } else {
-        arg0->unk7C.value = kind;
+        PICKUP_STATE(arg0)->unk7C.value = kind;
     }
 
-    kind = arg0->unk7C.value;
+    kind = PICKUP_STATE(arg0)->unk7C.value;
     arg0->unk68 = (struct Unk_unk68*)pickup_hit_boxes[kind];
-    arg0->ext.item_2.unk82 = 0xF0;
+    PICKUP_STATE(arg0)->ext.item_2.unk82 = 0xF0;
     arg0->x_vel.val = 0;
     arg0->unk28 = 0;
     if (arg0->backref == NULL) {
@@ -467,7 +469,7 @@ void func_800BF76C(struct ItemObj* arg0)
         arg0->state = 3;
         return;
     }
-    ((u8*)&arg0->unk7C)[1] = 0;
+    ((u8*)&PICKUP_STATE(arg0)->unk7C)[1] = 0;
     set_animation(arg0, kind);
     is_on_screen(BASE_OBJECT(arg0));
 }

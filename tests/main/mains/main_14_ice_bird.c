@@ -550,7 +550,85 @@ static const u32 ice_bird_states_expected[] = {
     0x4100u,
 };
 static u32 test_ice_bird_states(u32 row) { return state_run(ice_bird_states_cases[row], row, &ice_bird_states_expected[row * 10]); }
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void ice_bird_init(struct MainObj*);
+void ice_bird_blast_wait(struct MainObj*);
+void ice_bird_blast_release(struct MainObj*);
+static const struct ProtoPoke proto_bird_base[] = {
+    PO(id, 0x0E),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+};
+static const struct ProtoObjectRow proto_bird_rows[] = {
+    { PP_CALL(ice_bird_blast_wait), { PO(unk5, 4), PO(unk6, 1), PO(ext.main_14.unk80, 1) } },
+};
+static const u32 proto_bird_expected[][8] = {
+#include "main_14_ice_bird_blast_proto_expected.inc"
+};
+static u32 proto_bird(u32 row)
+{
+    return proto_object_case_at(1, row, proto_bird_rows, proto_bird_expected, proto_bird_base, COUNT(proto_bird_base),
+        (void (*)(void*))ice_bird_init, NULL, &main_objects[PO_SLOT], sizeof(struct MainObj),
+        PO_SLOT, PO_MORE);
+}
+void ice_bird_face_player(struct AnimatedObj*);
+static const struct ProtoObjectRow proto_bird_release_rows[] = {
+    { PP_CALL(ice_bird_blast_release), { PO(unk5, 4), PO(unk6, 2) } },
+    { PP_CALL(ice_bird_face_player), { PO(unk15, PLAYER_FACING_RIGHT), PP(x_pos.i.hi, 0x80) } },
+};
+static const u32 proto_bird_release_expected[][8] = {
+#include "main_14_ice_bird_release_proto_expected.inc"
+};
+static void proto_bird_release_setup(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(effect_objects, 0, sizeof(effect_objects));
+}
+static u32 proto_bird_release(u32 row)
+{
+    return proto_object_case_at(2, row, proto_bird_release_rows, proto_bird_release_expected, proto_bird_base,
+        COUNT(proto_bird_base), (void (*)(void*))ice_bird_init, proto_bird_release_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+void ice_bird_fly_in(struct MainObj*);
+void ice_bird_charge_start(struct MainObj*);
+void ice_bird_blast_start(struct MainObj*);
+void ice_bird_leave_fly(struct MainObj*);
+static const struct ProtoObjectRow proto_bird_exec_rows[] = {
+    { PP_CALL(ice_bird_fly_in), { PO(unk5, 2), PO(unk6, 0) } },
+    { PP_CALL(ice_bird_charge_start), { PO(unk5, 3), PO(unk6, 0), PO(x_speed, 0x10000) } },
+    { PP_CALL(ice_bird_blast_start), { PO(unk5, 4), PO(unk6, 0) } },
+    { PP_CALL(ice_bird_leave_fly), { PO(unk5, 5), PO(unk6, 1), PO(x_speed, 0x20000), PO(y_speed, -0x10000) } },
+};
+static const u32 proto_bird_exec_expected[][8] = {
+#include "main_14_ice_bird_exec_proto_expected.inc"
+};
+static void proto_bird_exec_setup(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(visual_objects, 0, sizeof(visual_objects));
+}
+static u32 proto_bird_exec(u32 row)
+{
+    return proto_object_case_at(3, row, proto_bird_exec_rows, proto_bird_exec_expected, proto_bird_base,
+        COUNT(proto_bird_base), (void (*)(void*))ice_bird_init, proto_bird_exec_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_BIRD_CASES (COUNT(proto_bird_rows) + COUNT(proto_bird_release_rows) + COUNT(proto_bird_exec_rows))
+#else
+#define PROTO_BIRD_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ice_bird_blast", 0, 0, COUNT(proto_bird_rows), proto_bird },
+    { "proto_ice_bird_release", 0, 0, COUNT(proto_bird_release_rows), proto_bird_release },
+    { "proto_ice_bird_exec", 0, 0, COUNT(proto_bird_exec_rows), proto_bird_exec },
+#endif
     { "ice_bird_flight_and_despawn", NULL, ice_bird_flight_and_despawn_cases_expected, COUNT(ice_bird_flight_and_despawn_cases_expected), bird_case },
     { "func_8004D6FC_1", 0, 0, 9, test_func_8004D6FC_1 },
     { "ice_bird_blast_release", 0, 0, 2, test_ice_bird_blast_release },
@@ -562,4 +640,4 @@ const struct CTestGroup c_test_groups[] = {
     { "ice_bird_states", 0, 0, COUNT(ice_bird_states_cases), test_ice_bird_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ice_bird_flight_and_despawn_cases_expected) + 9 + 2 + 1 + 4 + FULL_CASES + COUNT(ice_bird_states_cases);
+const u32 c_test_count = PROTO_BIRD_CASES + COUNT(ice_bird_flight_and_despawn_cases_expected) + 9 + 2 + 1 + 4 + FULL_CASES + COUNT(ice_bird_states_cases);

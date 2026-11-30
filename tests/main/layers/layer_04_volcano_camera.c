@@ -33,8 +33,51 @@ static const CTestCase volcano_camera_sections_cases[] = {
 };
 static const u32 volcano_camera_sections_cases_expected[] = { 0x1000100u, 0x1000002u, 0x1010101u, 0x1010002u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+void volcano_camera_section_1_done(struct LayerObj* arg0);
+static const s16 proto_section_end_rows[][2] = { { 0x1425, 0x280 } };
+static const u32 proto_section_end_expected[][2] = {
+#include "layer_04_volcano_section_end_proto_expected.inc"
+};
+static u32 proto_volcano_section_end(u32 row)
+{
+    u32 seen[2];
+    memset(&vc, 0, sizeof(vc));
+    vc.active = 1;
+    vc.id = 4;
+    vc.state = 1;
+    vc.unk5 = 1;
+    vc.unk6 = 1;
+    engine_obj.unkF = 0;
+    g_Player.x_pos.i.hi = proto_section_end_rows[row][0];
+    g_Player.y_pos.i.hi = proto_section_end_rows[row][1];
+    volcano_camera_section_1_done(&vc);
+    seen[0] = proto_hash(0, &vc, sizeof(vc));
+    seen[1] = proto_hash(0, &engine_obj, sizeof(engine_obj));
+    return c_test_observe(1, row, seen, proto_section_end_expected[row], 2);
+}
+#define PROTO_SECTION_END_CASES COUNT(proto_section_end_rows)
+static u32 proto_volcano_settled(u32 row)
+{
+    static const u32 expected[][1] = {
+#include "layer_04_volcano_settled_proto_expected.inc"
+    };
+    u32 seen = vc_right_settled();
+    return c_test_observe(2, row, &seen, expected[row], 1);
+}
+#define PROTO_SETTLED_CASES 1
+#else
+#define PROTO_SECTION_END_CASES 0
+#define PROTO_SETTLED_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_volcano_section_end", 0, 0, PROTO_SECTION_END_CASES, proto_volcano_section_end },
+    { "proto_volcano_settled", 0, 0, PROTO_SETTLED_CASES, proto_volcano_settled },
+#endif
     { "volcano_camera_sections", volcano_camera_sections_cases, volcano_camera_sections_cases_expected, COUNT(volcano_camera_sections_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(volcano_camera_sections_cases);
+const u32 c_test_count = PROTO_SECTION_END_CASES + PROTO_SETTLED_CASES + COUNT(volcano_camera_sections_cases);

@@ -4,6 +4,9 @@
 extern struct Unk_unk68 D_801075F4[];
 
 extern struct Unk_unk68 D_80108584[];
+#ifdef VERSION_DEMO
+extern struct Unk_unk68 D_800D84E8_demo[];
+#endif
 
 extern struct Unk_unk68 D_80106670[];
 

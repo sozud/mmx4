@@ -148,7 +148,9 @@ void func_800BB364(struct EffectObj* arg0)
         D_8013E188[3] = -1;
 #endif
 #ifdef MMX4_SATURN
+#ifndef VERSION_SATURN_PROTO
         saturn_music_stop();
+#endif
 #else
 #ifndef VERSION_DEMO
         func_80016F0C();

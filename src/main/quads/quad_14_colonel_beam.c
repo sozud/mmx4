@@ -20,12 +20,14 @@ void colonel_beam_wait(struct QuadObj*);
 void colonel_beam_place(struct QuadObj* arg0, u8 arg1);
 
 #ifdef VERSION_DEMO
+#ifndef VERSION_SATURN_PROTO
 extern void (*train_scroll_state_funcs[])(struct LayerObj*);
 
 void colonel_beam_update(struct QuadObj* arg0)
 {
     train_scroll_state_funcs[arg0->state]((struct LayerObj*)arg0);
 }
+#endif
 #else
 void colonel_beam_update(struct QuadObj* arg0)
 {

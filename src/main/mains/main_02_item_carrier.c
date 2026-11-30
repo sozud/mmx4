@@ -125,7 +125,7 @@ void func_80042A48(struct MainObj* self)
     self->unk15 = (g_Player.x_pos.val >= self->x_pos.val) << PLAYER_FACING_SHIFT;
     self->animation_table = (const u8* const*)item_carrier_animations;
     self->attack_box = NULL;
-    self->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(4), 6);
+    self->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(4, 6));
     self->terrain_box = NULL;
     self->hp = 1;
     self->contact_damage = 1;
@@ -204,7 +204,9 @@ void func_80042AFC(struct MainObj* arg0)
 void item_carrier_hide(struct MainObj* self)
 {
     self->on_screen = 0;
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+    func_8001540C(0, 2, self);
+#elif defined(VERSION_DEMO)
     stop_sound(0, 8);
     stop_sound(0, 9);
 #endif
@@ -226,7 +228,9 @@ void item_carrier_approach_start(struct MainObj* self)
     self->unk6++;
     self->x_speed = self->unk15 != 0 ? 0x20000 : -0x20000;
     set_animation(self, 0);
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+    func_8001540C(0, 25, self);
+#elif defined(VERSION_DEMO)
     stop_sound(0, 9);
     func_8001540C(0, 8, self);
 #endif
@@ -264,7 +268,9 @@ void item_carrier_hover(struct MainObj* self)
 
 void item_carrier_hover_start(struct MainObj* self)
 {
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+    func_8001540C(0, 26, self);
+#elif defined(VERSION_DEMO)
     stop_sound(0, 8);
     func_8001540C(0, 9, self);
 #endif
@@ -321,7 +327,9 @@ void item_carrier_drop_start(struct MainObj* self)
     self->attack_box = NULL;
     self->air_state = -1;
     set_animation(self, 4);
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+    func_8001540C(0, 2, self);
+#elif defined(VERSION_DEMO)
     stop_sound(0, 8);
     stop_sound(0, 9);
 #endif
@@ -355,7 +363,9 @@ void item_carrier_drop_fall(struct MainObj* self)
         self->gravity = 0;
         self->air_state = 0;
         set_animation(self, 4);
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+        func_8001540C(0, 24, self);
+#elif defined(VERSION_DEMO)
         func_8001540C(0, 7, self);
 #endif
     }
@@ -421,7 +431,9 @@ void item_carrier_leave_side_turn(struct MainObj* self)
         self->x_speed = velocity;
         self->y_speed = FIXED(0.14453125);
         set_animation(self, 0);
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+        func_8001540C(0, 25, self);
+#elif defined(VERSION_DEMO)
         stop_sound(0, 9);
         func_8001540C(0, 8, self);
 #endif

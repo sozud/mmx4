@@ -22,7 +22,7 @@ void static_sprite_init(struct MiscObj* self)
 {
     self->active = 1;
     self->unk16 = SATURN_ALT(0x11, 0);
-    self->unk40 = SATURN_ALT(0x1511, OBJECT_STAGE_TEXTURE(9));
+    self->unk40 = SATURN_ALT(0x1511, OBJECT_STAGE_TEXTURE(DEMO_ALT(9, 8)));
     self->animation_step.fields.frame_index = (u8)self->unk2;
 
 #ifndef VERSION_DEMO

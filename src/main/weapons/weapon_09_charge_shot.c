@@ -61,7 +61,11 @@ void func_80092684(struct WeaponObj* arg0)
     arg0->unk28.val = 0;
     arg0->y_vel.val = 0;
     arg0->unk2C = 0;
+#ifdef VERSION_SATURN_PROTO
+    set_animation(arg0, arg0->unk2 + 0x18);
+#else
     set_animation(arg0, arg0->unk2 + 0x1A);
+#endif
     arg0->state++;
     update_on_screen(BASE_OBJECT(arg0), 0x20, 0x14);
 }

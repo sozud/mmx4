@@ -125,9 +125,42 @@ static u32 bullet_gone(void)
 static const CTestCase jet_drone_bullet_gone_cases[] = { bullet_gone };
 static const u32 jet_drone_bullet_gone_cases_expected[] = { 2u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_bullet_base[] = { PS(struct ShotObj, id, 13), PS(struct ShotObj, state, 1) };
+static const struct ProtoObjectRow proto_bullet_rows[] = {
+    { PP_CALL(jet_drone_bullet_fly), { PO(hp, 1) }, PO_HIT },
+};
+static const u32 proto_bullet_expected[][8] = {
+#include "shot_13_jet_drone_bullet_fly_proto_expected.inc"
+};
+static void proto_bullet_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_bullet(u32 row)
+{
+    return proto_object_case_at(1, row, proto_bullet_rows, proto_bullet_expected, proto_bullet_base,
+        COUNT(proto_bullet_base), NULL, proto_bullet_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_BULLET_CASES COUNT(proto_bullet_rows)
+#else
+#define PROTO_BULLET_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jet_drone_bullet_fly", 0, 0, PROTO_BULLET_CASES, proto_bullet },
+#endif
     { "jet_drone_bullet_gone", jet_drone_bullet_gone_cases, jet_drone_bullet_gone_cases_expected, COUNT(jet_drone_bullet_gone_cases), 0 },
     { "intro_damage_guard_and_real_weapon_clear", NULL, NULL, COUNT(scenes) * 4, intro_guard },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(scenes) * 4 + COUNT(jet_drone_bullet_gone_cases);
+const u32 c_test_count = PROTO_BULLET_CASES + COUNT(scenes) * 4 + COUNT(jet_drone_bullet_gone_cases);

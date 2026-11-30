@@ -57,7 +57,11 @@ void func_800B22B4(struct VisualObj* arg0);
 u8 angle_from_delta(s32 arg0, s32 arg1);
 static const s16* visual_17_target(struct VisualObj* arg0)
 {
+#ifdef VERSION_DEMO
+    return web_piece_positions_b[arg0->unk2 - 1];
+#else
     return engine_obj.stage != 0xC ? web_piece_positions_a[arg0->unk2 - 1] : web_piece_positions_b[arg0->unk2 - 1];
+#endif
 }
 #endif
 

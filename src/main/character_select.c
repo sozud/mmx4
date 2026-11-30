@@ -60,7 +60,10 @@ void character_select_state_0(struct EngineObj* arg0)
     func_80028BF0();
     func_8002771C();
     func_80023CE0();
-#ifdef MMX4_SATURN
+#ifdef VERSION_SATURN_PROTO
+    need_palette_load = 1;
+    saturn_display_mode = 1;
+#elif defined(MMX4_SATURN)
     need_palette_load |= 1;
     saturn_display_mode = 4;
     func_800127C8(1);
@@ -197,7 +200,21 @@ void character_select_state_2(struct EngineObj* arg0)
     character_select_state_2_update_funcs[arg0->unk2](arg0);
 }
 
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+void func_80038418_demo(struct EngineObj* arg0)
+{
+    if (SELECT_PAD_PRESSED & SELECT_PAD_X) {
+        arg0->cur_character = CHARACTER_X;
+    }
+    if (SELECT_PAD_PRESSED & SELECT_PAD_ZERO) {
+        arg0->cur_character = CHARACTER_ZERO;
+    }
+    if (SELECT_PAD_PRESSED & SELECT_PAD_CONFIRM) {
+        arg0->character_state.bytes[0] = 1;
+        arg0->unk1++;
+    }
+}
+#elif defined(VERSION_DEMO)
 extern u16 D_8012CCFC_demo;
 void func_80038418_demo(struct EngineObj* arg0)
 {
@@ -282,7 +299,12 @@ void character_select_state_5(struct EngineObj* arg0)
 void character_select_state_6(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
-#ifdef MMX4_SATURN
+#ifdef VERSION_SATURN_PROTO
+        saturn_display_mode = 0;
+        saturn_stage_commit_video();
+        reset_objects();
+        saturn_archive_load_blocking(arg0->cur_character != 0 ? "PL01.ARC" : "PL00.ARC");
+#elif defined(MMX4_SATURN)
         saturn_vram_clear_alternate(8);
         saturn_sound_stop_all();
         saturn_display_mode = 0;

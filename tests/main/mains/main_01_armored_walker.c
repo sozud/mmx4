@@ -623,9 +623,33 @@ static u32 test_armored_walker_states(u32 row)
     return state_run(armored_walker_states_cases[row], row, &armored_walker_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void armored_walker_pick_step(struct MainObj* self);
+static const struct ProtoPoke proto_walker_base[] = { PO(id, 1), PO(state, 1), PO(unk5, 4) };
+static const struct ProtoObjectRow proto_walker_rows[] = {
+    { PP_CALL(armored_walker_pick_step), { PO(air_state, 0) } },
+    { PP_CALL(armored_walker_pick_step), { PO(air_state, 1) } },
+};
+static const u32 proto_walker_expected[][8] = {
+#include "main_01_armored_walker_pick_proto_expected.inc"
+};
+static u32 proto_walker(u32 row)
+{
+    return proto_object_case(1, row, proto_walker_rows, proto_walker_expected, proto_walker_base,
+        COUNT(proto_walker_base), NULL, NULL);
+}
+#define PROTO_WALKER_CASES COUNT(proto_walker_rows)
+#else
+#define PROTO_WALKER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_armored_walker_pick", 0, 0, PROTO_WALKER_CASES, proto_walker },
+#endif
     { "armored_walker_states", 0, 0, COUNT(armored_walker_states_cases), test_armored_walker_states },
     { "armored_walker_turn_pause", 0, 0, 2, test_armored_walker_turn_pause },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(armored_walker_states_cases) + 2;
+const u32 c_test_count = PROTO_WALKER_CASES + COUNT(armored_walker_states_cases) + 2;

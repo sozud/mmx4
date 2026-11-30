@@ -206,6 +206,190 @@ static void (*const bm2_cases[])(void) = {
     bm2_leave_wait,
 #endif
 };
+#ifdef VERSION_DEMO
+static const u32 bm2_expected[] = {
+    0x2u,
+    0x280000u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x4000u,
+    0x50003u,
+    0x1u,
+    0x41000000u,
+    0x2u,
+    0x280000u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x50003u,
+    0x1u,
+    0x41000000u,
+    0x2u,
+    0x500000u,
+    0x800000u,
+    0x0u,
+    0xFFFE8000u,
+    0x0u,
+    0x4000u,
+    0x50003u,
+    0x1000001u,
+    0x41000000u,
+    0x2u,
+    0x3C0000u,
+    0x800000u,
+    0xFFFF0000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x50003u,
+    0x2000001u,
+    0x41000000u,
+    0x2u,
+    0x3C0000u,
+    0x800000u,
+    0x10000u,
+    0x0u,
+    0x0u,
+    0x4000u,
+    0x50003u,
+    0x2000001u,
+    0x41000000u,
+    0x1u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1010001u,
+    0x41000000u,
+    0x1u,
+    0x0u,
+    0x4000000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x2010002u,
+    0x41000000u,
+    0x304u,
+    0x4u,
+    0x4000000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x40001u,
+    0x41000000u,
+    0x1u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000000u,
+    0x1u,
+    0x10202u,
+    0x41002100u,
+    0x1u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x80000000u,
+    0x1u,
+    0x1010202u,
+    0x41002100u,
+    0x1u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1010001u,
+    0x41000000u,
+    0x205u,
+    0x1u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1050001u,
+    0x41000000u,
+    0x0u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x200u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x200u,
+    0x0u,
+    0x2u,
+    0x280000u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1u,
+    0x41000000u,
+    0x104u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1011u,
+    0x41410000u,
+    0x104u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x4000u,
+    0x0u,
+    0x21u,
+    0x41410000u,
+    0x4u,
+    0x0u,
+    0x800000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x101u,
+    0x41004100u,
+};
+#else
 static const u32 bm2_expected[] = {
     0x2u,
     0x280000u,
@@ -430,12 +614,83 @@ static const u32 bm2_expected[] = {
     0x41000000u,
 #endif
 };
+#endif
 static u32 bm2_run(u32 row)
 {
     return state_run(bm2_cases[row], row, &bm2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void beam_drone_drop_fall(struct MainObj*);
+void beam_drone_fire_beam(struct MainObj*);
+void beam_drone_fire_fade(struct MainObj*);
+static const struct ProtoPoke proto_drone_base[] = {
+    PO(id, 0x3A),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+};
+static const struct ProtoObjectRow proto_drone_rows[] = {
+    { PP_CALL(beam_drone_drop_fall), { PO(unk5, 2), PO(unk6, 1), PO(unk7E, 1), PO(y_speed, 0x10000) } },
+    { PP_CALL(beam_drone_fire_beam), { PO(unk5, 4), PO(unk6, 1), PO(unk7C, 1) } },
+    { PP_CALL(beam_drone_fire_fade), { PO(unk5, 4), PO(unk6, 2), PO(unk7C, 1), PO(ext.main_58.unk88, 2) } },
+};
+static const u32 proto_drone_expected[][8] = {
+#include "main_58_beam_drone_steps_proto_expected.inc"
+};
+static u32 proto_drone(u32 row)
+{
+    return proto_object_case_at(1, row, proto_drone_rows, proto_drone_expected, proto_drone_base,
+        COUNT(proto_drone_base), (void (*)(void*))func_80074438, NULL,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+void beam_drone_charge_wait(struct MainObj*);
+static const struct ProtoObjectRow proto_drone_init_rows[] = {
+    { PP_CALL(func_80074438), { PO(unk2, 1), PP(y_pos.i.hi, 0x40) } },
+    { PP_CALL(beam_drone_charge_wait), { PO(unk5, 3), PO(unk7C, 1) } },
+};
+static const u32 proto_drone_init_expected[][8] = {
+#include "main_58_beam_drone_init_proto_expected.inc"
+};
+static u32 proto_drone_init(u32 row)
+{
+    return proto_object_case_at(2, row, proto_drone_init_rows, proto_drone_init_expected, proto_drone_base,
+        COUNT(proto_drone_base), (void (*)(void*))func_80074438, NULL,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+void beam_drone_drop(struct MainObj*);
+void beam_drone_charge(struct MainObj*);
+static const struct ProtoObjectRow proto_drone_exec_rows[] = {
+    { PP_CALL(beam_drone_drop), { PO(unk5, 2), PO(unk6, 0) } },
+    { PP_CALL(beam_drone_charge), { PO(unk5, 3), PO(unk6, 0), PO(unk7C, 0) } },
+};
+static const u32 proto_drone_exec_expected[][8] = {
+#include "main_58_beam_drone_exec_proto_expected.inc"
+};
+static void proto_drone_exec_setup(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(visual_objects, 0, sizeof(visual_objects));
+}
+static u32 proto_drone_exec(u32 row)
+{
+    return proto_object_case_at(3, row, proto_drone_exec_rows, proto_drone_exec_expected, proto_drone_base,
+        COUNT(proto_drone_base), (void (*)(void*))func_80074438, proto_drone_exec_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_DRONE_CASES (COUNT(proto_drone_rows) + COUNT(proto_drone_init_rows) + COUNT(proto_drone_exec_rows))
+#else
+#define PROTO_DRONE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_beam_drone_steps", 0, 0, COUNT(proto_drone_rows), proto_drone },
+    { "proto_beam_drone_init", 0, 0, COUNT(proto_drone_init_rows), proto_drone_init },
+    { "proto_beam_drone_exec", 0, 0, COUNT(proto_drone_exec_rows), proto_drone_exec },
+#endif
     { "beam_drone_branch_steps", 0, 0, COUNT(bm2_cases), bm2_run },
     { "func_800745E8", 0, 0, 2, test_func_800745E8 },
 #ifndef VERSION_DEMO
@@ -443,7 +698,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(bm2_cases) + 2
+const u32 c_test_count = PROTO_DRONE_CASES + COUNT(bm2_cases) + 2
 #ifndef VERSION_DEMO
     + 1
 #endif

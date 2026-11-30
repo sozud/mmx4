@@ -483,9 +483,15 @@ void player_cancel_released_charge(void);
 #ifdef VERSION_DEMO
 void func_800440B8_demo(struct PlayerObj* self);
 
+#ifdef VERSION_SATURN_PROTO
+u8 player_shoot_animations[21] = { 0x50, 0x50, 0x50, 0x50, 0, 0x50, 0x51, 0, 0x50, 0x52, 0x50, 0x50, 0, 0x50, 0x50, 0x51, 0, 0x50, 0x53, 0x52, 0x53 };
+
+u8 player_ladder_shoot_animations[21] = { 0x54, 0x54, 0x50, 0x54, 0, 0x50, 0x55, 0, 0x50, 0x54, 0x54, 0x50, 0, 0x50, 0x80, 0x55, 0, 0x50, 0x54, 0x54, 0x54 };
+#else
 u8 player_shoot_animations[24] = { 0x50, 0x50, 0, 0x50, 0, 0x50, 0x51, 0, 0x50, 0x52, 0x50, 0, 0, 0x50, 0x50, 0x51, 0, 0x50, 0x53, 0x52, 0x53, 0, 0, 0 };
 
 u8 player_ladder_shoot_animations[24] = { 0x54, 0x54, 0, 0x54, 0, 0x54, 0x55, 0, 0x54, 0x54, 0x54, 0, 0, 0x50, 0x54, 0x55, 0, 0x54, 0x54, 0x54, 0x54, 0, 0, 0 };
+#endif
 
 void (*player_hover_funcs[3])(struct PlayerObj*) = {
     func_800440B8_demo,
@@ -496,17 +502,17 @@ void (*player_hover_funcs[3])(struct PlayerObj*) = {
 s8 player_hover_bob[16] = { 0, 1, 0, 1, 1, 0, 1, 0, 0, -1, 0, -1, -1, 0, -1, 0 };
 
 u8 player_zero_combo_sounds[4][2] = {
-    { 7, 3 },
-    { 8, 4 },
-    { 7, 5 },
+    { PLAYER_ZERO_SOUND_7, 3 },
+    { PLAYER_ZERO_SOUND_8, 4 },
+    { PLAYER_ZERO_SOUND_7, 5 },
     { 0, 0 },
 };
 
 u8 D_800CC868_demo[4][3] = {
-    { 0x50, 7, 3 },
-    { 0x53, 8, 0 },
-    { 0x56, 7, 8 },
-    { 0x57, 7, 8 },
+    { 0x50, PLAYER_ZERO_SOUND_7, 3 },
+    { 0x53, PLAYER_ZERO_SOUND_8, 0 },
+    { 0x56, PLAYER_ZERO_SOUND_7, 8 },
+    { 0x57, PLAYER_ZERO_SOUND_7, 8 },
 };
 
 u8 D_800CC874_demo[1][3] = {
@@ -1010,7 +1016,11 @@ s32 player_hover_check_end(struct PlayerObj* self)
 #endif
 
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+s8 D_8013E370_demo;
+#else
 extern s8 D_8013E370_demo;
+#endif
 
 void player_hover_steer(struct PlayerObj* self)
 {
@@ -1087,7 +1097,7 @@ void player_hover_set_direction(struct PlayerObj* self, s32 direction)
 void player_nova_strike(struct PlayerObj* self)
 {
     if (self->input_locked != 0) {
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         self->nova_strike_active = 0;
         player_reset_palette(self);
         player_enter_land_or_fall(self);
@@ -1115,7 +1125,7 @@ void player_nova_strike_windup(struct PlayerObj* self)
 void player_nova_strike_dash(struct PlayerObj* self)
 {
     if (player_nova_strike_hit_wall(self) != 0 && ((u8)self->animation_step.fields.event & 0x40)) {
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         self->nova_strike_active = 0;
         engine_obj.gameplay_locked = 0;
         player_enter_land_or_fall(self);
@@ -1155,7 +1165,7 @@ void player_nova_strike_end(struct PlayerObj* self)
         should_reset = 1;
     }
     if (should_reset != 0) {
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         self->nova_strike_active = 0;
         engine_obj.gameplay_locked = 0;
         player_reset_palette(self);
@@ -1282,7 +1292,7 @@ void player_soul_body_clone_vanish(struct PlayerObj* self)
         self->on_screen = 0;
         g_Player.controlling_clone = 0;
 #ifndef VERSION_DEMO
-        g_Player.spike_immune = 0;
+        SPIKE_IMMUNE_SET(g_Player, 0);
 #endif
     }
 }
@@ -1298,6 +1308,7 @@ void func_8004456C_demo(struct PlayerObj* self)
     animate_object(ANIMATED_OBJECT(self));
     if (self->animation_step.fields.event & 0x80) {
         self->animation_step.fields.event &= 0x7F;
+#ifndef VERSION_SATURN_PROTO
         if (self->shot_type == 2) {
             weapon = find_free_weapon_obj();
             if (weapon != NULL) {
@@ -1325,6 +1336,7 @@ void func_8004456C_demo(struct PlayerObj* self)
             self->shot_count++;
             self->special_shot_count++;
         }
+#endif
         if (self->shot_type == 7) {
             weapon = find_free_weapon_obj();
             if (weapon != NULL) {
@@ -1341,7 +1353,11 @@ void func_8004456C_demo(struct PlayerObj* self)
             self->shot_count += 2;
             self->special_shot_count += 2;
         }
+#ifdef VERSION_SATURN_PROTO
+        else {
+#else
         if (self->shot_type == 0x10) {
+#endif
             visual = find_free_visual_obj();
             if (visual != NULL) {
                 visual->active = 1;
@@ -1603,7 +1619,7 @@ void player_rising_fire_charged_peak(struct PlayerObj* self)
 void player_rising_fire_charged_fall(struct PlayerObj* self)
 {
     if (self->unk88.bytes.collision_flags & PLAYER_COLLIDE_GROUND) {
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         player_enter_land(self);
         return;
     }
@@ -1611,7 +1627,7 @@ void player_rising_fire_charged_fall(struct PlayerObj* self)
     move_with_gravity(ANIMATED_OBJECT(self));
     if (self->animation_step.fields.relative_step == 0) {
         player_set_animation_shooting(self, 0xB);
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         self->unk5 = PLAYER_FALL;
         self->unk6 = 0;
     }
@@ -1916,7 +1932,7 @@ s32 player_zero_check_ryuenjin(struct PlayerObj* self)
     func_8001540C(0, PLAYER_RYUENJIN_SOUND, self);
     player_play_voice(self, 9);
     self->air_state = 1;
-    self->spike_immune = 1;
+    SPIKE_IMMUNE_SET(*self, 1);
     self->unk5 = PLAYER_ZERO_RYUENJIN;
     self->unk6 = 0;
     player_zero_ryuenjin(self);
@@ -1949,7 +1965,7 @@ s32 func_80039F28(struct PlayerObj* arg)
     player->hurt_phase = 0;
     player_reset_palette(arg);
     player->air_state = 1;
-    player->spike_immune = 1;
+    SPIKE_IMMUNE_SET(*player, 1);
     player->weapon_energy[0] -= 0xC;
     player->unk5 = 0x3A;
     player->unk6 = 0;
@@ -2795,7 +2811,7 @@ void player_zero_ryuenjin_start(struct PlayerObj* self)
         self->unk28 = -FIXED(0.25);
         self->y_vel.val = FIXED(6.75);
         self->unk2C = FIXED(0.2578125);
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         self->unk6++;
     }
 }
@@ -2901,7 +2917,7 @@ void player_zero_rakuhouha(struct PlayerObj* self)
     }
     if (self->animation_step.fields.relative_step == 0) {
         self->attacking = 0;
-        self->spike_immune = 0;
+        SPIKE_IMMUNE_SET(*self, 0);
         player_enter_land_or_fall(self);
     }
 }

@@ -229,7 +229,7 @@ void func_80020984(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_80020A08(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -293,6 +293,9 @@ void func_80020A08(struct EngineObj* arg0)
             arg0->unk3 = 0;
         } else {
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+            saturn_soft_reset_mode = 0;
+#endif
             func_80012740(0, &func_8001DAF8);
 #else
             func_8001DC30();
@@ -323,7 +326,34 @@ void func_80020AC8(struct EngineObj* arg0)
 }
 #endif
 
-#ifdef MMX4_SATURN
+#ifdef VERSION_SATURN_PROTO
+void loading_palette(void);
+
+void func_80020B1C(struct EngineObj* arg0)
+{
+    struct BaseObj* obj;
+    u8 i;
+
+    func_8001D134();
+    arg0->unk1F = 0;
+    arg0->enable_boss = 0;
+    loading_palette();
+    for (i = 0; i < 4; i++) {
+        obj = (struct BaseObj*)find_free_misc_obj();
+        if (obj != NULL) {
+            obj->active = 1;
+            obj->id = 0x13;
+            obj->unk2 = i;
+        }
+    }
+    func_800129A4(8);
+    if (saturn_backup_cart_status == SATURN_BACKUP_UNAVAILABLE) {
+        arg0->unk1 += 3;
+    } else {
+        arg0->unk1++;
+    }
+}
+#elif defined(MMX4_SATURN)
 void func_80020B1C(struct EngineObj* arg0)
 {
     func_8001D134();
@@ -415,7 +445,7 @@ void func_80020B8C(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_80020C24(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -467,6 +497,9 @@ void func_80020C24(struct EngineObj* arg0)
         case 2:
         default:
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+            saturn_soft_reset_mode = 0;
+#endif
             func_80012740(0, &func_8001DAF8);
 #else
             func_8001DC30();
@@ -511,7 +544,7 @@ void func_80020CB8(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_80020D3C(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -541,6 +574,9 @@ void func_80020D3C(struct EngineObj* arg0)
             arg0->unk3 = 0;
         } else {
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+            saturn_soft_reset_mode = 0;
+#endif
             func_80012740(0, &func_8001DAF8);
 #else
             func_8001DC30();

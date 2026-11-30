@@ -44,7 +44,11 @@ void briefing_character_init(struct MiscObj* self)
         self->unk40 = OBJECT_STAGE_TEXTURE(3);
         self->unk3C = (s8*)SP_MENU_FRAMES + SP_MENU_FRAMES[3];
         if (engine_obj.cur_character != CHARACTER_X) {
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+            self->animation_table = &briefing_zero_animations;
+#else
             self->animation_table = &briefing_zero_partner_animations;
+#endif
         } else {
             self->animation_table = &briefing_x_partner_animations;
         }

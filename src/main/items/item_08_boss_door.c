@@ -307,7 +307,7 @@ s8 func_800C1E7C(struct ItemObj* arg0)
         return 0;
     if (g_Player.unk2 != 0 && g_Player.attacking != 0)
         return 0;
-    if (g_Player.spike_immune != 0 || arg0->x_pos.i.hi < g_Player.x_pos.i.hi)
+    if (SPIKE_IMMUNE(g_Player) != 0 || arg0->x_pos.i.hi < g_Player.x_pos.i.hi)
         return 0;
 
     item_bounds = arg0->unk68;
@@ -338,7 +338,7 @@ s8 func_800C1E7C(struct ItemObj* arg0)
     if (g_Player.unk2 != 0 && g_Player.attacking != 0)
         return 0;
 #ifndef VERSION_DEMO
-    if (player->spike_immune != 0)
+    if (SPIKE_IMMUNE(*player) != 0)
         return 0;
 #endif
     item = arg0;

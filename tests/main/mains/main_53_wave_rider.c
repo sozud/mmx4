@@ -741,7 +741,80 @@ static u32 wv2_run(u32 row)
     return state_run(wv2_cases[row], row, &wv2_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8006AF70(struct MainObj*);
+static const struct ProtoPoke proto_rider_base[] = { PO(id, 53) };
+static const struct ProtoObjectRow proto_rider_rows[] = {
+    { PP_CALL(func_8006AF70), { PO(unk2, 0) } },
+    { PP_CALL(func_8006AF70), { PO(unk2, 3) } },
+    { PP_CALL(func_8006AF70), { PO(unk2, 4) } },
+    { PP_CALL(func_8006AF70), { PO(unk2, 6) } },
+};
+static const u32 proto_rider_expected[][8] = {
+#include "main_53_wave_rider_proto_expected.inc"
+};
+static void proto_rider_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_rider(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rider_rows, proto_rider_expected, proto_rider_base,
+        COUNT(proto_rider_base), NULL, proto_rider_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_RIDER_CASES COUNT(proto_rider_rows)
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_rider_hit_rows[] = {
+    { PP_CALL(wave_rider_main), { PO(state, 1), PO(unk5, 0), PO(hp, 1), PO(unk15, 0), PO(unk42, 0x8000) } },
+};
+static const u32 proto_rider_hit_expected[][8] = {
+#include "main_53_wave_rider_hit_proto_expected.inc"
+};
+static void proto_rider_hit_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct MainObj* shot = (struct MainObj*)&weapon_objects[0];
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    u8* table = (u8*)&misc_objects[COUNT(misc_objects) - 2];
+    proto_rider_setup(object, row);
+    memset(box, 0, sizeof(misc_objects[0]));
+    memset(table, 0, sizeof(misc_objects[0]));
+    box[2] = box[3] = 4;
+    table[1] = 1;
+    self->collision_data = (const void*)table;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    shot->active = 1;
+    shot->x_pos.i.hi = self->x_pos.i.hi - 10;
+    shot->y_pos.i.hi = self->y_pos.i.hi - 12;
+    shot->attack_box = box;
+}
+static u32 proto_rider_hit(u32 row)
+{
+    return proto_object_case_at(2, row, proto_rider_hit_rows, proto_rider_hit_expected, proto_rider_base,
+        COUNT(proto_rider_base), NULL, proto_rider_hit_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_RIDER_HIT_CASES COUNT(proto_rider_hit_rows)
+#else
+#define PROTO_RIDER_HIT_CASES 0
+#endif
+#else
+#define PROTO_RIDER_CASES 0
+#define PROTO_RIDER_HIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_wave_rider_init", 0, 0, PROTO_RIDER_CASES, proto_rider },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_wave_rider_hit", 0, 0, PROTO_RIDER_HIT_CASES, proto_rider_hit },
+#endif
     { "wave_rider_branch_steps", 0, 0, COUNT(wv2_cases), wv2_run },
     { "wave_rider_states", 0, 0, COUNT(wave_rider_states_cases), test_wave_rider_states },
     { "wave_rider_terrain_context", NULL, wave_rider_terrain_context_cases_expected, COUNT(wave_rider_terrain_context_cases_expected), wave_rider_terrain_context_cases_row },
@@ -750,4 +823,4 @@ const struct CTestGroup c_test_groups[] = {
     { "camera_handoff", 0, 0, 57, test_camera_handoff },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(wv2_cases) + COUNT(wave_rider_states_cases) + COUNT(wave_rider_terrain_context_cases_expected) + 1 + 20 + 57;
+const u32 c_test_count = PROTO_RIDER_CASES + PROTO_RIDER_HIT_CASES + COUNT(wv2_cases) + COUNT(wave_rider_states_cases) + COUNT(wave_rider_terrain_context_cases_expected) + 1 + 20 + 57;

@@ -63,8 +63,41 @@ static u32 test_breakable_wall_states(u32 row)
     return object_run(breakable_wall_states_cases[row], row, &breakable_wall_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define BW(field, value) PS(struct ItemObj, field, value)
+static const struct ProtoPoke proto_wall_base[] = { BW(id, 0), BW(state, 0) };
+static const struct ProtoObjectRow proto_wall_exec_rows[] = {
+    { PP_CALL(func_800BE9E8), { BW(on_screen, 1), BW(x_vel.val, 0x10000), BW(y_vel.val, -0x10000), BW(unk61, 2) } },
+};
+#undef BW
+static const u32 proto_wall_exec_expected[][8] = {
+#include "item_00_breakable_wall_exec_proto_expected.inc"
+};
+static void proto_wall_exec_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_wall_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_wall_exec_rows, proto_wall_exec_expected, proto_wall_base,
+        COUNT(proto_wall_base), NULL, proto_wall_exec_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_WALL_CASES COUNT(proto_wall_exec_rows)
+#else
+#define PROTO_WALL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_breakable_wall_exec", 0, 0, PROTO_WALL_CASES, proto_wall_exec },
+#endif
     { "breakable_wall_states", 0, 0, COUNT(breakable_wall_states_cases), test_breakable_wall_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(breakable_wall_states_cases);
+const u32 c_test_count = PROTO_WALL_CASES + COUNT(breakable_wall_states_cases);

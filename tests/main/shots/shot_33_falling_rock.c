@@ -537,7 +537,118 @@ static u32 rock_a_init(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A0FE8(struct ShotObj*);
+#define FR(field, value) PS(struct ShotObj, field, value)
+#define FR_AT(dy) (void (*)(void))(func_800A12EC), PP_VOID, (dy)
+static const struct ProtoPoke proto_rock_base[] = { FR(id, 33), FR(state, 7), FR(unk2, 1) };
+static const struct ProtoObjectRow proto_rock_rows[] = {
+    { FR_AT(-0x60), { FR(unk5, 1), FR(unk84.value, 1) } },
+    { FR_AT(0x200), { FR(unk5, 1), FR(unk84.value, 2) } },
+    { FR_AT(-0x60), { PO(hp, 1) }, PO_HIT },
+};
+static const u32 proto_rock_expected[][8] = {
+#include "shot_33_falling_rock_proto_expected.inc"
+};
+static void proto_rock_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi;
+    self->y_pos.i.hi = g_Player.y_pos.i.hi + (s16)proto_rock_rows[row].arg;
+    if (self->unk7C != NULL) {
+        self->unk7C->x_pos = self->x_pos;
+        self->unk7C->y_pos = self->y_pos;
+    }
+}
+static u32 proto_rock(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rock_rows, proto_rock_expected, proto_rock_base, COUNT(proto_rock_base),
+        (void (*)(void*))func_800A0FE8, proto_rock_setup, &shot_objects[COUNT(shot_objects) - 1],
+        sizeof(struct ShotObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ROCK_CASES COUNT(proto_rock_rows)
+
+#define AB_AT(routine) (void (*)(void))(routine), PP_VOID, -0x40
+static const struct ProtoPoke proto_rock_ab_base[] = { FR(id, 33) };
+static const struct ProtoObjectRow proto_rock_ab_rows[] = {
+    { AB_AT(func_800A068C), { FR(state, 1), FR(unk5, 2), FR(unk84.value, 1) } },
+    { AB_AT(func_800A0C4C), { FR(state, 4), FR(unk5, 1), FR(unk84.value, 1) } },
+};
+#undef AB_AT
+static const u32 proto_rock_ab_expected[][8] = {
+#include "shot_33_falling_rock_ab_countdown_proto_expected.inc"
+};
+static void proto_rock_ab_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi;
+    self->y_pos.i.hi = g_Player.y_pos.i.hi + (s16)proto_rock_ab_rows[row].arg;
+}
+static u32 proto_rock_ab(u32 row)
+{
+    return proto_object_case_at(2, row, proto_rock_ab_rows, proto_rock_ab_expected, proto_rock_ab_base,
+        COUNT(proto_rock_ab_base), NULL, proto_rock_ab_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_ROCK_AB_CASES COUNT(proto_rock_ab_rows)
+
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_rock_touch_rows[] = {
+    { FR_AT(-0x60), { FR(unk5, 0), FR(on_screen, 1) } },
+};
+static const u32 proto_rock_touch_expected[][8] = {
+#include "shot_33_falling_rock_touch_proto_expected.inc"
+};
+static void proto_rock_touch_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    s8* tall = box + 4;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi;
+    self->y_pos.i.hi = g_Player.y_pos.i.hi + (s16)proto_rock_touch_rows[row].arg;
+    if (self->unk7C != NULL) {
+        self->unk7C->x_pos = self->x_pos;
+        self->unk7C->y_pos = self->y_pos;
+    }
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    box[0] = box[1] = -16;
+    box[2] = box[3] = 32;
+    tall[0] = -16;
+    tall[1] = -0x70;
+    tall[2] = 32;
+    tall[3] = 0x7F;
+    self->unk50.data = (const u8*)box;
+    MAIN_OBJECT(&g_Player)->hurt_box = tall;
+    MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+    g_Player.unk15 = self->unk15;
+}
+static u32 proto_rock_touch(u32 row)
+{
+    return proto_object_case_at(3, row, proto_rock_touch_rows, proto_rock_touch_expected, proto_rock_base,
+        COUNT(proto_rock_base), (void (*)(void*))func_800A0FE8, proto_rock_touch_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_ROCK_TOUCH_CASES COUNT(proto_rock_touch_rows)
+#else
+#define PROTO_ROCK_TOUCH_CASES 0
+#endif
+#else
+#define PROTO_ROCK_CASES 0
+#define PROTO_ROCK_AB_CASES 0
+#define PROTO_ROCK_TOUCH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_falling_rock_c_fall", 0, 0, PROTO_ROCK_CASES, proto_rock },
+    { "proto_falling_rock_ab_countdown", 0, 0, PROTO_ROCK_AB_CASES, proto_rock_ab },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_falling_rock_touch", 0, 0, PROTO_ROCK_TOUCH_CASES, proto_rock_touch },
+#endif
     { "freezing_weapon", 0, 0, 6, test_freezing_weapon },
     { "destruction", 0, 0, 4, test_destruction },
     { "player_contact", 0, 0, 2, test_player_contact },
@@ -551,7 +662,7 @@ const struct CTestGroup c_test_groups[] = {
     { "rock_a_init", 0, 0, 2, rock_a_init },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 6 + 4 + 2 + 4 + 6 + 2 + 24 + 48 + 3 + 24 + 2;
+const u32 c_test_count = PROTO_ROCK_CASES + PROTO_ROCK_AB_CASES + PROTO_ROCK_TOUCH_CASES + 6 + 4 + 2 + 4 + 6 + 2 + 24 + 48 + 3 + 24 + 2;
 
 #include "support/sound_probe.h"
 static u16 path_tiles[2][16][16];

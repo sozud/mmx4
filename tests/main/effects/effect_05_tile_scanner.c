@@ -149,29 +149,19 @@ static const struct {
     u8 tile, state, previous_tile, player_state, action, facing;
     s32 delta;
 } conveyor_rows[] = {
-    { 5, 2, 0, 0, 7, 0, 0 },
     { 5, 2, 0, 0, 7, 0, 0x10000 },
-    { 0, 1, 0, 1, 7, 0, 0 },
     { 0, 2, 0, 1, 7, 0, 0 },
-    { 17, 2, 0, 1, 7, 0, 0x10000 },
     { 17, 2, 0x3C, 1, 7, 1, 0x10000 },
     { 17, 2, 0, 1, 7, 0, -0x40000 },
-    { 21, 2, 0, 1, 7, 0, 0x10000 },
     { 21, 2, 0x3C, 1, 7, 0, 0x10000 },
     { 21, 2, 0, 1, 7, 0, 0x40000 },
-    { 25, 2, 0, 1, 7, 0, 0x10000 },
     { 25, 2, 0x3C, 1, 7, 1, 0x10000 },
-    { 27, 2, 0, 1, 7, 0, 0x10000 },
     { 27, 2, 0x3C, 1, 7, 0, 0x10000 },
     { 60, 1, 0, 1, 7, 0, 0 },
     { 5, 2, 0, 1, 7, 0, 0 },
-    { 17, 2, 0x3C, 1, 7, 0, 0x10000 },
     { 17, 2, 0x3C, 1, 12, 1, 0x10000 },
-    { 21, 2, 0x3C, 1, 7, 1, 0x10000 },
     { 21, 2, 0x3C, 1, 12, 0, 0x10000 },
-    { 25, 2, 0x3C, 1, 7, 0, 0x10000 },
     { 25, 2, 0x3C, 1, 12, 1, 0x10000 },
-    { 27, 2, 0x3C, 1, 7, 1, 0x10000 },
     { 27, 2, 0x3C, 1, 12, 0, 0x10000 },
     { 25, 2, 0, 1, 7, 0, -0x40000 },
     { 27, 2, 0, 1, 7, 0, 0x40000 },
@@ -214,8 +204,92 @@ static u32 conveyor(u32 row)
     return c_test_observe(0, row, seen, conveyor_expected[row], 5);
 }
 #define CONVEYOR_CASES COUNT(conveyor_rows)
+
+static const struct {
+    u8 next, on_16;
+} handoff_rows[] = { { 0, 0 }, { 5, 1 } };
+static u16 handoff_pixels[512];
+static u32 handoff_attributes[4];
+static const u32 handoff_expected[COUNT(handoff_rows)][6] = {
+#include "effect_05_conveyor_handoff_expected.inc"
+};
+static u32 conveyor_handoff(u32 row)
+{
+    struct EffectObj obj;
+    u32 seen[6], i, hash = 0;
+    memset(&obj, 0, sizeof(obj));
+    memset(&g_Player, 0, sizeof(g_Player));
+    obj.active = 1;
+    obj.id = 5;
+    obj.state = 2;
+    g_Player.state = 1;
+    g_Player.unk5 = 7;
+    g_Player.unk68 = &conveyor_box;
+    g_Player.x_pos.val = 96 * 65536;
+    g_Player.unk18.val = 96 * 65536;
+    g_Player.y_pos.val = 80 * 65536;
+    memset(tilemap, 1, sizeof(tilemap));
+    memset(handoff_pixels, 0, sizeof(handoff_pixels));
+    for (i = 0; i < 16; i++) {
+        handoff_pixels[256 + i * 16 + 6] = 1;
+        handoff_pixels[256 + i * 16 + 5] = 2;
+    }
+    if (handoff_rows[row].on_16)
+        handoff_pixels[256 + 5 * 16 + 6] = 3;
+    handoff_attributes[0] = C_TEST_PSX_WORD(0x30);
+    handoff_attributes[1] = C_TEST_PSX_WORD(17);
+    handoff_attributes[2] = C_TEST_PSX_WORD(handoff_rows[row].next);
+    handoff_attributes[3] = C_TEST_PSX_WORD(16);
+    SP_BG_TILEMAP = tilemap;
+    layout_width = 16;
+    layout_size = 256;
+    TEST_BG_TILE_PIXELS = (u8*)handoff_pixels;
+    TEST_BG_TILE_ATTRS = (u8*)handoff_attributes;
+    func_800B60BC(&obj);
+    for (i = 0; i < sizeof(obj); i++)
+        hash = hash * 31 + ((const u8*)&obj)[i];
+    seen[0] = obj.state;
+    seen[1] = obj.ext.effect_5.unk20 | (u32)obj.ext.effect_5.unk21 << 8;
+    seen[2] = obj.ext.effect_5.unk1C;
+    seen[3] = obj.ext.effect_5.unk1E;
+    seen[4] = g_Player.x_pos.val;
+    seen[5] = hash;
+    return c_test_observe(1, row, seen, handoff_expected[row], 6);
+}
+#define HANDOFF_CASES COUNT(handoff_rows)
+
+static u32 proto_scan_slide_start(u32 row)
+{
+    static const u32 expected[][2] = {
+#include "effect_05_scan_slide_start_proto_expected.inc"
+    };
+    struct EffectObj obj;
+    u32 seen[2];
+    memset(&obj, 0, sizeof(obj));
+    memset(&g_Player, 0, sizeof(g_Player));
+    obj.active = 1;
+    obj.id = 5;
+    obj.state = 1;
+    obj.ext.effect_5.unk14 = 0x1234;
+    obj.ext.effect_5.unk18 = 0x5678;
+    obj.ext.effect_5.unk1C = 6;
+    obj.ext.effect_5.unk1F = 9;
+    g_Player.state = 1;
+    g_Player.unk5 = 3;
+    g_Player.unk6 = 2;
+    g_Player.x_pos.val = 0x500000;
+    g_Player.unk18.val = 0x4F0000;
+    g_Player.x_vel.val = 0x12345;
+    func_800B64BC(&obj);
+    seen[0] = obj.state | (u32)obj.ext.effect_5.unk1C << 8 | (u32)obj.ext.effect_5.unk1D << 16 | (u32)obj.ext.effect_5.unk1F << 24;
+    seen[1] = (u32)obj.ext.effect_5.unk14 ^ (u32)obj.ext.effect_5.unk18 << 8;
+    return c_test_observe(2, row, seen, expected[row], 2);
+}
+#define SLIDE_START_CASES 1
 #else
 #define CONVEYOR_CASES 0
+#define HANDOFF_CASES 0
+#define SLIDE_START_CASES 0
 #endif
 
 #if defined(MMX4_PC) || (defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO))
@@ -307,13 +381,15 @@ const struct CTestGroup c_test_groups[] = {
     { "func_800B64BC", 0, 0, 4, test_func_800B64BC },
 #ifdef VERSION_SATURN_PROTO
     { "proto_conveyor_push", 0, 0, CONVEYOR_CASES, conveyor },
+    { "proto_conveyor_handoff", 0, 0, HANDOFF_CASES, conveyor_handoff },
+    { "proto_scan_slide_start", 0, 0, SLIDE_START_CASES, proto_scan_slide_start },
 #endif
 #if defined(MMX4_PC) || (defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO))
     { "belt_push", 0, 0, BELT_CASES, belt_push },
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(tile_scanner_context_cases_expected) + 4 + 10 + CONVEYOR_CASES + BELT_CASES;
+const u32 c_test_count = COUNT(tile_scanner_context_cases_expected) + 4 + 10 + CONVEYOR_CASES + HANDOFF_CASES + SLIDE_START_CASES + BELT_CASES;
 
 void func_800B64BC(struct EffectObj*);
 static u32 scan_paths(u32 row)

@@ -110,6 +110,73 @@ u8 func_8002D994(struct PlayerObj* arg0);
 s32 func_8002BB80(struct MainObj* obj0, struct MainObj* obj1);
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+struct EffectSpawnData D_800F460C[64] = {
+    { 0x03, 0x00, 0x01, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x01, 0x01, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x01, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x00, 0x00, 0x0C },
+    { 0x04, 0x00, 0x01, 0x01, 0x0C },
+    { 0x04, 0x00, 0x01, 0x01, 0x0C },
+    { 0x04, 0x00, 0x01, 0x01, 0x0C },
+    { 0x00, 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00, 0x00 },
+    { 0x00, 0x00, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x06, 0x01, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x06, 0x01, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x07, 0x01, 0x00, 0x00, 0x00 },
+    { 0x0A, 0x01, 0x00, 0x00, 0x00 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0 },
+    { 0x03, 0x00, 0x01, 0x01, 0x0C },
+    { 0x03, 0x00, 0x01, 0x01, 0x0C },
+    { 0x03, 0x00, 0x00, 0x00, 0x0C },
+    { 0x03, 0x00, 0x01, 0x00, 0x00 },
+    { 0x03, 0x00, 0x01, 0x00, 0x00 },
+    { 0x07, 0x02, 0x00, 0x00, 0x40 },
+    { 0x07, 0x02, 0x00, 0x00, 0x40 },
+};
+#else
 struct EffectSpawnData D_800F460C[64] = {
     { 0x03, 0x00, 0x01, 0x00, 0x0C },
     { 0x03, 0x00, 0x00, 0x00, 0x0C },
@@ -198,6 +265,7 @@ struct EffectSpawnData D_800F460C[64] = {
 #endif
     { 0x00, 0x00, 0x00, 0x00, 0x00 },
 };
+#endif
 
 // damage_player_on_contact
 ret_u8 func_8002D9BC(void* object)
@@ -213,7 +281,7 @@ ret_u8 func_8002D9BC(void* object)
     shot = object;
     player = &g_Player;
 #ifndef VERSION_DEMO
-    if (g_Player.spike_immune != 0) {
+    if (SPIKE_IMMUNE(g_Player) != 0) {
         return 0;
     }
 #endif
@@ -447,9 +515,11 @@ void func_8002DF7C(struct WeaponObj* arg0, s32 arg1)
     struct VisualObj* visual;
     s32 visual_id;
 
+#ifndef VERSION_DEMO
     if (entry->effect_type == 4) {
         return;
     }
+#endif
 
     if (arg1 < 0) {
         if (entry->set_facing != 0) {
@@ -469,7 +539,9 @@ void func_8002DF7C(struct WeaponObj* arg0, s32 arg1)
             func_8001540C(1, arg1 != 0 ? SATURN_SOUND(0xA, 0x2A) : SATURN_SOUND(9, 0x29), arg0);
             break;
         case 2:
+#ifndef VERSION_DEMO
         case 3:
+#endif
             func_8001540C(5, entry->animation_id, arg0);
             break;
         }
@@ -490,7 +562,15 @@ void func_8002DF7C(struct WeaponObj* arg0, s32 arg1)
     visual->unk16 = 0;
     visual->unk3C = SP_ARCHIVE_ENTRY(SP_SPRITE_FRAMES, 1);
     visual->x_pos.i.hi = (s16)((u16*)&arg0->unk80)[0];
+#ifdef VERSION_DEMO
+    if (entry->effect_type != 0) {
+        visual->y_pos.i.hi = (s16)((u16*)&arg0->unk80)[1];
+    } else {
+        visual->y_pos.i.hi = arg0->y_pos.i.hi;
+    }
+#else
     visual->y_pos.i.hi = (s16)((u16*)&arg0->unk80)[1];
+#endif
     visual->unk15 = arg0->unk15 ^ PLAYER_FACING_RIGHT;
 }
 #else
@@ -582,7 +662,9 @@ void collide_with_players(struct PlayerObj* arg0)
 #ifdef VERSION_DEMO
     arg0->unk72 = 0;
     arg0->unk73 = 0;
+#ifndef VERSION_SATURN_PROTO
     arg0->unk74 = 0;
+#endif
 #endif
     if (arg0->unk68 != NULL) {
         func_8002E294(arg0, &g_Player);
@@ -597,6 +679,7 @@ void collide_with_players(struct PlayerObj* arg0)
             }
             func_8002C36C(arg0, &g_Entity, 1);
         }
+#ifndef VERSION_SATURN_PROTO
         if (qux_object.active != 0) {
             func_8002E294(arg0, (struct PlayerObj*)&qux_object);
             if (arg0->unk78 > 0) {
@@ -604,6 +687,7 @@ void collide_with_players(struct PlayerObj* arg0)
             }
             func_8002C36C(arg0, (struct PlayerObj*)&qux_object, 2);
         }
+#endif
     }
 }
 
@@ -639,7 +723,6 @@ void func_8002E294(struct PlayerObj* arg0, struct PlayerObj* arg1)
         arg1->y_pos.i.hi += (u16)arg1->unk6E;
     }
 }
-
 #ifdef VERSION_DEMO
 void func_8002E380(struct MovingObj* arg0, struct MovingObj* arg1, u8 arg2)
 {
@@ -677,7 +760,38 @@ void func_8002E380(struct MovingObj* arg0, struct MovingObj* arg1, u8 arg2)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+extern u8 D_800F59DC_demo;
+void saturn_vram_clear_banks(u32 banks);
+void DMA_CpuMemCopy4(void* destination, void* source, u32 count);
+u32 DMA_CpuResult(void);
+
+s32 demo_palette_backup[0xC0 / 4];
+
+void func_8003C198_demo(struct EngineObj* arg0)
+{
+    saturn_vram_clear_banks(7);
+    arg0->stage = 0xD;
+    arg0->substage = 0;
+    arg0->checkpoint = 0;
+    arg0->unk1F = 0;
+    arg0->enable_boss = 0;
+    arg0->unk8 = 0;
+    arg0->unkA = 0;
+    DMA_CpuMemCopy4(demo_palette_backup, saturn_player_palette_destination, 0xC0);
+    while (DMA_CpuResult() == 2) {
+    }
+    func_80013014();
+    reset_objects();
+    func_8002AB20();
+    func_80028BF0();
+    func_8002771C();
+    D_8013B814 = 0;
+    D_800F59DC_demo = 0;
+    D_80171EA8 = 0;
+    arg0->unk1++;
+}
+#elif defined(VERSION_DEMO)
 extern union TitleScratch D_80169498;
 extern u8 D_800F59DC_demo;
 

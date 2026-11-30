@@ -386,7 +386,117 @@ static u32 test_flame_jet_steps(u32 row)
     return state_run(flame_jet_steps_cases[row], row, &flame_jet_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8007B90C(struct MainObj*);
+#define FJ_ONE_FREE 0x80
+static const struct ProtoPoke proto_jet_base[] = { PO(id, 62) };
+static const struct ProtoObjectRow proto_jet_rows[] = {
+    { PP_CALL(func_8007B90C), { PO(unk2, 0) } },
+    { PP_CALL(func_8007B90C), { PO(unk2, 1) } },
+};
+static const u32 proto_jet_expected[][8] = {
+#include "main_62_flame_jet_proto_expected.inc"
+};
+static void proto_jet_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (proto_jet_rows[row].pools & FJ_ONE_FREE) {
+        FILL_ACTIVE(visual_objects, COUNT(visual_objects), 1);
+        visual_objects[COUNT(visual_objects) - 1].active = 0;
+    }
+}
+static void proto_jet_after(void* object)
+{
+    struct MainObj* self = object;
+    if (self->unk2 >= 4)
+        self->ext.main_62.unk80 = NULL;
+}
+static u32 proto_jet(u32 row)
+{
+    proto_object_after = proto_jet_after;
+    return proto_object_case_at(1, row, proto_jet_rows, proto_jet_expected, proto_jet_base, COUNT(proto_jet_base),
+        NULL, proto_jet_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+#define PROTO_JET_CASES COUNT(proto_jet_rows)
+
+static const struct ProtoObjectRow proto_jet_hit_rows[] = {
+    { PP_CALL(flame_jet_main), { PO(animation_step.packed, 0x05000106) }, PO_HIT },
+};
+static const u8 proto_jet_hit_weapons[] = { 0x21 };
+static const u32 proto_jet_hit_expected[][8] = {
+#include "main_62_flame_jet_hit_proto_expected.inc"
+};
+static const struct ProtoPoke proto_jet_hit_base[] = { PO(id, 62), PO(state, 1), PO(unk5, 1), PO(hp, 8) };
+static void proto_jet_hit_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    u8* table = (u8*)&misc_objects[COUNT(misc_objects) - 3];
+    (void)sizeof(char[sizeof(struct MiscObj) >= 0x22 * 2 + 2 ? 1 : -1]);
+    (void)row;
+    memset(table, 0, sizeof(struct MiscObj));
+    self->collision_data = (const void*)table;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static void proto_jet_hit_before(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    const struct Unk_unk68* box = flame_jet_hurt_boxes[3];
+    weapon_objects[0].id = proto_jet_hit_weapons[row];
+    weapon_objects[0].x_pos.i.hi = self->x_pos.i.hi + box->unk0 + 16;
+    weapon_objects[0].y_pos.i.hi = self->y_pos.i.hi + box->unk1 + 16;
+}
+static u32 proto_jet_hit(u32 row)
+{
+    u32 seen;
+    proto_object_after = NULL;
+    proto_object_before = proto_jet_hit_before;
+    seen = proto_object_case_at(2, row, proto_jet_hit_rows, proto_jet_hit_expected, proto_jet_hit_base,
+        COUNT(proto_jet_hit_base), NULL, proto_jet_hit_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_before = NULL;
+    return seen;
+}
+#define PROTO_JET_HIT_CASES COUNT(proto_jet_hit_rows)
+#else
+#define PROTO_JET_CASES 0
+#define PROTO_JET_HIT_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void flame_jet_setup(struct BarObj*);
+void flame_jet_extinguished(struct BarObj*);
+static const struct ProtoObjectRow proto_jet_exec_rows[] = {
+    { PP_CALL(flame_jet_setup), { PO(state, 0), PO(unk5, 0), PO(unk2, 0) } },
+    { PP_CALL(flame_jet_extinguished), { PO(state, 2), PO(unk5, 0), PO(unk2, 0), PO(unk7E, 2) } },
+};
+static const u32 proto_jet_exec_expected[][8] = {
+#include "main_62_flame_jet_exec_proto_expected.inc"
+};
+static u32 proto_jet_exec(u32 row)
+{
+    proto_object_after = NULL;
+    return proto_object_case_at(3, row, proto_jet_exec_rows, proto_jet_exec_expected, proto_jet_base,
+        COUNT(proto_jet_base), NULL, proto_jet_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_JET_EXEC_CASES COUNT(proto_jet_exec_rows)
+#else
+#define PROTO_JET_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_flame_jet_init", 0, 0, PROTO_JET_CASES, proto_jet },
+    { "proto_flame_jet_hit", 0, 0, PROTO_JET_HIT_CASES, proto_jet_hit },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_flame_jet_exec", 0, 0, PROTO_JET_EXEC_CASES, proto_jet_exec },
+#endif
     { "flame_jet_states", 0, 0, COUNT(flame_jet_states_cases), test_flame_jet_states },
     { "flame_jet_extinguishing_weapons", NULL, flame_jet_extinguishing_weapons_cases_expected, COUNT(flame_jet_extinguishing_weapons_cases_expected), flame_case },
     { "flame_jet_linked_vent_sync", NULL, flame_jet_linked_vent_sync_cases_expected, COUNT(flame_jet_linked_vent_sync_cases_expected), vent_case },
@@ -394,4 +504,4 @@ const struct CTestGroup c_test_groups[] = {
     { "flame_jet_steps", 0, 0, COUNT(flame_jet_steps_cases), test_flame_jet_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(flame_jet_states_cases) + COUNT(flame_jet_extinguishing_weapons_cases_expected) + COUNT(flame_jet_linked_vent_sync_cases_expected) + 27 + COUNT(flame_jet_steps_cases);
+const u32 c_test_count = PROTO_JET_CASES + PROTO_JET_HIT_CASES + PROTO_JET_EXEC_CASES + COUNT(flame_jet_states_cases) + COUNT(flame_jet_extinguishing_weapons_cases_expected) + COUNT(flame_jet_linked_vent_sync_cases_expected) + 27 + COUNT(flame_jet_steps_cases);

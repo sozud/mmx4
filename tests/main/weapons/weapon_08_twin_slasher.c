@@ -212,11 +212,58 @@ static const CTestCase twin_slasher_paths_cases[] = {
 };
 static const u32 twin_slasher_paths_cases_expected[] = { 0x18010101u, 0x05000003u, 0x05000003u, 0x00000003u, 0x05000003u };
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_80088A3C_demo(struct WeaponObj*);
+#define ZS(field, value) PS(struct WeaponObj, field, value)
+#define ZS_ON ZS(state, 1), PP(shot_count, 1), PP(attacking, 1)
+#define ZS_STEP(duration, event, step) ZS(animation_step.packed, (u32)(u8)(duration) << 24 | (u32)(u8)(event) << 16 | (u32)(u8)(step) << 8)
+static const struct ProtoPoke proto_slash_base[] = { ZS(id, 0x18), PP(unk2, 1) };
+static const struct ProtoObjectRow proto_slash_rows[] = {
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x18) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x1B) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x1C) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x1D) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x1E) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x1F) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x20) } },
+    { PP_CALL(func_80088A3C_demo), { ZS(id, 0x20), ZS(unk2, 1) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 0, 0) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 0, 1), PP(attacking, 0) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 0, 1), PP(unk17, 0x5F) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 2, 1), PP(combo, 1) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 2, 1), ZS(id, 0x1B), PP(unk17, 0x54), PP(combo, 3), ZS(unk2, 3) } },
+    { PP_CALL(func_80088A3C_demo), { ZS_ON, ZS_STEP(5, 2, 1), ZS(id, 0x21) } },
+};
+static const u32 proto_slash_expected[][8] = {
+#include "weapon_08_zero_slash_proto_expected.inc"
+};
+static void proto_slash_setup(void* object, u32 row)
+{
+    (void)object;
+    (void)row;
+    g_Player.animation_table = (u32**)D_8011AFF0;
+}
+static u32 proto_slash(u32 row)
+{
+    return proto_object_case_at(1, row, proto_slash_rows, proto_slash_expected, proto_slash_base,
+        COUNT(proto_slash_base), NULL, proto_slash_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_SLASH_CASES COUNT(proto_slash_rows)
+#else
+#define PROTO_SLASH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_zero_slash", 0, 0, PROTO_SLASH_CASES, proto_slash },
+#endif
     { "twin_slasher_trail_archive_gates", NULL, twin_slasher_trail_archive_gates_cases_expected, COUNT(twin_slasher_trail_archive_gates_cases_expected), trail_case },
     { "twin_slasher_charged_update", 0, 0, 1, test_twin_slasher_charged_update },
     { "twin_slasher_update", 0, 0, 1, test_twin_slasher_update },
     { "twin_slasher_paths", twin_slasher_paths_cases, twin_slasher_paths_cases_expected, COUNT(twin_slasher_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(twin_slasher_trail_archive_gates_cases_expected) + 1 + 1 + COUNT(twin_slasher_paths_cases);
+const u32 c_test_count = PROTO_SLASH_CASES + COUNT(twin_slasher_trail_archive_gates_cases_expected) + 1 + 1 + COUNT(twin_slasher_paths_cases);

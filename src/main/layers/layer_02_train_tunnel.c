@@ -72,7 +72,7 @@ void func_800D9268(struct LayerObj* self)
     background_objects[2].unk4E = 5;
     background_objects[0].unk2E = 0xA0;
     background_objects[0].unk2C = 0x30;
-    func_8001540C(5, DEMO_ALT(SATURN_SOUND(9, 0x42), 0), NULL);
+    func_8001540C(5, DEMO_ALT(SATURN_SOUND(9, 0x42), SATURN_SOUND(0, 0x42)), NULL);
     train_tunnel_main(self);
 }
 

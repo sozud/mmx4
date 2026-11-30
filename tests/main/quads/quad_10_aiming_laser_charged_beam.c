@@ -299,10 +299,65 @@ static u32 beam_transitions(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800D6B9C(struct QuadObj* self, struct PlayerObj* player, struct PlayerObj* owner);
+#define PROTO_BEAM (&g_QuadObjects[COUNT(g_QuadObjects) - 1])
+static void proto_beam_init(void)
+{
+    func_800D6B9C(PROTO_BEAM, &g_Player, (struct PlayerObj*)&weapon_objects[0]);
+}
+static void proto_beam_sweep(void)
+{
+    aiming_laser_charged_beam_sweep(PROTO_BEAM, &g_Player, (struct PlayerObj*)&weapon_objects[0]);
+}
+void aiming_laser_charged_beam_extend(struct QuadObj*, struct PlayerObj*, struct PlayerObj*);
+static void proto_beam_extend(void)
+{
+    aiming_laser_charged_beam_extend(PROTO_BEAM, &g_Player, (struct PlayerObj*)&weapon_objects[0]);
+}
+#define QB(field, value) PS(struct QuadObj, field, value)
+#define QB_AIM PP_WPN(0, ext.weapon_6.adjusted_direction, 13)
+static const struct ProtoPoke proto_beam_base[] = { QB(id, 0xA) };
+static const struct ProtoObjectRow proto_beam_rows[] = {
+    { PP_CALL_NONE(proto_beam_init), { QB(state, 1), QB(unk2, 3), QB_AIM } },
+    { PP_CALL_NONE(proto_beam_init), { QB(state, 1), QB(unk2, 0), QB_AIM } },
+    { PP_CALL_NONE(proto_beam_sweep), { QB(state, 2), QB(unk2, 3), QB(on_screen, 0), QB(ext.quad_10.counter, 0x22), QB(ext.quad_10.progress, 0x78), QB_AIM } },
+    { PP_CALL_NONE(proto_beam_sweep), { QB(state, 2), QB(unk2, 3), QB(on_screen, 1), QB(ext.quad_10.counter, 0x21), QB(ext.quad_10.progress, 0x78), QB_AIM } },
+    { PP_CALL_NONE(proto_beam_extend), { QB(state, 1), QB(unk2, 3), QB(ext.quad_10.counter, 0x40), QB(ext.quad_10.progress, 0x78), QB_AIM } },
+    { PP_CALL_NONE(proto_beam_extend), { QB(state, 1), QB(unk2, 3), QB(ext.quad_10.counter, 0x40), QB(ext.quad_10.progress, 0x10), QB_AIM } },
+};
+#undef QB
+#undef QB_AIM
+static const u32 proto_beam_expected[][8] = {
+#include "quad_10_charged_beam_proto_expected.inc"
+};
+static void proto_beam_setup(void* object, u32 row)
+{
+    struct QuadObj* self = object;
+    (void)row;
+    weapon_objects[0].active = 1;
+    self->unk5C = (struct PlayerObj*)&weapon_objects[0];
+}
+static u32 proto_beam(u32 row)
+{
+    return proto_object_case_at(1, row, proto_beam_rows, proto_beam_expected, proto_beam_base,
+        COUNT(proto_beam_base), NULL, proto_beam_setup, PROTO_BEAM, sizeof(struct QuadObj),
+        COUNT(main_objects), PO_MORE);
+}
+#undef PROTO_BEAM
+#define PROTO_BEAM_CASES COUNT(proto_beam_rows)
+#else
+#define PROTO_BEAM_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_charged_beam", 0, 0, PROTO_BEAM_CASES, proto_beam },
+#endif
     { "charged_beam_cancellation", NULL, charged_beam_cancellation_cases_expected, COUNT(charged_beam_cancellation_cases_expected), cancel_case },
     { "charged_beam_edges", charged_beam_edges_cases, charged_beam_edges_cases_expected, COUNT(charged_beam_edges_cases), 0 },
     { "charged_beam_transitions", 0, 0, 30, beam_transitions },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(charged_beam_cancellation_cases_expected) + COUNT(charged_beam_edges_cases) + 30;
+const u32 c_test_count = PROTO_BEAM_CASES + COUNT(charged_beam_cancellation_cases_expected) + COUNT(charged_beam_edges_cases) + 30;

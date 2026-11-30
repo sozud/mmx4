@@ -206,7 +206,7 @@ void func_80080834(struct MainObj* self)
         }
         if (hit < 0) {
             STOP_SOUND(2, 0xE1, 0x6);
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
             self->state = 2;
             self->unk5 = 0;
             self->ext.main_66.partner->state = 3;

@@ -126,9 +126,70 @@ static u32 test_owl_cyclone_states(u32 row)
     return object_run(owl_cyclone_states_cases[row], row, &owl_cyclone_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A42C8(struct ShotObj*);
+#define OC(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_cyclone_base[] = {
+    OC(id, 38),
+    PO_OWN(active, 1),
+    PO_OWN(x_pos.i.hi, 0x100),
+    PO_OWN(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_cyclone_rows[] = {
+    { PP_CALL(func_800A42C8), { OC(unk2, 0), PO_OWN(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_800A42C8), { OC(unk2, 1) } },
+    { PP_CALL(func_800A42C8), { OC(unk2, 2) } },
+    { PP_CALL(func_800A42C8), { OC(unk2, 2), PO_OWN(unk17, 4) } },
+    { PP_CALL(func_800A42C8), { OC(unk2, 3) } },
+    { PP_CALL(func_800A42C8), { OC(unk2, 4) } },
+};
+static const u32 proto_cyclone_expected[][8] = {
+#include "shot_38_owl_cyclone_proto_expected.inc"
+};
+static void proto_cyclone_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_cyclone(u32 row)
+{
+    return proto_object_case_at(1, row, proto_cyclone_rows, proto_cyclone_expected, proto_cyclone_base,
+        COUNT(proto_cyclone_base), NULL, proto_cyclone_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_cyclone_trail_rows[] = {
+    { PP_CALL(owl_cyclone_spawn_trail), { OC(state, 1), OC(unk84.value, 3) } },
+};
+static const u32 proto_cyclone_trail_expected[][8] = {
+#include "shot_38_owl_cyclone_trail_proto_expected.inc"
+};
+static u32 proto_cyclone_trail(u32 row)
+{
+    return proto_object_case_at(2, row, proto_cyclone_trail_rows, proto_cyclone_trail_expected, proto_cyclone_base,
+        COUNT(proto_cyclone_base), NULL, proto_cyclone_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_CYCLONE_CASES (COUNT(proto_cyclone_rows) + COUNT(proto_cyclone_trail_rows))
+#else
+#define PROTO_CYCLONE_CASES COUNT(proto_cyclone_rows)
+#endif
+#else
+#define PROTO_CYCLONE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_owl_cyclone", 0, 0, COUNT(proto_cyclone_rows), proto_cyclone },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_owl_cyclone_trail", 0, 0, COUNT(proto_cyclone_trail_rows), proto_cyclone_trail },
+#endif
     { "owl_cyclone_states", 0, 0, COUNT(owl_cyclone_states_cases), test_owl_cyclone_states },
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(owl_cyclone_states_cases) + COUNT(pool_full_cases);
+const u32 c_test_count = PROTO_CYCLONE_CASES + COUNT(owl_cyclone_states_cases) + COUNT(pool_full_cases);

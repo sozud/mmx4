@@ -503,8 +503,8 @@ extern struct Unk_unk68 unused_ride_armor_hit_box;
 extern struct Unk_unk68 unused_ride_armor_terrain_box;
 extern struct Unk_unk68 unused_ride_armor_debris[2];
 extern void (*unused_ride_armor_step_funcs[11])(struct MainObj*);
-extern void (*unused_ride_armor_despawn_funcs[3])();
-extern void (*unused_ride_armor_state_funcs[3])();
+extern void (*unused_ride_armor_despawn_funcs[3])(struct MainObj*);
+extern void (*unused_ride_armor_state_funcs[3])(struct MainObj*);
 #else
 struct Unk_unk68 unused_ride_armor_anim_0[5] = {
     { 100, 0, 1, 0 },

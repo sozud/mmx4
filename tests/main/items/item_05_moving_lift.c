@@ -183,10 +183,43 @@ static u32 test_moving_lift_misc(u32 row)
     return object_run(moving_lift_misc_cases[row], row, &moving_lift_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define LIFT(field, value) PS(struct ItemObj, field, value)
+static const struct ProtoPoke proto_lift_base[] = { LIFT(id, 5), LIFT(state, 1), LIFT(unk76, 1) };
+static const struct ProtoObjectRow proto_lift_rows[] = {
+    { PP_CALL(func_800C1050), { LIFT(unk2, 3) } },
+};
+#undef LIFT
+static const u32 proto_lift_expected[][8] = {
+#include "item_05_moving_lift_ridden_proto_expected.inc"
+};
+static void proto_lift_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->unk68 = (struct Unk_unk68*)moving_lift_boxes[self->unk2];
+    self->x_pos.i.hi = g_Player.x_pos.i.hi + 0x100;
+    self->y_pos.i.hi = 0x500;
+}
+static u32 proto_lift(u32 row)
+{
+    return proto_object_case_at(1, row, proto_lift_rows, proto_lift_expected, proto_lift_base, COUNT(proto_lift_base),
+        NULL, proto_lift_setup, &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_LIFT_CASES COUNT(proto_lift_rows)
+#else
+#define PROTO_LIFT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_lift_ridden", 0, 0, PROTO_LIFT_CASES, proto_lift },
+#endif
     { "moving_lift_misc", 0, 0, COUNT(moving_lift_misc_cases), test_moving_lift_misc },
     { "moving_lift_spawn_effect", 0, 0, 1, test_moving_lift_spawn_effect },
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(moving_lift_misc_cases) + 1 + COUNT(pool_full_cases);
+const u32 c_test_count = PROTO_LIFT_CASES + COUNT(moving_lift_misc_cases) + 1 + COUNT(pool_full_cases);

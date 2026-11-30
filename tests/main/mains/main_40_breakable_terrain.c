@@ -320,11 +320,66 @@ static u32 main_paths(u32 row)
     return obj.ext.main_40.unk80;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_block_base[] = { PO(id, 40), PO(unk2, 0x10) };
+static const struct ProtoObjectRow proto_block_rows[] = {
+    { (void (*)(void))func_80061F2C, PP_VOID, 0x60, { PO(hp, 4) }, PO_HIT },
+    { (void (*)(void))func_80061F2C, PP_VOID, 0x60, { PO(hp, 3) }, PO_HIT },
+    { (void (*)(void))func_80061F2C, PP_VOID, -0x20, { PO(hp, 4) } },
+};
+static const u32 proto_block_expected[][8] = {
+#include "main_40_breakable_terrain_block_proto_expected.inc"
+};
+static void proto_block_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi + 0x60;
+    self->y_pos = g_Player.y_pos;
+}
+static void proto_block_place(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi + proto_block_rows[row].arg;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_block(u32 row)
+{
+    return proto_object_case_at(2, row, proto_block_rows, proto_block_expected, proto_block_base,
+        COUNT(proto_block_base), (void (*)(void*))func_80061DFC, proto_block_place,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_BLOCK_CASES COUNT(proto_block_rows)
+
+void breakable_terrain_spawn_rubble(struct MainObj*);
+static const struct ProtoObjectRow proto_rubble_rows[] = {
+    { PP_CALL(breakable_terrain_spawn_rubble), { PO(ext.main_40.unk81, 0), PO_SEED(0) } },
+};
+static const u32 proto_rubble_expected[][8] = {
+#include "main_40_breakable_terrain_rubble_proto_expected.inc"
+};
+static u32 proto_rubble(u32 row)
+{
+    return proto_object_case_at(3, row, proto_rubble_rows, proto_rubble_expected, proto_block_base,
+        COUNT(proto_block_base), NULL, proto_block_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_RUBBLE_CASES COUNT(proto_rubble_rows)
+#else
+#define PROTO_BLOCK_CASES 0
+#define PROTO_RUBBLE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_breakable_block", 0, 0, PROTO_BLOCK_CASES, proto_block },
+    { "proto_breakable_rubble", 0, 0, PROTO_RUBBLE_CASES, proto_rubble },
+#endif
     { "breakable_terrain_main", 0, 0, COUNT(breakable_terrain_main_cases), test_breakable_terrain_main },
     { "func_80061F2C", 0, 0, 3, test_func_80061F2C },
     { "main_paths", 0, 0, 4, main_paths },
     { "breakable_terrain_steps", 0, 0, COUNT(breakable_terrain_steps_cases), test_breakable_terrain_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(breakable_terrain_main_cases) + 3 + 4 + COUNT(breakable_terrain_steps_cases);
+const u32 c_test_count = PROTO_BLOCK_CASES + PROTO_RUBBLE_CASES + COUNT(breakable_terrain_main_cases) + 3 + 4 + COUNT(breakable_terrain_steps_cases);

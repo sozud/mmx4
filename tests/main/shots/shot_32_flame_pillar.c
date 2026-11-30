@@ -78,8 +78,39 @@ static u32 test_pillar(u32 row)
     return object_run(pillar_cases[row], row, &pillar_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_pillar_base[] = { PS(struct ShotObj, id, 32), PO_OWN(active, 1), PO_OWN(id, 0x20),
+    PO_OWN(x_pos.i.hi, 0x100), PO_OWN(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_pillar_rows[] = {
+    { PP_CALL(func_800A0170), { PS(struct ShotObj, unk2, 0) } },
+    { PP_CALL(func_800A0170), { PS(struct ShotObj, unk2, 1) } },
+};
+static const u32 proto_pillar_expected[][8] = {
+#include "shot_32_flame_pillar_init_proto_expected.inc"
+};
+static void proto_pillar_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_pillar(u32 row)
+{
+    return proto_object_case_at(1, row, proto_pillar_rows, proto_pillar_expected, proto_pillar_base,
+        COUNT(proto_pillar_base), NULL, proto_pillar_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_PILLAR_CASES COUNT(proto_pillar_rows)
+#else
+#define PROTO_PILLAR_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_flame_pillar_init", 0, 0, PROTO_PILLAR_CASES, proto_pillar },
+#endif
     { "flame_pillar_states", 0, 0, COUNT(pillar_cases), test_pillar },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(pillar_cases);
+const u32 c_test_count = PROTO_PILLAR_CASES + COUNT(pillar_cases);

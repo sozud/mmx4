@@ -1414,7 +1414,7 @@ void func_8007FD24(struct MainObj* arg0)
         arg0->unk5 = 0;
         arg0->unk6 = 0;
         arg0->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         update_on_screen(BASE_OBJECT(arg0), 0x40, 0x40);
         return;
     }
@@ -1728,20 +1728,20 @@ extern union AnimationStep magma_dragoon_anim_36[];
 extern union AnimationStep magma_dragoon_anim_37[];
 extern void* magma_dragoon_animations[38];
 extern struct Unk_unk68 magma_dragoon_fire_volley_debris;
-extern void (*magma_dragoon_intro_funcs[8])();
-extern void (*magma_dragoon_dive_kick_funcs[4])();
-extern void (*magma_dragoon_flame_burst_funcs[2])();
-extern void (*magma_dragoon_fire_volley_funcs[3])();
-extern void (*magma_dragoon_breath_funcs[2])();
-extern void (*magma_dragoon_leap_center_funcs[4])();
-extern void (*magma_dragoon_leap_wall_funcs[3])();
-extern void (*magma_dragoon_fireball_funcs[2])();
+extern void (*magma_dragoon_intro_funcs[8])(struct MainObj*);
+extern void (*magma_dragoon_dive_kick_funcs[4])(struct MainObj*);
+extern void (*magma_dragoon_flame_burst_funcs[2])(struct MainObj*);
+extern void (*magma_dragoon_fire_volley_funcs[3])(struct MainObj*);
+extern void (*magma_dragoon_breath_funcs[2])(struct MainObj*);
+extern void (*magma_dragoon_leap_center_funcs[4])(struct MainObj*);
+extern void (*magma_dragoon_leap_wall_funcs[3])(struct MainObj*);
+extern void (*magma_dragoon_fireball_funcs[2])(struct MainObj*);
 extern void (*magma_dragoon_fireball_low_funcs[2])(struct MainObj*);
-extern void (*magma_dragoon_rising_punch_funcs[5])();
-extern void (*magma_dragoon_stagger_funcs[5])();
-extern void (*magma_dragoon_step_funcs[14])();
-extern void (*magma_dragoon_death_funcs[8])();
-extern void (*magma_dragoon_state_funcs[3])();
+extern void (*magma_dragoon_rising_punch_funcs[5])(struct MainObj*);
+extern void (*magma_dragoon_stagger_funcs[5])(struct MainObj*);
+extern void (*magma_dragoon_step_funcs[14])(struct MainObj*);
+extern void (*magma_dragoon_death_funcs[8])(struct MainObj*);
+extern void (*magma_dragoon_state_funcs[3])(struct MainObj*);
 #else
 #ifdef VERSION_DEMO
 extern struct Unk_unk68 magma_dragoon_terrain_box;

@@ -440,7 +440,7 @@ void jet_stingray_intro_fill_health(struct MainObj* self)
     if (DEMO_ALT(update_boss_music_delay() == 0, 1) && (self->animation_step.fields.relative_step == 0)) {
         if (self->hp < 0x30) {
             if (--self->unk7C == 0) {
-                func_8001540C(0, SATURN_SOUND(0xE, 0x14), 0);
+                func_8001540C(0, SATURN_SOUND(0xE, PROTO_SOUND(0x14, 0x10)), 0);
                 self->unk7C = 2;
             }
             self->hp++;
@@ -1552,7 +1552,7 @@ void func_80071D30(struct MainObj* self)
         self->state++;
         self->unk5 = 0;
         self->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         return;
     }
 

@@ -654,8 +654,78 @@ static u32 ray_return(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A16FC(struct ShotObj*);
+extern const u8* D_800D444C_demo[];
+#define RT(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_ray_init_base[] = { RT(id, 34) };
+static const struct ProtoObjectRow proto_ray_init_rows[] = {
+    { PP_CALL(func_800A16FC), { RT(unk2, 2), RT(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_800A16FC), { RT(unk2, 3), RT(unk15, 0) } },
+};
+#undef RT
+static const u32 proto_ray_init_expected[][8] = {
+#include "shot_34_ray_trap_init_proto_expected.inc"
+};
+static void proto_ray_init_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->animation_table = (u32**)D_800D444C_demo;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_ray_init(u32 row)
+{
+    return proto_object_case_at(1, row, proto_ray_init_rows, proto_ray_init_expected, proto_ray_init_base,
+        COUNT(proto_ray_init_base), NULL, proto_ray_init_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#ifdef VERSION_SATURN_PROTO
+#define RT(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoObjectRow proto_ray_more_rows[] = {
+    { (void (*)(void))ray_trap_chase, PP_VOID, 4, { RT(state, 1), RT(unk5, 3), RT(unk6, 0), RT(unk70, 0) } },
+    { (void (*)(void))ray_trap_chase, PP_VOID, 0x40,
+        { RT(state, 1), RT(unk5, 3), RT(unk6, 0), RT(unk70, 1), RT(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_800A2098), { RT(state, 1), RT(unk2, 0), PO(hp, 1) }, PO_HIT },
+};
+#undef RT
+static const u32 proto_ray_more_expected[][8] = {
+#include "shot_34_ray_trap_more_proto_expected.inc"
+};
+static void proto_ray_more_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    proto_ray_init_setup(object, row);
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->bg_offset = g_Player.bg_offset;
+    g_Player.x_pos.i.hi = self->x_pos.i.hi + proto_ray_more_rows[row].arg;
+}
+static u32 proto_ray_more(u32 row)
+{
+    return proto_object_case_at(2, row, proto_ray_more_rows, proto_ray_more_expected, proto_ray_init_base,
+        COUNT(proto_ray_init_base), NULL, proto_ray_more_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_RAY_INIT_CASES (COUNT(proto_ray_init_rows) + COUNT(proto_ray_more_rows))
+#else
+#define PROTO_RAY_INIT_CASES COUNT(proto_ray_init_rows)
+#endif
+#else
+#define PROTO_RAY_INIT_CASES 0
+#endif
+
 static u32 ray_paths(u32 row);
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_ray_trap_init", 0, 0, COUNT(proto_ray_init_rows), proto_ray_init },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ray_trap_more", 0, 0, COUNT(proto_ray_more_rows), proto_ray_more },
+#endif
     { "ray_paths", 0, 0, 18, ray_paths },
     { "ray_trap_states", 0, 0, COUNT(ray_trap_states_cases), test_ray_trap_states },
     { "ray_chase_context", NULL, ray_chase_context_cases_expected, COUNT(ray_chase_context_cases_expected), ray_chase_context_cases_row },
@@ -667,7 +737,7 @@ const struct CTestGroup c_test_groups[] = {
     { "ray_trap_return", NULL, NULL, 80, ray_return },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ray_trap_states_cases) + COUNT(ray_chase_context_cases_expected) + COUNT(ray_trap_ride_owner_defaults_cases_expected) + COUNT(ray_trap_wall_rebound_cases) + COUNT(ray_trap_wall_stick_cases) + 2 + 1 + 80 + 18;
+const u32 c_test_count = PROTO_RAY_INIT_CASES + COUNT(ray_trap_states_cases) + COUNT(ray_chase_context_cases_expected) + COUNT(ray_trap_ride_owner_defaults_cases_expected) + COUNT(ray_trap_wall_rebound_cases) + COUNT(ray_trap_wall_stick_cases) + 2 + 1 + 80 + 18;
 
 void func_800A16FC(struct ShotObj*);
 void func_800A1B1C(struct ShotObj*);

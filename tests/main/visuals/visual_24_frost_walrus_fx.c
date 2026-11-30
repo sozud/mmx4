@@ -301,8 +301,79 @@ static u32 test_frost_walrus_fx_states(u32 row)
     return object_run(frost_walrus_fx_states_cases[row], row, &frost_walrus_fx_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void frost_walrus_fx_regrow(struct VisualObj*);
+#define FR(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_regrow_base[] = { FR(id, 0x18), FR(state, 1) };
+static const struct ProtoObjectRow proto_regrow_rows[] = {
+    { PP_CALL(frost_walrus_fx_regrow), { FR(animation_step.packed, 2u << 24 | 0u << 8) } },
+    { PP_CALL(frost_walrus_fx_regrow), { FR(animation_step.packed, 2u << 24 | 1u << 8) } },
+};
+#undef FR
+static const u32 proto_regrow_expected[][8] = {
+#include "visual_24_frost_walrus_fx_regrow_proto_expected.inc"
+};
+static void proto_regrow_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_regrow(u32 row)
+{
+    return proto_object_case_at(1, row, proto_regrow_rows, proto_regrow_expected, proto_regrow_base,
+        COUNT(proto_regrow_base), NULL, proto_regrow_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_REGROW_CASES COUNT(proto_regrow_rows)
+
+void frost_walrus_fx_stagger_follow(struct VisualObj*);
+#define FR(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_stagger_base[] = { FR(id, 0x18), PO_OWN(active, 1), PO_OWN(id, 0x39), PO_OWN(unk15, PLAYER_FACING_RIGHT), PO_OWN(unk42, 0x8123) };
+static const struct ProtoObjectRow proto_stagger_rows[] = {
+    { PP_CALL(frost_walrus_fx_update), { FR(state, 0), FR(unk2, 0x21) } },
+    { PP_CALL(frost_walrus_fx_stagger_follow), { FR(state, 1), FR(unk5, 5), FR(animation_step.packed, 2u << 24 | 0u << 8) } },
+    { PP_CALL(frost_walrus_fx_stagger_follow), { FR(state, 1), FR(unk5, 5), FR(animation_step.packed, 2u << 24 | 1u << 8) } },
+};
+#undef FR
+static const u32 proto_stagger_expected[][8] = {
+#include "visual_24_frost_walrus_fx_stagger_proto_expected.inc"
+};
+extern void* frost_walrus_animations[39];
+static void proto_stagger_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    struct MainObj* owner = &main_objects[PO_SLOT];
+    (void)row;
+    owner->animation_table = (const u8* const*)frost_walrus_animations;
+    owner->x_pos.i.hi = g_Player.x_pos.i.hi + 0x20;
+    owner->y_pos = g_Player.y_pos;
+    self->unk50 = (struct PlayerObj*)owner;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_stagger(u32 row)
+{
+    return proto_object_case_at(2, row, proto_stagger_rows, proto_stagger_expected, proto_stagger_base,
+        COUNT(proto_stagger_base), NULL, proto_stagger_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_STAGGER_CASES COUNT(proto_stagger_rows)
+#else
+#define PROTO_REGROW_CASES 0
+#define PROTO_STAGGER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_walrus_fx_regrow", 0, 0, PROTO_REGROW_CASES, proto_regrow },
+    { "proto_walrus_fx_stagger", 0, 0, PROTO_STAGGER_CASES, proto_stagger },
+#endif
     { "frost_walrus_fx_states", 0, 0, COUNT(frost_walrus_fx_states_cases), test_frost_walrus_fx_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(frost_walrus_fx_states_cases);
+const u32 c_test_count = PROTO_REGROW_CASES + PROTO_STAGGER_CASES + COUNT(frost_walrus_fx_states_cases);

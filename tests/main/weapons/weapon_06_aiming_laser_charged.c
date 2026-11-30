@@ -661,7 +661,77 @@ static const CTestCase aiming_paths_cases[] = {
 };
 static const u32 aiming_paths_cases_expected[] = { 0u, 0x1080801u, 0x1000800u, 0x1070701u, 0x1090901u, 0x11080801u, 0x10000u, 0x10001u, 0x2040606u, 0x2030206u, 0x1000001u, 0x1101001u };
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+enum { AL_TARGET = 1,
+    AL_ITEM = 2,
+    AL_SLOT0 = 4,
+    AL_SLOT01 = 8,
+    AL_TARGET_SLOT = 16,
+    AL_MARKER = 32 };
+#define AL(field, value) PS(struct WeaponObj, field, value)
+#define AL_RUN(arg) (void (*)(void)) func_800961B0, PP_VOID, (arg)
+#define AL_RETICLE AL(unk2, 3), AL(state, 1), AL(ext.weapon_6.direction, 8)
+static const struct ProtoPoke proto_laser_base[] = { AL(id, 6), PP(weapon, 6), PO_OWN(active, 1), PO_OWN(hp, 0x10) };
+static const struct ProtoObjectRow proto_laser_rows[] = {
+    { AL_RUN(0), { AL_RETICLE, PP_ENG(unkF, 1) } },
+    { AL_RUN(0), { AL(unk2, 3) } },
+    { AL_RUN(0), { AL_RETICLE, PP(attacking, 1), PP(last_shot_type, 0xF) } },
+    { AL_RUN(AL_TARGET | AL_SLOT01), { AL_RETICLE } },
+    { AL_RUN(AL_TARGET | AL_TARGET_SLOT), { AL_RETICLE } },
+    { AL_RUN(AL_MARKER), { PO_OWN(active, 0) } },
+    { AL_RUN(AL_MARKER), { PO_OWN(hp, 0) } },
+    { AL_RUN(AL_MARKER), { AL(state, 2), AL(ext.weapon_6.lifetime, 5), PP(input_locked, 1) } },
+    { AL_RUN(AL_MARKER), { AL(state, 2), AL(ext.weapon_6.lifetime, 5), PP(actions_reset, 1) } },
+    { AL_RUN(AL_MARKER), { AL(state, 2) } },
+    { AL_RUN(AL_MARKER), { AL(state, 2), AL(ext.weapon_6.lifetime, 5) } },
+    { AL_RUN(AL_MARKER), { AL(state, 2), AL(ext.weapon_6.lifetime, 5), AL(ext.weapon_6.timer, 3) } },
+    { AL_RUN(AL_MARKER), { AL(state, 1), PP_ENG(unkF, 1) } },
+    { AL_RUN(0), { AL_RETICLE, PP(unk15, 0) } },
+};
+static const u32 proto_laser_expected[][8] = {
+#include "weapon_06_aiming_laser_proto_expected.inc"
+};
+static void proto_laser_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    u32 arg = (u32)proto_laser_rows[row].arg;
+    struct MainObj* target = &main_objects[PO_SLOT];
+    if (arg & AL_ITEM)
+        target = (struct MainObj*)&item_objects[COUNT(item_objects) - 1];
+    if (arg & (AL_TARGET | AL_ITEM)) {
+        s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+        box[0] = box[1] = -16;
+        box[2] = box[3] = 32;
+        target->active = 1;
+        target->hurt_box = box;
+        target->x_pos.i.hi = g_Player.x_pos.i.hi + (g_Player.unk15 ? 0x60 : -0x60);
+        target->y_pos.i.hi = g_Player.y_pos.i.hi;
+    }
+    if (arg & (AL_SLOT0 | AL_SLOT01))
+        g_Player.weapon_06_slots[0] = &main_objects[PO_SLOT - 1];
+    if (arg & AL_SLOT01)
+        g_Player.weapon_06_slots[1] = &main_objects[PO_SLOT - 2];
+    if (arg & AL_TARGET_SLOT)
+        g_Player.weapon_06_slots[2] = target;
+    if (arg & AL_MARKER)
+        self->owner = (struct PlayerObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_laser(u32 row)
+{
+    return proto_object_case_at(1, row, proto_laser_rows, proto_laser_expected, proto_laser_base,
+        COUNT(proto_laser_base), NULL, proto_laser_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_LASER_CASES COUNT(proto_laser_rows)
+#else
+#define PROTO_LASER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_aiming_laser", 0, 0, PROTO_LASER_CASES, proto_laser },
+#endif
 #ifndef VERSION_DEMO
     { "aiming_lock_slots", aiming_lock_slots_cases, aiming_lock_slots_cases_expected, COUNT(aiming_lock_slots_cases), 0 },
 #endif
@@ -676,4 +746,4 @@ const struct CTestGroup c_test_groups[] = {
     { "aiming_paths", aiming_paths_cases, aiming_paths_cases_expected, COUNT(aiming_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = LOCK_SLOT_CASES + COUNT(aiming_marker_dispatch_cases) + COUNT(aiming_reticle_hiding_cases) + COUNT(charged_aiming_thresholds_cases) + 2 + 6 + COUNT(aiming_laser_charged_dispatch_cases) + COUNT(aiming_laser_cancellation_cases) + 10 + COUNT(aiming_paths_cases);
+const u32 c_test_count = PROTO_LASER_CASES + LOCK_SLOT_CASES + COUNT(aiming_marker_dispatch_cases) + COUNT(aiming_reticle_hiding_cases) + COUNT(charged_aiming_thresholds_cases) + 2 + 6 + COUNT(aiming_laser_charged_dispatch_cases) + COUNT(aiming_laser_cancellation_cases) + 10 + COUNT(aiming_paths_cases);

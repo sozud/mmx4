@@ -135,6 +135,19 @@ extern u16 D_800F1868[18];
 extern void (*D_800F1AB0[])(void);
 #endif
 
+#ifdef MMX4_SATURN
+#define LOAD_ANIMATION_STEP(obj)                               \
+    {                                                          \
+        const s8* step_ = (const s8*)(obj)->animation_cursor;  \
+        (obj)->animation_step.fields.duration = step_[0];      \
+        (obj)->animation_step.fields.event = step_[1];         \
+        (obj)->animation_step.fields.relative_step = step_[2]; \
+        (obj)->animation_step.fields.frame_index = step_[3];   \
+    }
+#else
+#define LOAD_ANIMATION_STEP(obj) (obj)->animation_step.packed = *(obj)->animation_cursor
+#endif
+
 s32 set_animation(void* object, s32 animation)
 {
     struct AnimatedObj* arg0 = object;
@@ -142,7 +155,7 @@ s32 set_animation(void* object, s32 animation)
     arg0->animation_cursor = arg0->animation_table[animation];
     arg0->previous_animation_index = 0xFF;
     arg0->unk17 = animation;
-    arg0->animation_step.packed = *arg0->animation_cursor;
+    LOAD_ANIMATION_STEP(arg0);
 }
 
 void set_animation_frame(struct AnimatedObj* arg0, s32 arg1, s32 arg2)
@@ -150,14 +163,14 @@ void set_animation_frame(struct AnimatedObj* arg0, s32 arg1, s32 arg2)
     arg0->animation_cursor = arg0->animation_table[arg1] + arg2;
     arg0->previous_animation_index = 0xFF;
     arg0->unk17 = arg1;
-    arg0->animation_step.packed = *arg0->animation_cursor;
+    LOAD_ANIMATION_STEP(arg0);
 }
 
 void animate_object(struct AnimatedObj* arg0)
 {
     if (--arg0->animation_step.fields.duration == 0) {
         arg0->animation_cursor = &arg0->animation_cursor[arg0->animation_step.fields.relative_step];
-        arg0->animation_step.packed = *arg0->animation_cursor;
+        LOAD_ANIMATION_STEP(arg0);
     }
 }
 
@@ -327,7 +340,7 @@ void func_800160F4(void)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && !defined(MMX4_SATURN)
 extern DR_MODE D_800F37A0_demo[2][2];
 extern SPRT D_800F37D0_demo[2][2];
 

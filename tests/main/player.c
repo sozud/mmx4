@@ -1975,7 +1975,211 @@ static u32 state_branch(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+void func_8003E814_demo(struct PlayerObj* self);
+void func_8003F298_demo(struct PlayerObj* self);
+void player_dash_move(struct PlayerObj* self);
+void player_dash_start(struct PlayerObj* self);
+void player_air_dash(struct PlayerObj* self);
+void player_air_dash_start(struct PlayerObj* self);
+void player_air_dash_end(struct PlayerObj* self);
+void player_ladder_climb_on_top(struct PlayerObj* self);
+void player_hurt_knockback(struct PlayerObj* self);
+void player_hurt_launch(struct PlayerObj* self);
+void player_hurt_stun(struct PlayerObj* self);
+void func_80032FA4(struct PlayerObj* self);
+void func_80034E2C(struct PlayerObj* self);
+void player_update_flash(struct PlayerObj* self);
+void player_enter_idle(struct PlayerObj* self);
+void player_enter_wall_cling(struct PlayerObj* self);
+void player_check_capsule(struct PlayerObj* self);
+#define ZERO PP(unk2, 1)
+#define GROUND PP_FLAGS(PLAYER_COLLIDE_GROUND)
+#define FACE_RIGHT PP(unk15, PLAYER_FACING_RIGHT)
+#define FIRES PP_PRESSED(PLAYER_INPUT_SHOOT), PP(shot_types[1], 0), PP(shot_count, 0), PP(shot_cooldown, 0)
+static const struct ProtoPlayerRow proto_move_rows[] = {
+    { PP_CALL(player_idle), { ZERO, PP_PRESSED(PLAYER_INPUT_SPECIAL) } },
+    { PP_CALL(player_idle), { PP_PRESSED(PLAYER_INPUT_JUMP) } },
+    { PP_CALL(player_idle), { PP_HELD(PLAYER_INPUT_RIGHT), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_idle), { PP_HELD(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_walk_start), { FIRES } },
+    { PP_CALL(player_walk_start), { PP_HELD(PLAYER_INPUT_RIGHT), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_walk_start), { PP_HELD(PLAYER_INPUT_LEFT), PP_FLAGS(0), PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_walk), { FIRES } },
+    { PP_CALL(player_walk), { PP_PRESSED(PLAYER_INPUT_JUMP) } },
+    { PP_CALL(player_walk), { PP_HELD(PLAYER_INPUT_RIGHT), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_settle), { PP_HELD(0), PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_settle), { PP_HELD(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_land), { FIRES } },
+    { PP_CALL(player_land), { PP_HELD(PLAYER_INPUT_RIGHT), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_land), { PP_HELD(0), PP_STEP(2, 0, -1) } },
+    { PP_CALL(func_8003F298_demo), { FIRES } },
+    { PP_CALL(func_8003F298_demo), { PP_PRESSED(PLAYER_INPUT_JUMP) } },
+    { PP_CALL(func_8003F298_demo), { PP_HELD(PLAYER_INPUT_RIGHT), PP_FLAGS(0) } },
+    { PP_CALL(func_8003F298_demo), { PP_HELD(0), PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_dash_move), { FACE_RIGHT, PP_FLAGS(0), PP(x_vel.val, 0), PP(dash_timer, 1) } },
+    { PP_CALL(player_dash_move), { FACE_RIGHT, PP_FLAGS(0), PP(dash_timer, 6), PP_HELD(PLAYER_INPUT_LEFT) } },
+    { PP_CALL(player_dash_move), { PP(unk15, 0), PP_FLAGS(0), PP(x_vel.val, 0), PP(dash_timer, 6), PP_HELD(PLAYER_INPUT_DASH), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_dash_move), { PP(unk15, 0), PP_FLAGS(0), PP(x_vel.val, -0x50000), PP(dash_timer, 6), PP_HELD(PLAYER_INPUT_RIGHT) } },
+    { PP_CALL(player_dash_start), { FIRES } },
+    { PP_CALL(player_dash_start), { PP_STEP(2, 0x20, 1), PP_PRESSED(PLAYER_INPUT_JUMP) } },
+    { PP_CALL(player_dash_start), { PP_STEP(2, 0x80, 1), PP_PRESSED(0) } },
+    { PP_CALL(func_8003E814_demo), { FACE_RIGHT, PP_FLAGS(0), PP(x_vel.val, 0), PP(dash_timer, 1) } },
+    { PP_CALL(func_8003E814_demo), { FACE_RIGHT, PP_FLAGS(0), PP(x_vel.val, 0x50000), PP(dash_timer, 5), PP_HELD(PLAYER_INPUT_RIGHT), PP_STEP(2, 0x40, 1) } },
+    { PP_CALL(func_8003E814_demo), { FACE_RIGHT, PP_FLAGS(0), PP(dash_timer, 5), PP_HELD(PLAYER_INPUT_LEFT) } },
+    { PP_CALL(func_8003E814_demo), { PP(unk15, 0), PP_FLAGS(0), PP(x_vel.val, 0), PP(dash_timer, 5), PP_HELD(PLAYER_INPUT_DASH), PP_STEP(2, 0, 1) } },
+    { PP_CALL(func_8003E814_demo), { PP(unk15, 0), PP_FLAGS(0), PP(x_vel.val, -0x50000), PP(dash_timer, 5), PP_HELD(PLAYER_INPUT_RIGHT) } },
+    { PP_CALL(func_8003E814_demo), { PP(unk15, 0), PP_FLAGS(0), PP(dash_timer, 5), PP_HELD(0) } },
+    { PP_CALL(player_air_dash), { PP(input_locked, 1) } },
+    { PP_CALL(player_air_dash), { PP_PRESSED(PLAYER_INPUT_SHOOT), PP(shot_types[1], 0), PP(shot_count, 0), PP(shot_cooldown, 0) } },
+    { PP_CALL(player_air_dash_end), { GROUND } },
+    { PP_CALL(player_jump), { PP(input_locked, 1), PP_FLAGS(PLAYER_COLLIDE_CEILING), PP_HELD(0), PP_STEP(2, 0x80, 1), PP(unk8A.bytes.high, 1) } },
+    { PP_CALL(player_jump), { PP_HELD(PLAYER_INPUT_JUMP), PP(y_vel.val, 0x30000), PP(unk8A.bytes.high, 0), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_fall), { PP_FLAGS(0), PP(armor_parts, 8), PP(air_action, 0), PP_PRESSED(PLAYER_INPUT_DASH) } },
+    { PP_CALL(player_ladder_up), { GROUND }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), PP_PRESSED(PLAYER_INPUT_JUMP) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), FIRES }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), ZERO, PP_PRESSED(PLAYER_INPUT_SHOOT) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), PP_PRESSED(PLAYER_INPUT_LEFT), PP_HELD(PLAYER_INPUT_UP), PP_STEP(2, 0, 1) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), PP_PRESSED(PLAYER_INPUT_RIGHT), PP_HELD(PLAYER_INPUT_DOWN), PP_STEP(2, 1, 1) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_up), { PP_FLAGS(0), PP_HELD(0) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_down), { PP_FLAGS(0), PP_PRESSED(PLAYER_INPUT_LEFT), PP_HELD(PLAYER_INPUT_UP), PP_STEP(2, 1, 1) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_down), { PP_FLAGS(0), PP_PRESSED(PLAYER_INPUT_RIGHT), PP_HELD(PLAYER_INPUT_DOWN), PP_STEP(2, 0, 1) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_down), { PP_FLAGS(0), PP_HELD(0) }, PP_LADDER_BODY },
+    { PP_CALL(player_ladder_climb_on_top), { PP_STEP(2, 0x80, -1) } },
+    { PP_CALL(player_beam_in), { PP(unk6, 0), PP(beam_in_delay, 1), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_beam_in), { PP(unk6, 0), PP(beam_in_delay, 0), GROUND, PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_beam_in), { PP(unk6, 0), PP(beam_in_delay, 0), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_beam_in), { PP(unk6, 1), PP_STEP(2, 0, 0) } },
+    { PP_CALL(player_beam_in), { PP(unk6, 1), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_update_normal), { PP_ENG(unk10, 0), PP(unk5, PLAYER_IDLE), PP(shot_cooldown, 2), PP(attack_pose_timer, 1), PP(voice_timer, 1) } },
+    { PP_CALL_NONE(player_update), { PP(update_delay_request, 1) } },
+    { PP_CALL(player_hurt_stun), { PP(stun_timer, 0) } },
+    { PP_CALL(player_hurt_stun), { PP(stun_timer, -1) } },
+    { PP_CALL(player_hurt_stun), { PP(stun_timer, -2), PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_hurt_knockback), { PP(invincibility_timer, 0x3C), PP(air_state, 1), PP(input_locked, 1) } },
+    { PP_CALL(player_hurt_launch), { PP(unk6, 0) } },
+    { PP_CALL(player_hurt_slide), { PP(unk15, 0), PP(x_vel.val, -0x10000), PP_FLAGS(0) } },
+    { PP_CALL(player_hurt_slide), { PP(unk15, 0), PP(x_vel.val, 0x10000), PP_FLAGS(PLAYER_COLLIDE_LEFT) } },
+    { PP_CALL(func_80032FA4), { PP(capsule_state, 0), PP(air_state, 1) } },
+    { PP_CALL(func_80032FA4), { PP(capsule_state, 0), PP(air_state, 0), PP(dash_momentum, 1) } },
+    { PP_CALL(player_ride), { PP_ENG(unkF, 1) } },
+    { PP_CALL(player_wall_cling), { PP_FLAGS(PLAYER_COLLIDE_RIGHT), PP_STEP(2, 0x80, 1), PP(unk8A.bytes.low, 1) } },
+    { PP_CALL(player_script_vanish), { PP(unk6, 0), PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_script_jump), { PP(unk6, 0), PP(y_vel.val, 0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_script_jump), { PP(unk6, 1), GROUND } },
+    { PP_CALL(player_script_jump), { PP(unk6, 1), PP_FLAGS(0), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_wall_jump), { PP(unk6, 1), PP_STEP(2, 0, 1) } },
+    { PP_CALL(func_80034E2C), { PP(script_action, 0x15), PP(unk17, 7), PP_STEP(2, 1, 1), PP(script_facing, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_80034E2C), { PP(script_action, 0x15), PP(unk17, 8), PP_STEP(2, 1, 1), PP(script_facing, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(player_enter_wall_cling), { PP_FLAGS(PLAYER_COLLIDE_LEFT) } },
+    { PP_CALL(player_check_capsule), { PP(capsule_state, 1), PP(hurt_phase, 0), PP(unk17, 5) } },
+    { PP_CALL(player_check_capsule), { PP(capsule_state, 1), PP(hurt_phase, 0), PP(unk17, 6) } },
+    { PP_CALL(player_check_capsule), { PP(capsule_state, 1), PP(hurt_phase, 0), PP(unk17, 0xC) } },
+    { PP_CALL(player_update_flash), { PP(unk5, PLAYER_IDLE), PP(hurt_phase, 0), PP(shot_palette_timer, 1), PP(flash_palette, 0) } },
+    { PP_CALL(player_ladder_grab), { PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_ladder_grab), { PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_ladder_step_off_bottom), { PP_STEP(2, 0, -1) } },
+    { PP_CALL(player_ladder_step_off_bottom), { PP_STEP(2, 0, 1) } },
+};
+static const u32 proto_move_expected[][8] = {
+#include "player_proto_move_expected.inc"
+};
+static u32 proto_move(u32 row)
+{
+    return proto_player_case(3, row, proto_move_rows, proto_move_expected, NULL);
+}
+#define PROTO_MOVE_CASES COUNT(proto_move_rows)
+#else
+#define PROTO_MOVE_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void player_wall_slide_release(struct PlayerObj* self);
+s32 player_check_dash_jump(struct PlayerObj* self);
+s32 func_8003FA78_demo(struct PlayerObj* self);
+s32 player_check_wall(struct PlayerObj* self);
+s32 player_check_ladder_air(struct PlayerObj* self);
+void func_80033D54(struct PlayerObj* self);
+void player_set_shoot_animation(struct PlayerObj* self);
+void player_set_ladder_shoot_animation(struct PlayerObj* self);
+void player_zero_attack_finish(struct PlayerObj* self);
+static void proto_gap_set_frame(struct PlayerObj* self, s32 animation)
+{
+    player_set_animation_frame(self, animation, 0);
+}
+#define GAP_FIRE(type) PP_PRESSED(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(shot_types[1], type), PP(shot_count, 0), PP(special_shot_count, 0), PP(shot_cooldown, 0), PP(input_locked, 0)
+#define GAP_HURT_SEED0_ROW 18
+static const struct ProtoPlayerRow proto_gap_rows[] = {
+    { PP_CALL(player_fall), { GROUND } },
+    { PP_CALL(player_wall_cling), { GROUND } },
+    { PP_CALL(player_wall_jump), { PP(unk6, 0), PP(input_locked, 0), PP_PRESSED(0), PP(unk15, 0), PP_FLAGS(PLAYER_COLLIDE_RIGHT) } },
+    { PP_CALL(player_wall_jump), { PP(unk6, 0), PP(input_locked, 0), PP_PRESSED(0), PP(unk15, 0), PP_FLAGS(0), PP(unk8A.bytes.low, 2), PP_STEP(2, 0, 1) } },
+    { PP_CALL(player_wall_jump), { PP(unk6, 1), PP(input_locked, 1), PP_HELD(PLAYER_INPUT_JUMP), PP_FLAGS(0), PP(y_vel.val, 0x30000), PP(shot_fired, 0) } },
+    { PP_CALL(player_wall_slide), { PP(unk6, 0), PP_FLAGS(0), PP(input_locked, 1) } },
+    { PP_CALL(player_wall_slide_release), { PP_FLAGS(0), PP(input_locked, 1) } },
+    { PP_CALL(player_dash), { PP_ENG(unkF, 0), PP(script_state, 0), PP(unk6, 1) } },
+    { PP_CALL(player_dash_move), { GAP_FIRE(12) } },
+    { PP_CALL(player_air_dash), { GAP_FIRE(12) } },
+    { PP_CALL(player_air_dash_start), { PP(unk6, 0), PP_STEP(2, 0x80, 1) } },
+    { PP_CALL(player_hurt_launch), { PP(unk6, 1), PP(air_state, 1), GROUND, PP(unk15, 0), PP(invincibility_timer, 0) } },
+    { PP_CALL(func_80033108), { PP_ENG(unkF, 1) } },
+    { PP_CHECK(player_check_dash_jump), { PP(input_locked, 0), PP(double_tap_dash, 0), PP_PRESSED(PLAYER_INPUT_DASH), PP_HELD(PLAYER_INPUT_LEFT), PP_FLAGS(0) } },
+    { PP_CALL(player_update_double_tap), { PP(input_locked, 0), PP(unk5, PLAYER_IDLE), PP(unk88.bytes.timer, 0), PP_PRESSED(PLAYER_INPUT_RIGHT) } },
+    { PP_CHECK(func_8003FA78_demo), { PP(input_locked, 0), PP(shot_cooldown, 0), PP(armor_parts, 8), PP(air_action, 1), PP_PRESSED(PLAYER_INPUT_DASH) } },
+    { PP_CHECK(func_8003FA78_demo), { PP(input_locked, 0), PP(shot_cooldown, 0), PP(armor_parts, 8), PP(air_action, 0), PP_PRESSED(0), PP(double_tap_dash, 0) } },
+    { PP_CHECK(player_check_wall), { PP(input_locked, 0), PP_FLAGS(PLAYER_COLLIDE_RIGHT), PP_HELD(PLAYER_INPUT_RIGHT), PP_PRESSED(0), PP(wall_climbable, 1) } },
+    { PP_CALL(func_80033D54), { PP(unk5, PLAYER_IDLE), PP(hurt_type, 2), PP(hit_facing, 0) } },
+    { PP_CALL(func_80033D54), { PP(unk5, PLAYER_IDLE), PP(hurt_type, 3), PP(hit_facing, 0) } },
+    { PP_CHECK(player_check_ladder_air), { PP(input_locked, 0), PP_HELD(PLAYER_INPUT_UP) }, PP_LADDER_NONE },
+    { PP_CALL_ARG(proto_gap_set_frame, 3), { ZERO } },
+    { PP_CALL(player_death_start), { PP(ride_state, 0) } },
+    { PP_CALL(player_update_frame_hitbox), { PP(unk2, 0), PP(is_clone, 1), PP(unk54, 0x1234) } },
+    { PP_CALL(player_update_frame_hitbox), { ZERO, PP(unk17, 3), PP(animation_step.fields.frame_index, 0x32) } },
+    { PP_CALL_ARG(player_play_voice, 2), { PP(voice_timer, 5) } },
+    { PP_CALL(player_set_idle_animation), { PP(hp, 2), PP_ENG(max_hp, 32) } },
+    { PP_CALL(player_enter_idle), { PP_ENG(unkF, 1) } },
+    { PP_CALL(player_enter_idle), { PP_ENG(unkF, 0), PP(script_state, 1), PP(script_action, 0x14), PP(unk17, 2) } },
+    { PP_CALL(player_enter_fall), { PP(dash_momentum, 1), PP(afterimage, 0) } },
+    { PP_CALL(func_800349F4), { PP_FLAGS(PLAYER_COLLIDE_LEFT), PP_HELD(0) } },
+    { PP_CALL(func_80034B64), { PP_FLAGS(PLAYER_COLLIDE_LEFT) } },
+    { PP_CALL(player_set_shoot_animation), { PP(shot_type, 6), PP(attack_pose_timer, 0x10) } },
+    { PP_CALL(player_set_ladder_shoot_animation), { PP(last_shot_type, 6), PP(attack_pose_timer, 0x10) } },
+    { PP_CALL(player_zero_attack_finish), { PP_STEP(2, 0, 0), PP_ENG(unkF, 1) } },
+};
+static const u32 proto_gap_expected[][8] = {
+#include "player_proto_gaps_expected.inc"
+};
+static u32 proto_gap_extra(u32 result)
+{
+    return proto_hash(result, PO_SOUND_QUEUE, PO_SOUND_QUEUE_SIZE);
+}
+static void proto_gap_setup(u32 row)
+{
+    cur_random = row == GAP_HURT_SEED0_ROW ? 0 : 1;
+}
+static u32 proto_gap(u32 row)
+{
+    u32 seen;
+    proto_player_extra = proto_gap_extra;
+    seen = proto_player_case(6, row, proto_gap_rows, proto_gap_expected, proto_gap_setup);
+    proto_player_extra = NULL;
+    return seen;
+}
+#define PROTO_GAP_CASES COUNT(proto_gap_rows)
+#else
+#define PROTO_GAP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_movement", 0, 0, PROTO_MOVE_CASES, proto_move },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_player_branch_gaps", 0, 0, PROTO_GAP_CASES, proto_gap },
+#endif
     { "player_hurt_slide", 0, 0, 1, test_player_hurt_slide },
     { "dash_braking", 0, 0, COUNT(dash_braking), test_dash_braking },
     { "dash_cancels", 0, 0, COUNT(dash_cancels), test_dash_cancels },
@@ -1999,4 +2203,4 @@ const struct CTestGroup c_test_groups[] = {
     { "state_branches", 0, 0, B_COUNT, state_branch },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(dash_braking) + COUNT(dash_cancels) + DEMO_ALT(2, 0) + 72 + 30 + 36 + 108 + 108 + 12 + 48 + 6 + 32 + 101 + 2 + 2 + COUNT(player_handler_rows) + 5 + B_COUNT;
+const u32 c_test_count = PROTO_MOVE_CASES + PROTO_GAP_CASES + 1 + COUNT(dash_braking) + COUNT(dash_cancels) + DEMO_ALT(2, 0) + 72 + 30 + 36 + 108 + 108 + 12 + 48 + 6 + 32 + 101 + 2 + 2 + COUNT(player_handler_rows) + 5 + B_COUNT;

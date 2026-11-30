@@ -148,8 +148,77 @@ static u32 test_gravity_switch_states(u32 row)
     return object_run(gravity_switch_states_cases[row], row, &gravity_switch_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void gravity_switch_flip_objects(void);
+#define GF_CLEAR 0x80
+static const struct ProtoObjectRow proto_flip_rows[] = {
+    { PP_CALL_NONE(gravity_switch_flip_objects), { 0 }, PP_FULL | PO_FULL_SHOTS | PO_FULL_MISC },
+};
+static const u32 proto_flip_expected[][8] = {
+#include "item_20_gravity_flip_proto_expected.inc"
+};
+static void proto_flip_setup(void* object, u32 row)
+{
+    (void)object;
+    if (proto_flip_rows[row].pools & GF_CLEAR) {
+        memset(main_objects, 0, sizeof(main_objects));
+        memset(misc_objects, 0, sizeof(misc_objects));
+        memset(weapon_objects, 0, sizeof(weapon_objects));
+        memset(shot_objects, 0, sizeof(shot_objects));
+        memset(visual_objects, 0, sizeof(visual_objects));
+    } else if (proto_flip_rows[row].pools) {
+        FILL_ACTIVE(main_objects, COUNT(main_objects), 1);
+    }
+}
+static u32 proto_flip(u32 row)
+{
+    return proto_object_case_at(1, row, proto_flip_rows, proto_flip_expected, NULL, 0, NULL, proto_flip_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_FLIP_CASES COUNT(proto_flip_rows)
+#else
+#define PROTO_FLIP_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void func_800C4F40(struct ItemObj*);
+static const struct ProtoObjectRow proto_switch_flip_rows[] = {
+    { PP_CALL(func_800C4F40), { PS(struct ItemObj, unk5, 3), PP_ENG(character_state.bytes[0], 0) } },
+    { PP_CALL(func_800C4F40), { PS(struct ItemObj, unk5, 3), PP_ENG(character_state.bytes[0], 1) } },
+};
+static const u32 proto_switch_flip_expected[][8] = {
+#include "item_20_gravity_switch_flip_proto_expected.inc"
+};
+static u32 proto_switch_flip_layers(u32 result)
+{
+    return proto_hash(result, background_objects, sizeof(background_objects[0]) * 3);
+}
+static u32 proto_switch_flip(u32 row)
+{
+    static const struct ProtoPoke base[] = { PS(struct ItemObj, id, 0x14), PS(struct ItemObj, state, 1) };
+    u32 seen;
+    proto_object_extra = proto_switch_flip_layers;
+    seen = proto_object_case_at(2, row, proto_switch_flip_rows, proto_switch_flip_expected, base, COUNT(base), NULL,
+        NULL, &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_SWITCH_FLIP_CASES COUNT(proto_switch_flip_rows)
+#else
+#define PROTO_SWITCH_FLIP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_gravity_flip", 0, 0, PROTO_FLIP_CASES, proto_flip },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_gravity_switch_flip", 0, 0, PROTO_SWITCH_FLIP_CASES, proto_switch_flip },
+#endif
     { "gravity_switch_states", 0, 0, COUNT(gravity_switch_states_cases), test_gravity_switch_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(gravity_switch_states_cases);
+const u32 c_test_count = PROTO_FLIP_CASES + PROTO_SWITCH_FLIP_CASES + COUNT(gravity_switch_states_cases);

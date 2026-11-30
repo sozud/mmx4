@@ -134,9 +134,26 @@ static const CTestCase color_filter_steps_cases[] = {
 };
 static const u32 color_filter_steps_cases_expected[] = { 0x01000200u, 0x01050C01u, 0x01050CF5u, 0x0000FF01u };
 
+#ifdef VERSION_SATURN_PROTO
+static u32 proto_color_filter_step(u32 row)
+{
+    static const u32 expected[][1] = {
+#include "effect_02_color_filter_step_proto_expected.inc"
+    };
+    u32 seen = cf_loop();
+    return c_test_observe(1, row, &seen, expected[row], 1);
+}
+#define PROTO_COLOR_FILTER_STEP_CASES 1
+#else
+#define PROTO_COLOR_FILTER_STEP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_color_filter_step", 0, 0, PROTO_COLOR_FILTER_STEP_CASES, proto_color_filter_step },
+#endif
     { "color_filter_pool", NULL, color_filter_pool_cases_expected, COUNT(color_filter_pool_cases_expected), color_filter_pool_cases_row },
     { "color_filter_steps", color_filter_steps_cases, color_filter_steps_cases_expected, COUNT(color_filter_steps_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(color_filter_pool_cases_expected) + COUNT(color_filter_steps_cases);
+const u32 c_test_count = PROTO_COLOR_FILTER_STEP_CASES + COUNT(color_filter_pool_cases_expected) + COUNT(color_filter_steps_cases);

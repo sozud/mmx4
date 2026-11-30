@@ -110,7 +110,7 @@ void func_800C4778(struct ItemObj* self)
         self->unk28 = 0;
         self->unk2C = 0;
 #ifdef VERSION_DEMO
-        self->unk16 = 5;
+        self->unk16 = VISUAL_SATURN_LAYER(5);
         self->unk7C.timer16 = 0xA;
         self->unk7 = engine_obj.character_state.fields.active;
         if (self->unk2 != 2) {

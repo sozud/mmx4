@@ -79,7 +79,7 @@ TITLE_MODE(2)
 static const CTestCase title_points_context_cases[]
     = { TITLE_ENTRIES(1) TITLE_ENTRIES(2) };
 #ifdef VERSION_DEMO
-static const u32 title_points_context_cases_expected[] = { 0xB50000u, 0x1B0000u, 0xE10000u, 0x1B0000u, 0xE70000u, 0x1B0000u, 0x10D0000u, 0x1B0000u, 0xBE0000u, 0x220000u, 0xD50000u, 0x210000u, 0xEA0000u, 0x1F0000u, 0x930000u, 0x6E0000u, 0xB80000u, 0x680000u, 0xBB0000u, 0x6E0000u, 0xCF0000u, 0x660000u, 0xE60000u, 0x640000u, 0xC30000u, 0x6E0000u, 0xF10000u, 0x6E0000u, 0xC60000u, 0x400000u, 0xD90000u, 0x2F0000u, 0xDE0000u, 0x450000u, 0xCB0000u, 0x560000u, 0x1010101u, 0x1010101u, 0x1010101u, 0x1010101u, 0x101u, 0x1F1F1Fu, 0x1D1F1F1Fu, 0x1E1E1D1Du, 0x1F1F1E1Eu, 0x1E1Fu, 0x800000u, 0x40u, 0xFF4F0000u, 0xFFE90000u, 0xFF250000u, 0xFFEB0000u, 0xFF210000u, 0xFFED0000u, 0xFEFD0000u, 0xFFEF0000u, 0xFF4E0000u, 0xFFEA0000u, 0xFF390000u, 0xFFED0000u, 0xFF260000u, 0xFFF10000u, 0xFF7F0000u, 0xFFA40000u, 0xFF5C0000u, 0xFFAC0000u, 0xFF5B0000u, 0xFFA80000u, 0xFF490000u, 0xFFB20000u, 0xFF340000u, 0xFFB60000u, 0xFF590000u, 0xFFAE0000u, 0xFF2D0000u, 0xFFB00000u, 0xFF5A0000u, 0xFFE00000u, 0xFF490000u, 0xFFF30000u, 0xFF460000u, 0xFFDF0000u, 0xFF5B0000u, 0xFFD00000u, 0x0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x1F1F1Fu, 0x1D1F1F1Fu, 0x1E1E1D1Du, 0x1F1F1E1Eu, 0x1E1Fu, 0x7EFFFEu, 0x40u };
+static const u32 title_points_context_cases_expected[] = { 0xB50000u, 0x1B0000u, 0xE10000u, 0x1B0000u, 0xE70000u, 0x1B0000u, 0x10D0000u, 0x1B0000u, 0xBE0000u, 0x220000u, 0xD50000u, 0x210000u, 0xEA0000u, 0x1F0000u, 0x930000u, 0x6E0000u, 0xB80000u, 0x680000u, 0xBB0000u, 0x6E0000u, 0xCF0000u, 0x660000u, 0xE60000u, 0x640000u, 0xC30000u, 0x6E0000u, 0xF10000u, 0x6E0000u, 0xC60000u, 0x400000u, 0xD90000u, 0x2F0000u, 0xDE0000u, 0x450000u, 0xCB0000u, 0x560000u, 0x1010101u, 0x1010101u, 0x1010101u, 0x1010101u, 0x101u, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0Cu, 0x800000u, 0x40u, 0xB90000u, 0x1F0000u, 0xE70000u, 0x210000u, 0xEF0000u, 0x230000u, 0x1170000u, 0x250000u, 0xCA0000u, 0x2E0000u, 0xE30000u, 0x2F0000u, 0xFA0000u, 0x2F0000u, 0xA50000u, 0x800000u, 0xCC0000u, 0x7C0000u, 0xD10000u, 0x840000u, 0xE70000u, 0x7E0000u, 0x1000000u, 0x7E0000u, 0xDF0000u, 0x8A0000u, 0x10F0000u, 0x8C0000u, 0xE60000u, 0x600000u, 0xFB0000u, 0x510000u, 0x1020000u, 0x690000u, 0xF10000u, 0x7C0000u, 0x0u, 0x0u, 0x0u, 0x0u, 0x0u, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0Cu, 0x7EFFFEu, 0x40u };
 #else
 static const u32 title_points_context_cases_expected[] = { 0xA90000u, 0x1A0000u, 0xD40000u, 0x1A0000u, 0xDE0000u, 0x1A0000u, 0x1060000u, 0x1A0000u, 0xB00000u, 0x240000u, 0xC70000u, 0x210000u, 0xE50000u, 0x1F0000u, 0x800000u, 0x700000u, 0xA30000u, 0x6C0000u, 0xA90000u, 0x700000u, 0xC30000u, 0x690000u, 0xDB0000u, 0x690000u, 0xB60000u, 0x700000u, 0xE20000u, 0x700000u, 0xB80000u, 0x430000u, 0xCC0000u, 0x320000u, 0xD00000u, 0x430000u, 0xBE0000u, 0x510000u, 0x1010101u, 0x1010101u, 0x1010101u, 0x1010101u, 0x101u, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0Cu, 0x7F0000u, 0x0u, 0xAD0000u, 0x1E0000u, 0xDA0000u, 0x200000u, 0xE60000u, 0x220000u, 0x1100000u, 0x240000u, 0xBC0000u, 0x300000u, 0xD50000u, 0x2F0000u, 0xF50000u, 0x2F0000u, 0x920000u, 0x820000u, 0xB70000u, 0x800000u, 0xBF0000u, 0x860000u, 0xDB0000u, 0x810000u, 0xF50000u, 0x830000u, 0xD20000u, 0x8C0000u, 0x1000000u, 0x8E0000u, 0xD80000u, 0x630000u, 0xEE0000u, 0x540000u, 0xF40000u, 0x670000u, 0xE40000u, 0x770000u, 0x0u, 0x0u, 0x0u, 0x0u, 0x0u, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0C0C0Cu, 0xC0Cu, 0x7EFFFEu, 0x40u };
 #endif
@@ -161,7 +161,11 @@ struct func_8001E54C_case {
 };
 static const struct func_8001E54C_case func_8001E54C_cases[] = {
     { { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0xFFFFFFFFu, 0u } },
+#ifdef VERSION_DEMO
+    { { 1u, 1u, 2u, 0xDu, 1u, 0x13u, 0x10u, 1u, 0x258u, 0u } },
+#else
     { { 1u, 1u, 0u, 0u, 1u, 0u, 0u, 1u, 0x258u, 0u } },
+#endif
 };
 static u32 test_func_8001E54C(u32 row)
 {
@@ -322,7 +326,9 @@ static u32 test_option_exit(u32 row)
     struct GameInfo info, expected;
     struct BackgroundObj backgrounds[3];
     u32 i;
+#ifndef VERSION_SATURN_PROTO
     SKIP_BACKGROUND_RESTORE(row == 1 || row == 2);
+#endif
     memset(&info, 0x25, sizeof(info));
     memset(&main_bss_state, 0, sizeof(main_bss_state));
     memset(background_objects, 0x12, sizeof(background_objects));
@@ -332,6 +338,15 @@ static u32 test_option_exit(u32 row)
     need_palette_load = 0x10;
     main_bss_state.transition.selection = row % 3;
     main_bss_state.transition.active = row >= 3 ? 1 : 0;
+#ifdef VERSION_SATURN_PROTO
+    saturn_display_mode = 1;
+    if (row < 3) {
+        expected.unk0 = 6;
+        expected.mode = expected.unk2 = expected.unk3 = 0;
+        backgrounds[2].x_pos.i.hi = 0;
+        backgrounds[2].unk4C = 1;
+    }
+#else
     if (row < 3) {
         expected.unk0 = row == 0 ? 0xA : 6;
         expected.mode = expected.unk2 = expected.unk3 = 0;
@@ -342,10 +357,17 @@ static u32 test_option_exit(u32 row)
             backgrounds[1].unk3 = backgrounds[2].unk3 = 1;
         }
     }
+#endif
     func_8001EBA0(&info);
     c_test_same_words(&info, &expected, sizeof(info));
     c_test_same_words(background_objects, backgrounds, sizeof(backgrounds));
+#ifdef VERSION_SATURN_PROTO
+    assert(need_palette_load == 0x10);
+    assert(saturn_display_mode == (row < 3 ? 6 : 1));
+    (void)i;
+#else
     assert(need_palette_load == (row == 1 || row == 2 ? 0x11 : 0x10));
+#endif
     assert(main_bss_state.transition.selection == row % 3);
     assert(main_bss_state.transition.active == (row >= 3 ? 1 : 0));
     return 1;
@@ -525,6 +547,175 @@ static u32 test_title_skip(u32 row)
     return info.mode;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+static const u32 proto_title_settle_expected[][3] = {
+#include "E47C_title_settle_proto_expected.inc"
+};
+static u32 proto_title_settle(u32 row)
+{
+    struct GameInfo game;
+    struct TitlePointState* title = &D_80169498.title;
+    u32 i, seen[3];
+    memset(&game, 0, sizeof(game));
+    memset(&D_80169498, 0, sizeof(D_80169498));
+    memset(misc_objects, 0, sizeof(misc_objects));
+    game.mode = 3;
+    game.unk6 = 0x4000;
+    game.unk4 = 0x2468;
+    title->settled = 1;
+    func_8001E130(&game);
+    for (i = 0; i < 18; i++)
+        title->unk90[i] = (i / 4 + i) & 1;
+    title->settled = 0;
+    game.unk6 = 1;
+    func_8001E130(&game);
+    seen[0] = proto_hash(0, title, sizeof(*title));
+    seen[1] = proto_hash(0, &game, sizeof(game));
+    seen[2] = proto_hash(0, misc_objects, sizeof(misc_objects));
+    return c_test_observe(1, row, seen, proto_title_settle_expected[row], 3);
+}
+#define PROTO_TITLE_SETTLE_CASES 1
+
+static const u8 proto_title_wait_rows[][2] = { { 2, 0 } };
+static const u32 proto_title_wait_expected[][5] = {
+#include "E47C_title_wait_proto_expected.inc"
+};
+static u32 proto_title_wait(u32 row)
+{
+    struct GameInfo game;
+    struct MiscObj* waited = &misc_objects[COUNT(misc_objects) - 1];
+    u32 seen[5];
+    memset(&game, 0, sizeof(game));
+    memset(&D_80169498, 0, sizeof(D_80169498));
+    memset(misc_objects, 0, sizeof(misc_objects));
+    if (proto_title_wait_rows[row][1])
+        FILL_ACTIVE(misc_objects, COUNT(misc_objects), 1);
+    waited->active = 1;
+    waited->state = proto_title_wait_rows[row][0];
+    D_80139690 = OBJECT_HEADER(waited);
+    game.mode = 2;
+    func_8001DE54(&game);
+    seen[0] = proto_hash(0, &D_80169498, sizeof(D_80169498));
+    seen[1] = proto_hash(0, &game, sizeof(game));
+    seen[2] = proto_hash(0, misc_objects, sizeof(misc_objects));
+    seen[3] = (u32)((u8*)D_80139690 - (u8*)misc_objects);
+    seen[4] = saturn_display_mode;
+    return c_test_observe(2, row, seen, proto_title_wait_expected[row], 5);
+}
+#define PROTO_TITLE_WAIT_CASES COUNT(proto_title_wait_rows)
+#else
+#define PROTO_TITLE_SETTLE_CASES 0
+#define PROTO_TITLE_WAIT_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+u8 func_8001E850(u8* arg0);
+void func_8001DF7C(struct GameInfo* arg0);
+static const u8 proto_title_letters[] = { 0x40, 0x03, 0x50, 0x04, 0x60, 0xFF, 0x77 };
+static const u8 proto_title_sparkle_rows[][3] = { { 1, 0, 0 }, { 0, 0, 1 } };
+static const u32 proto_title_sparkle_expected[][5] = {
+#include "E47C_title_sparkle_proto_expected.inc"
+};
+static u32 proto_title_sparkle(u32 row)
+{
+    struct GameInfo game;
+    u8* list = (u8*)&main_objects[COUNT(main_objects) - 1];
+    u32 seen[5], result = 0;
+    memset(&game, 0, sizeof(game));
+    memset(effect_objects, 0, sizeof(effect_objects));
+    memset(misc_objects, 0, sizeof(misc_objects));
+    if (proto_title_sparkle_rows[row][1])
+        FILL_ACTIVE(effect_objects, COUNT(effect_objects), 1);
+    D_80139690 = NULL;
+    game.mode = 4;
+    game.unk4 = proto_title_sparkle_rows[row][0];
+    if (proto_title_sparkle_rows[row][2]) {
+        memcpy(list, proto_title_letters, sizeof(proto_title_letters));
+        result = func_8001E850(list);
+    } else {
+        func_8001DF7C(&game);
+    }
+    seen[0] = proto_hash(0, &game, sizeof(game));
+    seen[1] = proto_hash(0, effect_objects, sizeof(effect_objects));
+    seen[2] = proto_hash(0, misc_objects, sizeof(misc_objects));
+    seen[3] = D_80139690 ? (u32)((u8*)D_80139690 - (u8*)effect_objects) : 0xFFFFFFFFu;
+    seen[4] = result;
+    return c_test_observe(3, row, seen, proto_title_sparkle_expected[row], 5);
+}
+#define PROTO_TITLE_SPARKLE_CASES COUNT(proto_title_sparkle_rows)
+
+void func_8001E638(struct GameInfo*);
+void func_8001EE08(struct GameInfo*);
+void func_8001E690(struct GameInfo*);
+void func_8001D178(struct GameInfo*);
+void func_8001D64C(struct GameInfo*);
+void func_8001E6BC(struct GameInfo*);
+static void (*const proto_menu_wait_steps[])(struct GameInfo*) = { func_8001E638, func_8001D64C, func_8001E690, func_8001D178, func_8001E6BC, func_8001EE08 };
+static const u8 proto_menu_wait_rows[][3] = {
+    { 0, 1, 2 },
+    { 1, 1, 2 },
+    { 1, 5, 2 },
+    { 2, 0, 0 },
+    { 3, 0, 0 },
+    { 4, 0, 2 },
+    { 5, 0, 2 },
+};
+static const u32 proto_menu_wait_expected[][2] = {
+#include "E47C_menu_wait_proto_expected.inc"
+};
+static u32 proto_menu_wait(u32 row)
+{
+    struct GameInfo game;
+    u32 seen[2];
+    memset(&game, 0, sizeof(game));
+    game.mode = 3;
+    game.unkD = 1;
+    game.unk4 = proto_menu_wait_rows[row][1];
+    main_bss_state.transition.active = proto_menu_wait_rows[row][2];
+    proto_menu_wait_steps[proto_menu_wait_rows[row][0]](&game);
+    seen[0] = proto_hash(0, &game, sizeof(game));
+    seen[1] = proto_hash(0, &main_bss_state.transition, sizeof(main_bss_state.transition));
+    return c_test_observe(4, row, seen, proto_menu_wait_expected[row], 2);
+}
+#define PROTO_MENU_WAIT_CASES COUNT(proto_menu_wait_rows)
+
+void func_8001E000(struct GameInfo* arg0);
+static const u8 proto_title_quads_active[] = { 0 };
+static const u32 proto_title_quads_expected[][4] = {
+#include "E47C_title_quads_proto_expected.inc"
+};
+static u32 proto_title_quads(u32 row)
+{
+    struct GameInfo game;
+    struct MiscObj* waited = &misc_objects[COUNT(misc_objects) - 1];
+    u32 seen[4];
+    memset(&game, 0, sizeof(game));
+    memset(g_QuadObjects, 0, sizeof(g_QuadObjects));
+    memset(waited, 0, sizeof(*waited));
+    waited->active = proto_title_quads_active[row];
+    D_80139690 = OBJECT_HEADER(waited);
+    g_FilterAmountR = g_FilterAmountG = g_FilterAmountB = 0x10;
+    D_8013E188[0] = -1;
+    saturn_display_mode = 1;
+    game.mode = 5;
+    game.unk6 = 0x1234;
+    game.unkA = 0x77;
+    func_8001E000(&game);
+    seen[0] = proto_hash(0, &game, sizeof(game));
+    seen[1] = proto_hash(0, g_QuadObjects, sizeof(g_QuadObjects));
+    seen[2] = g_FilterAmountR | (u32)g_FilterAmountG << 16;
+    seen[3] = g_FilterAmountB | (u32)(u8)D_8013E188[0] << 16 | (u32)saturn_display_mode << 24;
+    return c_test_observe(5, row, seen, proto_title_quads_expected[row], 4);
+}
+#define PROTO_TITLE_QUADS_CASES COUNT(proto_title_quads_active)
+#else
+#define PROTO_TITLE_SPARKLE_CASES 0
+#define PROTO_MENU_WAIT_CASES 0
+#define PROTO_TITLE_QUADS_CASES 0
+#endif
+
 #ifndef VERSION_DEMO
 #ifdef MMX4_SATURN
 #define TITLE_LETTERS 7
@@ -683,6 +874,15 @@ static const u32 intro_steps_expected[] = {
 #endif
 
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_title_settle", 0, 0, PROTO_TITLE_SETTLE_CASES, proto_title_settle },
+    { "proto_title_wait", 0, 0, PROTO_TITLE_WAIT_CASES, proto_title_wait },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_title_sparkle", 0, 0, PROTO_TITLE_SPARKLE_CASES, proto_title_sparkle },
+    { "proto_menu_wait_steps", 0, 0, PROTO_MENU_WAIT_CASES, proto_menu_wait },
+    { "proto_title_quads", 0, 0, PROTO_TITLE_QUADS_CASES, proto_title_quads },
+#endif
 #ifndef VERSION_DEMO
     { "no_save_inputs", 0, 0, COUNT(no_save_inputs), test_no_save_inputs },
     { "title_return", 0, 0, 10, test_title_return },
@@ -703,4 +903,4 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = SAVE_MENU_CASES + COUNT(option_inputs) + 6 + COUNT(title_points_context_cases) + COUNT(title_transition_cases) + 1 + 2 + COUNT(pool_full_cases) + 2 + INTRO_STEPS;
+const u32 c_test_count = PROTO_TITLE_SETTLE_CASES + PROTO_TITLE_WAIT_CASES + PROTO_TITLE_SPARKLE_CASES + PROTO_MENU_WAIT_CASES + PROTO_TITLE_QUADS_CASES + SAVE_MENU_CASES + COUNT(option_inputs) + 6 + COUNT(title_points_context_cases) + COUNT(title_transition_cases) + 1 + 2 + COUNT(pool_full_cases) + 2 + INTRO_STEPS;

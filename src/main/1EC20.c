@@ -171,8 +171,20 @@ void func_8002E698(struct EngineObj* arg0)
 {
     struct MiscObj* misc;
 
+#ifdef MMX4_SATURN
+    if (saturn_archive_queue_busy != 0) {
+        return;
+    }
+    saturn_stage_sound_finalize();
+    func_800129A4(8);
+    need_palette_load = 1;
+    func_800160AC();
+    func_80023CE0();
+    saturn_music_start(13, 0);
+#else
     func_800129A4(8);
     func_8001663C(3, 0x70);
+#endif
     misc = find_free_misc_obj();
     if (misc != NULL) {
         misc->active = 0x41;
@@ -248,7 +260,11 @@ u8 D_800C81BC_demo[16][2] = {
 
 u8 mission_stage_order[8] = { 1, 6, 7, 4, 5, 3, 8, 2 };
 
+#ifdef VERSION_SATURN_PROTO
+s8 D_800F59DC_demo = 0;
+#else
 extern s8 D_800F59DC_demo;
+#endif
 
 void func_8002E994(struct EngineObj* arg0)
 {
@@ -353,6 +369,9 @@ void func_8002E994(struct EngineObj* arg0)
 
 void func_8002ED98(struct EngineObj* arg0)
 {
+#ifdef MMX4_SATURN
+    saturn_stage_commit_video();
+#endif
     reset_objects();
     arg0->unk1++;
 }

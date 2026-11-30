@@ -380,7 +380,98 @@ static u32 test_camera_limits(u32 row)
     return c_test_observe(7, row, seen, camera_limit_expected[row], 2);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+void func_800279D8(struct BackgroundObj* arg0);
+static const s16 proto_parallax_x[] = { -0x41 };
+static const u32 proto_parallax_expected[COUNT(proto_parallax_x)][1] = {
+#include "background_parallax_proto_expected.inc"
+};
+static u32 proto_parallax(u32 row)
+{
+    struct BackgroundObj* layer = &background_objects[0];
+    u32 seen[1];
+    layer->x_pos.i.hi = proto_parallax_x[row];
+    layer->unk1C = layer->unk1E = proto_parallax_x[row];
+    layer->unk20 = 0x100;
+    layer->unk48 = 4;
+    func_800279D8(layer);
+    seen[0] = proto_hash(0, background_objects, sizeof(background_objects));
+    return c_test_observe(8, row, seen, proto_parallax_expected[row], 1);
+}
+#define PROTO_PARALLAX_CASES COUNT(proto_parallax_x)
+
+#include "saturn/platform.h"
+#include "saturn/game_low.h"
+static const u32 proto_layer_intro_expected[][4] = {
+#include "background_layer_intro_proto_expected.inc"
+};
+static u32 proto_layer_intro(u32 row)
+{
+    u32 seen[4];
+    memset(background_objects, 0, sizeof(background_objects));
+    engine_obj.stage = 0;
+    engine_obj.substage = 0;
+    layout_width = 40;
+    layout_height = 12;
+    *SATURN_BACK_COLOR = 0;
+    SATURN_VDP2_SHADOW_WORD(SATURN_VDP2_PRINA) = 0x0707;
+    SATURN_VDP2_SHADOW_WORD(SATURN_VDP2_PRINB) = 0x0707;
+    func_8002771C();
+    seen[0] = proto_hash(0, background_objects, sizeof(background_objects));
+    seen[1] = (u8)D_80173C6C[0] | (u8)D_80173C6C[1] << 8 | (u8)D_80173C6C[2] << 16 | (u32)(u8)D_80173C6C[3] << 24;
+    seen[2] = SATURN_VDP2_SHADOW_WORD(SATURN_VDP2_PRINA) | (u32)SATURN_VDP2_SHADOW_WORD(SATURN_VDP2_PRINB) << 16;
+    seen[3] = *SATURN_BACK_COLOR;
+    return c_test_observe(9, row, seen, proto_layer_intro_expected[row], 4);
+}
+#define PROTO_LAYER_INTRO_CASES 1
+
+void func_80027E90(struct BackgroundObj*);
+void func_80027EBC(struct BackgroundObj*);
+void func_80027F50(struct BackgroundObj*);
+void func_80027F7C(struct BackgroundObj*);
+void func_80028338(struct BackgroundObj*);
+void func_800283F8(struct BackgroundObj*);
+static void (*const proto_layer_scroll_steps[])(struct BackgroundObj*) = {
+    func_80027E90,
+    func_80027EBC,
+    func_80027F50,
+    func_80027F7C,
+    func_80028338,
+    func_800283F8,
+};
+static const u32 proto_layer_scroll_expected[][2] = {
+#include "background_layer_scroll_proto_expected.inc"
+};
+static u32 proto_layer_scroll(u32 row)
+{
+    struct BackgroundObj* layer = &background_objects[2];
+    u32 seen[2];
+    memset(background_objects, 0, sizeof(background_objects));
+    background_objects[0].x_pos.i.hi = -0x123;
+    background_objects[0].y_pos.i.hi = 0x2A5;
+    layer->unk40 = 0x10;
+    layer->unk42 = 0x20;
+    layer->x_pos.i.hi = 0x7FF;
+    layer->y_pos.i.hi = 0x7FF;
+    proto_layer_scroll_steps[row](layer);
+    seen[0] = proto_hash(0, background_objects, sizeof(background_objects));
+    seen[1] = (u16)layer->x_pos.i.hi | (u32)(u16)layer->y_pos.i.hi << 16;
+    return c_test_observe(10, row, seen, proto_layer_scroll_expected[row], 2);
+}
+#define PROTO_LAYER_SCROLL_CASES COUNT(proto_layer_scroll_steps)
+#else
+#define PROTO_PARALLAX_CASES 0
+#define PROTO_LAYER_INTRO_CASES 0
+#define PROTO_LAYER_SCROLL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_parallax_step", 0, 0, PROTO_PARALLAX_CASES, proto_parallax },
+    { "proto_layer_setup_intro", 0, 0, PROTO_LAYER_INTRO_CASES, proto_layer_intro },
+    { "proto_layer_scroll", 0, 0, PROTO_LAYER_SCROLL_CASES, proto_layer_scroll },
+#endif
     { "func_80027BE4", 0, 0, 1, test_func_80027BE4 },
     { "camera_bounds", 0, 0, COUNT(camera_bounds_rows), test_camera_bounds },
     { "camera_axis_steps", 0, 0, COUNT(camera_axis_rows), test_camera_axis },
@@ -391,5 +482,5 @@ const struct CTestGroup c_test_groups[] = {
     { "camera_limit_easing", 0, 0, COUNT(camera_limit_rows), test_camera_limits },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(camera_bounds_rows) + COUNT(camera_axis_rows) + COUNT(layer_shake_rows) + COUNT(parallax_gate_rows) + 1
+const u32 c_test_count = PROTO_PARALLAX_CASES + PROTO_LAYER_INTRO_CASES + PROTO_LAYER_SCROLL_CASES + 1 + COUNT(camera_bounds_rows) + COUNT(camera_axis_rows) + COUNT(layer_shake_rows) + COUNT(parallax_gate_rows) + 1
     + COUNT(bg_step_rows) + COUNT(camera_limit_rows);

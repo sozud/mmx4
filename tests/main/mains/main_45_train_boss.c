@@ -899,7 +899,113 @@ static u32 test_train_boss_states(u32 row)
     return object_run(train_boss_states_cases[row], row, &train_boss_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define TB_SCREEN(screen, door)                         \
+    (void (*)(void))(func_80065EA4), PP_VOID, (screen), \
+    {                                                   \
+        PO(unk5, door)                                  \
+    }
+static const struct ProtoPoke proto_station_base[] = {
+    PO(id, 45),
+    PO(state, 3),
+    PO(unk6, 1),
+    PO(unk7E, 0x40),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_station_rows[] = {
+    { TB_SCREEN(0x29, 0) },
+    { TB_SCREEN(0x2A, 1) },
+    { TB_SCREEN(0x20, 2) },
+    { TB_SCREEN(0x21, 3) },
+    { TB_SCREEN(0x22, 4) },
+    { TB_SCREEN(0x23, 5) },
+    { (void (*)(void))(func_80065EA4), PP_VOID, 0x23, { PO(unk5, 0), PO(unk6, 0), PP(unk5, 2) } },
+};
+#undef TB_SCREEN
+static const u32 proto_station_expected[][8] = {
+#include "main_45_train_boss_station_proto_expected.inc"
+};
+static void proto_station_setup(struct MainObj* self, u32 row)
+{
+    u8* screens = (u8*)&main_objects[PO_SLOT - 1];
+    (void)self;
+    layout_width = 8;
+    layout_size = 8;
+    background_objects[1].unk4D = background_objects[1].unk4E = 0;
+    background_objects[1].min_y = background_objects[1].max_y = 0;
+    screens[layout_size] = (u8)proto_station_rows[row].arg;
+    SP_BG_TILEMAP = screens;
+}
+static u32 proto_station(u32 row)
+{
+    return proto_object_case(1, row, proto_station_rows, proto_station_expected, proto_station_base,
+        COUNT(proto_station_base), NULL, proto_station_setup);
+}
+#define PROTO_STATION_CASES COUNT(proto_station_rows)
+
+static const struct ProtoObjectRow proto_arrive_rows[] = {
+    { PP_CALL(func_800665BC), { PO(unk6, 0) } },
+};
+static const u32 proto_arrive_expected[][8] = {
+#include "main_45_train_boss_arrive_proto_expected.inc"
+};
+static const struct ProtoPoke proto_arrive_base[] = { PO(id, 45), PO(state, 2), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80) };
+static void proto_arrive_setup(struct MainObj* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(&layer_objects[COUNT(layer_objects) - 1], 0, sizeof(layer_objects[0]));
+}
+static u32 proto_arrive_layers(u32 result)
+{
+    return proto_hash(result, layer_objects, sizeof(layer_objects));
+}
+static u32 proto_arrive(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_arrive_layers;
+    seen = proto_object_case(2, row, proto_arrive_rows, proto_arrive_expected, proto_arrive_base,
+        COUNT(proto_arrive_base), NULL, proto_arrive_setup);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_ARRIVE_CASES COUNT(proto_arrive_rows)
+
+#ifdef VERSION_SATURN_PROTO
+void train_boss_defeated(struct MainObj* self);
+void func_800661AC(struct MainObj* self);
+static const struct ProtoObjectRow proto_defeat_rows[] = {
+    { PP_CALL(train_boss_defeated), { PO(state, 2), PO(unk6, 0), PO(unk7C, 0x10), PP(unk5, 2) } },
+    { PP_CALL(func_800661AC), { PO(state, 4), PO(unk6, 0), PO(unk7C, 0x10), PP(unk5, 2) } },
+};
+static const u32 proto_defeat_expected[][8] = {
+#include "main_45_train_boss_defeat_proto_expected.inc"
+};
+static u32 proto_defeat(u32 row)
+{
+    return proto_object_case(3, row, proto_defeat_rows, proto_defeat_expected, proto_station_base,
+        COUNT(proto_station_base), NULL, NULL);
+}
+#define PROTO_DEFEAT_CASES COUNT(proto_defeat_rows)
+#else
+#define PROTO_DEFEAT_CASES 0
+#endif
+#else
+#define PROTO_STATION_CASES 0
+#define PROTO_ARRIVE_CASES 0
+#define PROTO_DEFEAT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_train_boss_station", 0, 0, PROTO_STATION_CASES, proto_station },
+    { "proto_train_boss_arrive", 0, 0, PROTO_ARRIVE_CASES, proto_arrive },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_boss_defeat", 0, 0, PROTO_DEFEAT_CASES, proto_defeat },
+#endif
     { "train_boss_states", 0, 0, COUNT(train_boss_states_cases), test_train_boss_states },
     { "train_boss_exit", NULL, train_boss_exit_cases_expected, COUNT(train_boss_exit_cases_expected), train_boss_exit_run },
     { "train_exit_layout", NULL, train_exit_layout_cases_expected, COUNT(train_exit_layout_cases_expected), train_exit_layout_cases_row },
@@ -907,4 +1013,4 @@ const struct CTestGroup c_test_groups[] = {
     { "func_8006630C", 0, 0, 6, test_func_8006630C },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(train_boss_states_cases) + COUNT(train_boss_exit_cases_expected) + COUNT(train_exit_layout_cases_expected) + COUNT(train_projectile_layer_signals_cases_expected) + 6;
+const u32 c_test_count = PROTO_STATION_CASES + PROTO_ARRIVE_CASES + PROTO_DEFEAT_CASES + COUNT(train_boss_states_cases) + COUNT(train_boss_exit_cases_expected) + COUNT(train_exit_layout_cases_expected) + COUNT(train_projectile_layer_signals_cases_expected) + 6;

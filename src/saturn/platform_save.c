@@ -236,7 +236,11 @@ static void save_menu_slot(u8* menu);
 static void save_menu_prompt(u8* menu);
 static void save_menu_loaded(u8* menu);
 
+#ifdef VERSION_SATURN_PROTO
+char saturn_backup_file_name[] = "ROCKMANX4";
+#else
 char saturn_backup_file_name[] = "MEGAMAN_X4_";
+#endif
 
 char saturn_backup_comment[] = "MEGAMAN_X4";
 
@@ -627,6 +631,55 @@ static void smpc_command(u8 command)
     }
 }
 
+#ifdef VERSION_SATURN_PROTO
+#define BUP_PROTO_SAVE_BYTES 0xC0
+#define BUP_PROTO_FULL_BLOCKS 32
+
+u32 saturn_backup_status(void)
+{
+    u8 config[12];
+    struct SaturnBackupStat stat;
+    struct SaturnBackupDir dir;
+    u8 internal;
+    u8 cartridge;
+    s16 internal_free;
+    s16 cartridge_free;
+    u32 flags;
+    smpc_command(SMPC_RESET_DISABLE);
+    saturn_bios_bup_init(BUP_LIBRARY, BUP_WORK, config);
+    smpc_command(SMPC_RESET_ENABLE);
+    internal = (u8)saturn_bios_bup_vector[BUP_SEL_STAT](BUP_INTERNAL, BUP_PROTO_SAVE_BYTES, &stat);
+    internal_free = (s16)stat.free_blocks;
+    cartridge = (u8)saturn_bios_bup_vector[BUP_SEL_STAT](BUP_CARTRIDGE, BUP_PROTO_SAVE_BYTES, &stat);
+    cartridge_free = (s16)stat.free_blocks;
+    if (internal == BUP_NOT_CONNECTED && cartridge == BUP_NOT_CONNECTED) {
+        return BACKUP_INTERNAL_MISSING | BACKUP_CARTRIDGE_MISSING;
+    }
+    if (internal == BUP_NOT_CONNECTED) {
+        return BACKUP_INTERNAL_MISSING;
+    }
+    if (cartridge == BUP_NOT_CONNECTED) {
+        return BACKUP_CARTRIDGE_MISSING;
+    }
+    flags = 0;
+    if ((u8)saturn_bios_bup_vector[BUP_SEL_DIR](BUP_INTERNAL, saturn_backup_file_name, 1, &dir) != 0) {
+        flags = BACKUP_INTERNAL_NO_FILE;
+    }
+    if ((u8)saturn_bios_bup_vector[BUP_SEL_DIR](BUP_CARTRIDGE, saturn_backup_file_name, 1, &dir) != 0) {
+        flags |= BACKUP_CARTRIDGE_NO_FILE;
+    }
+    if (internal_free > BUP_PROTO_FULL_BLOCKS) {
+        if (cartridge_free > BUP_PROTO_FULL_BLOCKS) {
+            return flags;
+        }
+        return flags | BACKUP_CARTRIDGE_FULL;
+    }
+    if (cartridge_free > BUP_PROTO_FULL_BLOCKS) {
+        return flags | BACKUP_INTERNAL_FULL;
+    }
+    return flags | BACKUP_INTERNAL_FULL | BACKUP_CARTRIDGE_FULL;
+}
+#else
 u32 saturn_backup_status(void)
 {
     u8 config[12];
@@ -667,6 +720,7 @@ u32 saturn_backup_status(void)
     }
     return flags;
 }
+#endif
 
 static u8 bcd(u8 value)
 {

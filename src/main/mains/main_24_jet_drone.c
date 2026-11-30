@@ -77,7 +77,9 @@ void func_800567C4(struct MainObj* arg0)
             func_8001540C(2, SATURN_SOUND(0x50, 0x41), arg0);
             arg0->unk5 = 2;
         } else {
+#ifndef VERSION_DEMO
             arg0->unk7A = 1;
+#endif
             arg0->unk15 = PLAYER_FACING_RIGHT;
             arg0->x_speed = 0x50000;
             arg0->unk5 = 3;

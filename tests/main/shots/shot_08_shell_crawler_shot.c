@@ -74,8 +74,43 @@ static u32 test_shell(u32 row)
     return object_run(shell_cases[row], row, &shell_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void shell_crawler_shot_fly(struct ShotObj* self);
+static const struct ProtoPoke proto_shell_base[] = { PS(struct ShotObj, id, 8), PS(struct ShotObj, state, 1),
+    PS(struct ShotObj, x_vel.val, 0x28000) };
+static const struct ProtoObjectRow proto_shell_rows[] = {
+    { PP_CALL(shell_crawler_shot_fly) },
+};
+static const u32 proto_shell_expected[][8] = {
+#include "shot_08_shell_crawler_shot_fly_proto_expected.inc"
+};
+static void proto_shell_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_shell(u32 row)
+{
+    return proto_object_case_at(1, row, proto_shell_rows, proto_shell_expected, proto_shell_base,
+        COUNT(proto_shell_base), NULL, proto_shell_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SHELL_CASES COUNT(proto_shell_rows)
+#else
+#define PROTO_SHELL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_shell_crawler_shot_fly", 0, 0, PROTO_SHELL_CASES, proto_shell },
+#endif
     { "shell_crawler_shot_states", 0, 0, COUNT(shell_cases), test_shell },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(shell_cases);
+const u32 c_test_count = PROTO_SHELL_CASES + COUNT(shell_cases);

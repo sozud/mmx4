@@ -13,6 +13,7 @@ extern struct DialogueGlyphData D_801396C8;
 #define DIALOGUE_TEXTURE(index, high) \
     ((u16)(((((saturn_stage_graphics_offsets_pointer[index] >> 7) + ((high) ? SATURN_DIALOGUE_HIGH_TEXTURE : 0)) << 7) + SATURN_DIALOGUE_TEXTURE_BASE) >> 3))
 #define DIALOGUE_PAD_PRESSED (saturn_pad_pressed & SATURN_DIALOGUE_PAD_MASK)
+#define DIALOGUE_PAD_HELD (saturn_pad_held & SATURN_DIALOGUE_PAD_MASK)
 #elif defined(MMX4_GAMECUBE)
 #define DIALOGUE_PAD_PRESSED (controller_input.pressed & 0xFF0)
 #else
@@ -907,7 +908,85 @@ void func_80022730(struct AbcObj* arg0)
 }
 #endif
 
-#ifdef MMX4_SATURN
+#ifdef VERSION_SATURN_PROTO
+#define SATURN_PROTO_DIALOGUE_ARROW_TEXTURE 0xD5F0
+void func_8002328C(struct AbcObj* arg0)
+{
+    struct MiscObj* text;
+
+    do {
+        arg0->unk4 = *arg0->unk0;
+        if ((arg0->unk4 & 0x1FF) != 0x1FF) {
+            if (D_801397E0 == 0) {
+                text = find_free_misc_obj();
+                if (text != NULL) {
+                    D_801397C0 = text;
+                    text->active = 1;
+                    text->id = 0x16;
+                    text->unk2 = 0;
+                    text->unk16 = 0x10;
+                    text->unk40 = SATURN_DIALOGUE_TEXT_TEXTURE;
+                    text->unk3C = &D_801396C8.count;
+                    text->unk42 = SATURN_DIALOGUE_TEXT_PALETTE;
+                    text->bg_offset = -1;
+                    text->x_pos.val = 0xA00000;
+                    text->y_pos.val = arg0->unk4 & 0x800 ? 0x780000 : 0;
+                    text->animation_step.fields.frame_index = 0;
+                    text->unk15 = 0;
+                }
+                D_801396C8.active = 1;
+            }
+            D_801396C8.glyphs[D_801397E0].frame = 0;
+            D_801396C8.glyphs[D_801397E0].character = (u8)arg0->unk4;
+            D_801396C8.glyphs[D_801397E0].x = (u8)arg0->unk6;
+            D_801396C8.glyphs[D_801397E0].y = (u8)arg0->unk8;
+            D_801397E0++;
+            D_801396C8.count = D_801397E0;
+        }
+        arg0->unk0++;
+        if (arg0->unk4 & 0x4000) {
+            arg0->unk8 += 0x12;
+            arg0->unk6 = -0x78;
+        } else {
+            arg0->unk6 += 0x10;
+        }
+    } while (!(arg0->unk4 & 0xB000));
+    func_8001540C(0, SATURN_SOUND(0xE, 0x14), 0);
+    if ((arg0->unk4 & 0xB000) == 0x1000) {
+        if (arg0->unkF != 0) {
+            if (DIALOGUE_PAD_HELD == 0)
+                arg0->unkF = 0;
+            arg0->unkA = 4;
+        } else {
+            arg0->unkA = DIALOGUE_PAD_HELD != 0 ? 1 : 4;
+        }
+        arg0->unkD = 2;
+        return;
+    }
+    if (arg0->unk4 & 0x2000) {
+        text = find_free_misc_obj();
+        if (text != NULL) {
+            D_801397C4 = text;
+            text->active = 1;
+            text->id = 0x16;
+            text->unk2 = 1;
+            text->unk16 = 0x10;
+            text->unk40 = SATURN_PROTO_DIALOGUE_ARROW_TEXTURE;
+            text->unk3C = D_800F2F38;
+            text->unk42 = SATURN_DIALOGUE_TEXT_PALETTE;
+            text->bg_offset = -1;
+            text->x_pos.i.hi = 0x98;
+            text->y_pos.i.hi = arg0->unk4 & 0x800 ? 0xC5 : 0x4D;
+            text->animation_step.fields.frame_index = 0;
+            text->unk15 = 0;
+            text->ext.title_logo.palette_shift_speed = 0;
+            text->ext.ready_text.stay_up_timer = 0x20;
+        }
+    }
+    arg0->unkC = 0xFF;
+    arg0->unkD = 3;
+}
+#elif defined(MMX4_SATURN)
 void func_8002328C(struct AbcObj* arg0)
 {
     struct MiscObj* text;

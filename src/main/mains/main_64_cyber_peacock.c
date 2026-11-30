@@ -937,7 +937,7 @@ void func_8007D838(struct MainObj* arg0)
         arg0->unk5 = 0;
         arg0->unk6 = 0;
         arg0->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
     } else if (hit > 0 && hit != 0x7F) {
         if (hit == 4 || hit == 0x24) {
             arg0->ext.main_64.saved_health = arg0->hp;

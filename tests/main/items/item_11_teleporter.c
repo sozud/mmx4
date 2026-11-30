@@ -291,9 +291,57 @@ static u32 spawn(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+s8 func_800A6114_demo(struct ItemObj*, struct PlayerObj*);
+void teleporter_wait_player(struct ItemObj*);
+static s32 proto_pad_check(struct ItemObj* self)
+{
+    return func_800A6114_demo(self, &g_Player);
+}
+#define PAD_AT(dx, dy) (void (*)(void))(proto_pad_check), PP_RESULT, PO_REL(dx, dy, 0, 0)
+static const struct ProtoPoke proto_pad_base[] = {
+    PS(struct ItemObj, id, 11),
+    PS(struct ItemObj, state, 1),
+};
+static const struct ProtoObjectRow proto_pad_rows[] = {
+    { PAD_AT(0x40, 0) },
+    { PAD_AT(-0x40, 0) },
+    { PAD_AT(0, 0x40) },
+    { (void (*)(void))teleporter_wait_player, PP_VOID, PO_REL(0, -8, 0, 0) },
+};
+#undef PAD_AT
+static const u32 proto_pad_expected[][8] = {
+#include "item_11_teleporter_pad_proto_expected.inc"
+};
+static void proto_pad_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    s8* pad = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    pad[0] = pad[1] = 0;
+    pad[2] = 0x20;
+    pad[3] = 0x10;
+    self->unk68 = (struct Unk_unk68*)pad;
+    player_set_collision_bounds(&g_Player);
+    proto_object_place(object, (u32)proto_pad_rows[row].arg);
+}
+static u32 proto_pad(u32 row)
+{
+    return proto_object_case_at(1, row, proto_pad_rows, proto_pad_expected, proto_pad_base, COUNT(proto_pad_base),
+        NULL, proto_pad_setup, &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_PAD_CASES COUNT(proto_pad_rows)
+#else
+#define PROTO_PAD_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_teleporter_pad", 0, 0, PROTO_PAD_CASES, proto_pad },
+#endif
     { "teleporter_states", 0, 0, COUNT(teleporter_states_cases), test_teleporter_states },
     { "beam_and_glow_timing_independent_full_pool_and_last_free_slot_all_layers", NULL, NULL, 24, spawn },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(teleporter_states_cases) + 24;
+const u32 c_test_count = PROTO_PAD_CASES + COUNT(teleporter_states_cases) + 24;

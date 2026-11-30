@@ -15,9 +15,22 @@ void title_quad_delay(struct QuadObj* arg0);
 
 // white quad that turns into "MEGAMAN" on title screen
 
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
+#define TITLE_QUAD_JP
+#endif
+#ifdef VERSION_SATURN_PROTO
+#define TITLE_QUAD_COLOR_LIT 0x150
+#define TITLE_QUAD_COLOR_DIM 0x151
+#define TITLE_QUAD_COLOR_WHITE 0x141
+#else
+#define TITLE_QUAD_COLOR_LIT title_quad_palette[1][0]
+#define TITLE_QUAD_COLOR_DIM title_quad_palette[0][0]
+#define TITLE_QUAD_COLOR_WHITE title_quad_palette[1][0]
+#endif
+
 // TitleUpdate2 state 0
 extern s16 title_quad_shapes[][8];
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
 extern s16 title_quad_delays[];
 extern u16 title_quad_palette[][15];
 #else
@@ -29,7 +42,7 @@ void title_quad_init(struct QuadObj* arg0)
 {
     struct QuadObj* entity = arg0;
     u16* ptr;
-#ifndef VERSION_JP
+#ifndef TITLE_QUAD_JP
 #endif
 
     entity->bg_offset = -1;
@@ -48,12 +61,12 @@ void title_quad_init(struct QuadObj* arg0)
     entity->vertices[3].x.i.hi = *ptr++;
     entity->vertices[3].y.i.hi = *ptr;
 
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
     switch (entity->unk2) {
     case 0:
     case 1:
     case 9: {
-        u16 color = title_quad_palette[1][0];
+        u16 color = TITLE_QUAD_COLOR_LIT;
 
         entity->unk36 = 0x11;
         entity->ext.title_quad.unk38 = 0x3C;
@@ -66,7 +79,7 @@ void title_quad_init(struct QuadObj* arg0)
     case 2:
     case 3:
     case 4: {
-        u16 color = title_quad_palette[0][0];
+        u16 color = TITLE_QUAD_COLOR_DIM;
 
         entity->unk36 = 0x10;
         entity->state = 3;
@@ -81,7 +94,7 @@ void title_quad_init(struct QuadObj* arg0)
     }
 
     case 5: {
-        u16 color = title_quad_palette[1][0];
+        u16 color = TITLE_QUAD_COLOR_LIT;
 
         entity->unk36 = 0x12;
         entity->state = 4;
@@ -139,7 +152,7 @@ void title_quad_delay(struct QuadObj* arg0)
     }
     arg0->ext.title_quad.unk38 = 3;
     quad_is_on_screen(arg0);
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
     arg0->state = 6;
 #else
     arg0->state = 4;
@@ -149,7 +162,7 @@ void title_quad_delay(struct QuadObj* arg0)
 // TitleUpdate2 state 4
 void TitleSetWhiteQuadSpeed(struct QuadObj* arg0)
 {
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
     s16* ptr;
 
     if (game_info.unkA == 2) {
@@ -166,10 +179,10 @@ void TitleSetWhiteQuadSpeed(struct QuadObj* arg0)
             arg0->vertices[3].x.i.hi = *ptr++;
             arg0->vertices[3].y.i.hi = *ptr;
             if (arg0->unk2 == 2) {
-                arg0->unk34 = title_quad_palette[0][0];
+                arg0->unk34 = TITLE_QUAD_COLOR_DIM;
                 arg0->unk36 = 0x11;
             } else {
-                arg0->unk34 = title_quad_palette[1][0];
+                arg0->unk34 = TITLE_QUAD_COLOR_WHITE;
                 arg0->unk36 = 0x10;
             }
             arg0->ext.title_quad.unk38 = 0x2C;
@@ -189,7 +202,7 @@ void TitleSetWhiteQuadSpeed(struct QuadObj* arg0)
 }
 
 // TitleUpdate2 state 5
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
 void title_quad_morph(struct QuadObj* quad)
 {
     s32 x_diff;
@@ -222,10 +235,14 @@ void title_quad_morph(struct QuadObj* quad)
     }
 
     if (quad->ext.title_quad.unk38 % 3 == 0) {
+#ifdef VERSION_SATURN_PROTO
+        quad->unk34++;
+#else
         // BUG: likely a MIN(++unk43, 14) macro that increments twice, so the
         // fade skips every other color. Could be fixed in the PC build.
         quad->unk34 = title_quad_palette[quad->unk2 - 2]
                                         [++quad->ext.title_quad.unk43 < 14 ? ++quad->ext.title_quad.unk43 : 14];
+#endif
     }
 
     if (--quad->ext.title_quad.unk38 == 0) {
@@ -385,12 +402,16 @@ void TitleUpdate2(struct QuadObj* arg0)
     g_TitleUpdate2Funcs[arg0->state](arg0);
 }
 
-#ifdef VERSION_JP
+#ifdef TITLE_QUAD_JP
 s16 title_quad_shapes[10][8] = {
     { 0, 0, 319, 0, 319, 120, 0, 120 },
     { 80, 192, 319, 121, 319, DEMO_ALT(240, 239), 80, DEMO_ALT(240, 239) },
     { 330, 120, 80, 191, 81, 192, 331, 121 },
+#ifdef VERSION_SATURN_PROTO
+    { 80, 191, 0, 120, 1, 121, 81, 192 },
+#else
     { 80, 191, 0, 120, 4, 121, 84, 192 },
+#endif
     { 0, 120, 330, 120, 331, 121, 1, 121 },
     { 0, 120, 330, 120, 80, DEMO_ALT(192, 191), 80, DEMO_ALT(192, 191) },
     { 6, 122, 316, 122, 81, 188, 81, 188 },
@@ -399,6 +420,9 @@ s16 title_quad_shapes[10][8] = {
     { 80, 191, 0, DEMO_ALT(119, 121), 0, DEMO_ALT(240, 239), 80, DEMO_ALT(240, 239) },
 };
 
+#ifdef VERSION_SATURN_PROTO
+s16 title_quad_delays[4] = { 0, 20, 40, -1 };
+#else
 s16 title_quad_delays[4] = { 0, 20, 40, 0 };
 
 u16 title_quad_palette[2][15] = {
@@ -455,6 +479,7 @@ u16 title_quad_palette[2][15] = {
 #endif
     },
 };
+#endif
 #else
 s16 title_quad_shapes[11][8] = {
 #ifdef MMX4_SATURN

@@ -33,17 +33,12 @@ void func_800D9C84(struct LayerObj* self)
         boss = find_free_main_obj();
         if (boss != NULL) {
             s32 resource;
-            s32 column;
-            s32 row;
 
             boss->active = 0x41;
             boss->id = 0x2D;
             boss->unk2 = 0;
             boss->unk40 = OBJECT_STAGE_TEXTURE((u8)func_8002938C(0x2D));
-            resource = (u8)func_8002938C(0x2D);
-            column = resource * 4 + 0x18;
-            row = (u8)func_8002938C(0x2D);
-            boss->unk42 = (column % 16) | (((row + 6) / 4 + 0x1E0) << 6);
+            boss->unk42 = OBJECT_STAGE_CLUT(0x2D);
             resource = (u8)func_8002938C(0x2D);
             boss->sprite_frames = (u8*)SP_MENU_FRAMES + SP_MENU_FRAMES[resource];
             boss->x_pos.val = FIXED(0x1960);

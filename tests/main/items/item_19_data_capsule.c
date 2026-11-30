@@ -331,10 +331,76 @@ static u32 test_data_capsule_steps(u32 row)
     return object_run(data_capsule_steps_cases[row], row, &data_capsule_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_factory_base[] = {
+    PS(struct ItemObj, id, 0x13),
+    PS(struct ItemObj, state, 1),
+    PS(struct ItemObj, unk2, 0),
+};
+static const struct ProtoObjectRow proto_factory_rows[] = {
+    { PP_CALL(func_800C49BC) },
+    { PP_CALL(func_800C49BC), { PS(struct ItemObj, unk7C.timer16, 2) } },
+};
+static const u32 proto_factory_expected[][8] = {
+#include "item_19_data_capsule_factory_proto_expected.inc"
+};
+static void proto_factory_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos.i.hi = g_Player.x_pos.i.hi;
+    self->y_pos.i.hi = background_objects[0].y_pos.i.hi + 0x80;
+    self->unk7 = engine_obj.character_state.fields.active;
+}
+static u32 proto_factory(u32 row)
+{
+    return proto_object_case_at(1, row, proto_factory_rows, proto_factory_expected, proto_factory_base,
+        COUNT(proto_factory_base), NULL, proto_factory_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects), 0);
+}
+#define PROTO_FACTORY_CASES COUNT(proto_factory_rows)
+
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoObjectRow proto_capsule_init_rows[] = {
+    { PP_CALL(func_800C4778), { PS(struct ItemObj, unk2, 0) } },
+    { PP_CALL(func_800C4778), { PS(struct ItemObj, unk2, 1) } },
+};
+static const u32 proto_capsule_init_expected[][8] = {
+#include "item_19_data_capsule_init_proto_expected.inc"
+};
+static void proto_capsule_init_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_capsule_init(u32 row)
+{
+    return proto_object_case_at(2, row, proto_capsule_init_rows, proto_capsule_init_expected, proto_factory_base,
+        COUNT(proto_factory_base), NULL, proto_capsule_init_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects), 0);
+}
+#define PROTO_CAPSULE_INIT_CASES COUNT(proto_capsule_init_rows)
+#else
+#define PROTO_CAPSULE_INIT_CASES 0
+#endif
+#else
+#define PROTO_FACTORY_CASES 0
+#define PROTO_CAPSULE_INIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_capsule_factory", 0, 0, PROTO_FACTORY_CASES, proto_factory },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_capsule_init", 0, 0, PROTO_CAPSULE_INIT_CASES, proto_capsule_init },
+#endif
     { "data_capsule_resources_child_pool", NULL, data_capsule_resources_child_pool_cases_expected, COUNT(data_capsule_resources_child_pool_cases_expected), capsule_case },
     { "stage6_real_capsule_factory_own_animation_clock_full_main_pool", NULL, NULL, 1, full },
     { "data_capsule_steps", 0, 0, COUNT(data_capsule_steps_cases), test_data_capsule_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(data_capsule_resources_child_pool_cases_expected) + 1 + COUNT(data_capsule_steps_cases);
+const u32 c_test_count = PROTO_FACTORY_CASES + PROTO_CAPSULE_INIT_CASES + COUNT(data_capsule_resources_child_pool_cases_expected) + 1 + COUNT(data_capsule_steps_cases);

@@ -8,10 +8,16 @@
 #define SATURN_MUSIC_LIGHT_CAPSULE 0x1D
 #define SATURN_SOUND_ZONE_CHANNEL 4
 #define SATURN_SOUND_ZONE_SLOT 6
+#ifdef VERSION_SATURN_PROTO
+#define SATURN_TITLE_TEXTURE 0x4000
+#else
 #define SATURN_TITLE_TEXTURE 0x4800
-#define SATURN_TITLE_FRAMES ((void*)0x060A7040)
-#define SATURN_TITLE_PALETTE ((s32*)0x060A5040)
-#define SATURN_PALETTE_ANIMATION_SOURCE ((s32*)0x060A5040)
+#endif
+extern u8 saturn_stage_background_work[];
+extern s32 saturn_weapon_get_palettes[];
+#define SATURN_TITLE_FRAMES ((void*)saturn_stage_background_work)
+#define SATURN_TITLE_PALETTE saturn_weapon_get_palettes
+#define SATURN_PALETTE_ANIMATION_SOURCE saturn_weapon_get_palettes
 
 #define SATURN_PAD_DIALOGUE_SKIP 0x07F8
 #define SATURN_OPTION_WINDOW_TEXTURE 0xC600

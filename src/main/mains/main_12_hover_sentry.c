@@ -245,7 +245,7 @@ void func_8004BCFC(struct MainObj* arg0)
         } else if (arg0->unk7 == 0) {
             spawn_common_effect(arg0, 1);
             arg0->unk7 = 1;
-            func_8001540C(2, SATURN_SOUND(0x25, 0x1F), arg0);
+            func_8001540C(2, SATURN_SOUND(0x25, PROTO_SOUND(0x1F, 0x1E)), arg0);
         }
         if (arg0->collision_flags & 4)
             goto land;
@@ -301,7 +301,7 @@ void func_8004BF5C(struct MainObj* arg0)
             u8 direction;
 
             arg0->unk6 = 4;
-            arg0->ext.main_12.unk8C = 0;
+            SP_CUR_MAIN_OBJ->ext.main_12.unk8C = 0;
             direction = (u8)angle_to_object(
                 OBJECT_HEADER(arg0), OBJECT_HEADER(&g_Player));
             if ((u8)(direction - 8) < 0x10) {
@@ -336,10 +336,10 @@ void func_8004BF5C(struct MainObj* arg0)
         y = arg0->y_pos.i.hi + bounds->unk1 + bounds->unk3;
         if (func_8002D724(PLAYER_OBJECT(arg0), x, y) == 0x24) {
             s16 tile = x / 16;
-            if ((u16)tile != arg0->ext.main_12.unk8C) {
+            if ((u16)tile != SP_CUR_MAIN_OBJ->ext.main_12.unk8C) {
                 spawn_common_effect(arg0, 1);
-                func_8001540C(2, SATURN_SOUND(0x25, 0x1F), arg0);
-                arg0->ext.main_12.unk8C = tile;
+                SP_CUR_MAIN_OBJ->ext.main_12.unk8C = tile;
+                func_8001540C(2, SATURN_SOUND(0x25, PROTO_SOUND(0x1F, 0x1E)), arg0);
             }
         }
         break;
@@ -550,7 +550,7 @@ void func_8004C56C(struct MainObj* self)
         if (self->unk7 == 0 && ((s32(*)(struct PlayerObj*, s16, s16))func_8002D724)(PLAYER_OBJECT(self), x, y) == 0x24) {
             spawn_common_effect(self, 1);
             self->unk7 = 1;
-            func_8001540C(2, SATURN_SOUND(0x25, 0x1F), self);
+            func_8001540C(2, SATURN_SOUND(0x25, PROTO_SOUND(0x1F, 0x1E)), self);
         }
         if (self->collision_flags != 0) {
             self->unk5 = 7;

@@ -100,6 +100,35 @@ static void (*const bg_wind_phase_cases[])(void) = {
     wind_init,
 };
 #define WIND_WORDS 6
+#ifdef VERSION_DEMO
+static const u32 bg_wind_phase_expected[][WIND_WORDS] = {
+    { 0xB40202u, 0x40105u, 0u, 0x1400000u, 0u, 0x304u },
+    { 0xB40200u, 0x40105u, 0u, 0x1400000u, 1u, 0x304u },
+    { 0x780203u, 0x40105u, 0u, 0x1400000u, 0u, 0x304u },
+    { 0x1680201u, 0x70105u, 0u, 0x1400000u, 1u, 0x307u },
+    { 0x960204u, 0x105u, 0u, 0x1400000u, 0u, 0x300u },
+    { 0xB40202u, 0x40105u, 0u, 0x1400000u, 1u, 0x304u },
+    { 0x780203u, 0x40105u, 0u, 0x1400000u, 1u, 0x304u },
+    { 0x80201u, 0x50105u, 0x18000u, 0x1800000u, 0u, 0x101u },
+    { 0x80202u, 0x50105u, 0x28000u, 0x1800000u, 0u, 0x101u },
+    { 0x80203u, 0x50105u, 0x38000u, 0x1800000u, 0u, 0x101u },
+    { 0x80204u, 0x50105u, 0x48000u, 0x1800000u, 0u, 0x101u },
+    { 0x80201u, 0x40104u, 0x18C00u, 0x13E0000u, 1u, 0x100u },
+    { 0x80202u, 0x40104u, 0x28C00u, 0x13E0000u, 1u, 0x100u },
+    { 0x80203u, 0x40104u, 0x38C00u, 0x13E0000u, 1u, 0x100u },
+    { 0x80201u, 0x40104u, 0x18000u, 0x13E0000u, 0u, 0x100u },
+    { 0x80201u, 0x40104u, 0x18000u, 0x13E0000u, 1u, 0x100u },
+    { 0x80202u, 0x40104u, 0x28000u, 0x13E0000u, 0u, 0x100u },
+    { 0x80202u, 0x40104u, 0x28000u, 0x13E0000u, 1u, 0x100u },
+    { 0x80203u, 0x40104u, 0x38000u, 0x13E0000u, 0u, 0x100u },
+    { 0x80203u, 0x40104u, 0x38000u, 0x13E0000u, 1u, 0x100u },
+    { 0x80204u, 0x40104u, 0x48000u, 0x13E0000u, 0u, 0x100u },
+    { 0x100u, 0u, 0u, 0u, 0x10001u, 0u },
+    { 0x1680201u, 0x70105u, 0x10000u, 0x1800000u, 0u, 0x307u },
+    { 0x200u, 0x40105u, 0u, 0x1400000u, 0u, 0x100u },
+    { 0x100u, 0x40105u, 0u, 0u, 0x10000u, 0x100u },
+};
+#else
 static const u32 bg_wind_phase_expected[][WIND_WORDS] = {
     { 0xB40202u, 0x40105u, 0u, 0x1400000u, 0u, 0x100u },
     { 0xB40200u, 0x40105u, 0u, 0x1400000u, 1u, 0x100u },
@@ -127,6 +156,7 @@ static const u32 bg_wind_phase_expected[][WIND_WORDS] = {
     { 0x200u, 0x40105u, 0u, 0x1400000u, 0u, 0x100u },
     { 0x100u, 0x40105u, 0u, 0u, 0x10000u, 0x100u },
 };
+#endif
 static u32 wind_table(const u8* table)
 {
     if (table == NULL)
@@ -163,10 +193,58 @@ static u32 test_player_in_bounds(u32 row)
     return c_test_observe(2, row, &observed, &player_in_bounds_expected[row], 1);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "saturn/platform.h"
+#include "support/proto_object_fixture.h"
+void bg_wind_gust_slow(struct EffectObj*);
+void bg_wind_gust_fast(struct EffectObj*);
+void bg_wind_gust_medium(struct EffectObj*);
+void func_800B7CFC(struct EffectObj*);
+#define WE(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_wind_base[] = {
+    WE(id, 9),
+    WE(state, 2),
+    WE(ext.effect_9.movement_timer, 1),
+};
+static const struct ProtoObjectRow proto_wind_rows[] = {
+    { PP_CALL(func_800B76A4), { WE(unk5, 0), WE(ext.effect_9.direction, 0) } },
+    { PP_CALL(bg_wind_gust_slow), { WE(unk5, 1), WE(ext.effect_9.direction, 1) } },
+    { PP_CALL(bg_wind_gust_slow), { WE(unk5, 1), WE(ext.effect_9.direction, 0) } },
+    { PP_CALL(bg_wind_gust_fast), { WE(unk5, 2), WE(ext.effect_9.direction, 1) } },
+    { PP_CALL(bg_wind_gust_fast), { WE(unk5, 2), WE(ext.effect_9.direction, 0) } },
+    { PP_CALL(bg_wind_gust_medium), { WE(unk5, 3), WE(ext.effect_9.direction, 1) } },
+    { PP_CALL(func_800B7CFC), { WE(unk5, 4), WE(ext.effect_9.direction, 0) } },
+};
+#undef WE
+static const u32 proto_wind_expected[][8] = {
+#include "effect_09_bg_wind_gusts_proto_expected.inc"
+};
+static u32 proto_wind_extra(u32 result)
+{
+    return proto_hash(proto_hash(result, &background_objects[2], sizeof(background_objects[2])), &saturn_display_mode, 1);
+}
+static u32 proto_wind(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_wind_extra;
+    seen = proto_object_case_at(3, row, proto_wind_rows, proto_wind_expected, proto_wind_base, COUNT(proto_wind_base),
+        NULL, NULL, &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), 0);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_WIND_CASES COUNT(proto_wind_rows)
+#else
+#define PROTO_WIND_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_bg_wind_gusts", 0, 0, PROTO_WIND_CASES, proto_wind },
+#endif
     { "bg_wind_delay", 0, 0, 1, test_bg_wind_delay },
     { "bg_wind_phases", 0, 0, COUNT(bg_wind_phase_cases), test_bg_wind_phases },
     { "player_in_bounds", 0, 0, COUNT(player_in_bounds_expected), test_player_in_bounds },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(bg_wind_phase_cases) + COUNT(player_in_bounds_expected);
+const u32 c_test_count = PROTO_WIND_CASES + 1 + COUNT(bg_wind_phase_cases) + COUNT(player_in_bounds_expected);
