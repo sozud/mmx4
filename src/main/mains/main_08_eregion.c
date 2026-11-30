@@ -208,7 +208,7 @@ void func_80047E58(struct MainObj* arg0)
         arg0->unk6 = 0;
         update_on_screen(BASE_OBJECT(arg0), 0x90, 0x90);
 #ifndef VERSION_DEMO
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
 #endif
         return;
     }

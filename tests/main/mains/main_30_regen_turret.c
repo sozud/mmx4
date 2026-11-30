@@ -284,10 +284,44 @@ static u32 test_regen_turret_misc(u32 row)
     return state_run(regen_turret_misc_cases[row], row, &regen_turret_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void regen_turret_main(struct MainObj*);
+void regen_turret_rebuild_finish(struct MainObj*);
+static const struct ProtoPoke proto_turret_base[] = { PO(id, 0x1E), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180) };
+static const struct ProtoObjectRow proto_turret_rows[] = {
+    { PP_CALL(regen_turret_fire), { PO(unk5, 4), PO_STEP(2, 0, 0xFF), PO(unk15, 0) } },
+    { PP_CALL(regen_turret_main), { PO(unk5, 2), PO(hp, 1) }, PO_HIT },
+    { PP_CALL(regen_turret_rebuild_finish), { PO(state, 2), PO(unk5, 3), PO_STEP(2, 0, 0xFF), PO(hp, 2) } },
+};
+static const u32 proto_turret_expected[][8] = {
+#include "main_30_regen_turret_proto_expected.inc"
+};
+static void proto_turret_setup(struct MainObj* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(shot_objects, 0, sizeof(shot_objects));
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+}
+static u32 proto_turret(u32 row)
+{
+    return proto_object_case(1, row, proto_turret_rows, proto_turret_expected, proto_turret_base,
+        COUNT(proto_turret_base), func_8005B438, proto_turret_setup);
+}
+#define PROTO_TURRET_CASES COUNT(proto_turret_rows)
+#else
+#define PROTO_TURRET_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_regen_turret", 0, 0, PROTO_TURRET_CASES, proto_turret },
+#endif
     { "regen_turret_misc", 0, 0, COUNT(regen_turret_misc_cases), test_regen_turret_misc },
     { "regen_turret_facing_pool", NULL, regen_turret_facing_pool_cases_expected, COUNT(regen_turret_facing_pool_cases_expected), turret_case },
     { "regen_turret_rebuild", 0, 0, 1, test_regen_turret_rebuild },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(regen_turret_misc_cases) + COUNT(regen_turret_facing_pool_cases_expected) + 1;
+const u32 c_test_count = PROTO_TURRET_CASES + COUNT(regen_turret_misc_cases) + COUNT(regen_turret_facing_pool_cases_expected) + 1;

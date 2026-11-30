@@ -950,7 +950,70 @@ static u32 test_player_death(u32 row)
     return c_test_observe(0, row, seen, deaths_expected[row], 3);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+s32 func_80042D60_demo(struct PlayerObj* self);
+void func_80042DC0_demo(struct PlayerObj* self);
+void func_80042F08_demo(struct PlayerObj* self);
+void func_800415B0_demo(struct PlayerObj* self);
+void player_update_charge(struct PlayerObj* self);
+s32 player_check_shoot_air(struct PlayerObj* self);
+s32 player_check_shoot_ladder(struct PlayerObj* self);
+u16 player_map_buttons(s32 pad);
+void player_read_input(void);
+void player_spawn(void);
+void player_clear_dash(struct PlayerObj* self);
+#define FIRE_TYPE(type) PP_PRESSED(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(shot_types[1], type), PP(shot_count, 0), PP(special_shot_count, 0), PP(shot_cooldown, 0), PP(input_locked, 0)
+static const struct ProtoPlayerRow proto_common_rows[] = {
+    { PP_CHECK(player_check_shoot), { FIRE_TYPE(4) } },
+    { PP_CHECK(player_check_shoot), { FIRE_TYPE(7) } },
+    { PP_CHECK(player_check_shoot), { FIRE_TYPE(9) } },
+    { PP_CHECK(player_check_shoot), { FIRE_TYPE(16) } },
+    { PP_CHECK(player_check_shoot_air), { FIRE_TYPE(4) } },
+    { PP_CHECK(player_check_shoot_air), { FIRE_TYPE(16) } },
+    { PP_CHECK(player_check_shoot_ladder), { FIRE_TYPE(4) } },
+    { PP_CHECK(player_check_shoot_ladder), { FIRE_TYPE(12) } },
+    { PP_CHECK(player_check_shoot_ladder), { FIRE_TYPE(16) } },
+    { PP_CHECK(func_80042D60_demo), { PP_PRESSED(PLAYER_INPUT_SPECIAL) } },
+    { PP_CHECK(func_80042D60_demo), { PP_PRESSED(0), PP(input.history, INPUT_HISTORY(0, PLAYER_INPUT_SHOOT)) } },
+    { PP_CHECK(func_80042D60_demo), { PP_PRESSED(0), PP(input.history, INPUT_HISTORY(0, PLAYER_INPUT_SPECIAL)) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 1), PP(armor_parts, 4), PP(charge_timer, 0x59), PP(charge_state[0], 1) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(arm_type, 0), PP(charge_timer, 0x18), PP(charge_state[0], 0) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(arm_type, 1), PP(charge_timer, 0x59), PP(charge_state[0], 1), PP(stock_charge, 0) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(arm_type, 1), PP(charge_timer, 0x77), PP(charge_state[0], 1) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(arm_type, 1), PP(charge_timer, 0x95), PP(charge_state[0], 1) } },
+    { PP_CALL(func_80042DC0_demo), { PP_HELD(PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(arm_type, 2), PP(charge_timer, 0x3B), PP(charge_state[0], 1) } },
+    { PP_CALL(func_80042F08_demo), { PP_HELD(PLAYER_INPUT_SPECIAL), PP(arm_type, 0), PP(special_charge_timer, 0x18), PP(charge_state[1], 0) } },
+    { PP_CALL(func_80042F08_demo), { PP_HELD(PLAYER_INPUT_SPECIAL), PP(arm_type, 1), PP(special_charge_timer, 0x59), PP(charge_state[1], 1), PP(stock_charge, 0) } },
+    { PP_CALL(func_80042F08_demo), { PP_HELD(PLAYER_INPUT_SPECIAL), PP(arm_type, 1), PP(special_charge_timer, 0x77), PP(charge_state[1], 1) } },
+    { PP_CALL(func_80042F08_demo), { PP_HELD(PLAYER_INPUT_SPECIAL), PP(arm_type, 1), PP(special_charge_timer, 0x95), PP(charge_state[1], 1) } },
+    { PP_CALL(func_80042F08_demo), { PP_HELD(PLAYER_INPUT_SPECIAL), PP(arm_type, 2), PP(special_charge_timer, 0x3B), PP(charge_state[1], 1) } },
+    { PP_CALL(player_update_charge), { PP(is_clone, 1), PP(unk5, PLAYER_IDLE) } },
+    { PP_CALL(player_update_charge), { PP(unk5, PLAYER_IDLE), PP_PRESSED(PLAYER_INPUT_SHOOT), PP(stock_charge, 0), PP(shot_palette_timer, 0), PP(charge_state[0], 2) } },
+    { PP_CALL(player_update_charge), { PP(unk5, PLAYER_IDLE), PP_PRESSED(PLAYER_INPUT_SHOOT), PP(stock_charge, 2) } },
+    { PP_CALL(player_update_charge), { PP(unk5, PLAYER_IDLE), PP_PRESSED(0), PP(input.history, 0), PP(shot_cooldown, 1), PP(stock_charge, 3) } },
+    { PP_CALL(func_800415B0_demo), { PP(is_clone, 1) } },
+    { PP_CALL(func_800415B0_demo), { PP(is_clone, 0), PP_ENG(unk1E, -1), PP_ENG(stage, 3), PP_ENG(checkpoint, 1) } },
+    { PP_CALL(func_800415B0_demo), { PP(is_clone, 0), PP_ENG(unk1E, 1), PP_ENG(stage, 5) } },
+    { PP_VALUE_ARG(player_map_buttons, 0xFFFF), { PP(unk5, PLAYER_IDLE) } },
+    { PP_CALL_NONE(player_read_input), { PP(controlling_clone, 1) } },
+    { PP_CALL(player_clear_dash), { PP(afterimage, 1) } },
+};
+static const u32 proto_common_expected[][8] = {
+#include "player_common_proto_expected.inc"
+};
+static u32 proto_common(u32 row)
+{
+    return proto_player_case(4, row, proto_common_rows, proto_common_expected, NULL);
+}
+#define PROTO_COMMON_CASES COUNT(proto_common_rows)
+#else
+#define PROTO_COMMON_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_charge_and_checks", 0, 0, PROTO_COMMON_CASES, proto_common },
+#endif
     { "player_death", 0, 0, COUNT(deaths), test_player_death },
     { "player_spawn_entries", 0, 0, 3, test_player_spawn_entries },
 #ifndef VERSION_DEMO
@@ -976,7 +1039,7 @@ const struct CTestGroup c_test_groups[] = {
     { "supported_initial_X_spawn_full_visual_and_misc_pools", NULL, NULL, 1, full_capacity },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(deaths) + 3 + DEMO_ALT(COUNT(entry_stages), 0) + 12 + 9 + DEMO_ALT(COUNT(player_entry_callbacks_cases_expected), 0) + COUNT(player_reset_palette_banks_cases_expected) + COUNT(player_splash_tile_visual_pool_cases_expected) + 2 + 1 + 1 + COUNT(pool_full_cases) + COUNT(collision_bounds_identity_cases) + 16 + 16 + 1
+const u32 c_test_count = PROTO_COMMON_CASES + COUNT(deaths) + 3 + DEMO_ALT(COUNT(entry_stages), 0) + 12 + 9 + DEMO_ALT(COUNT(player_entry_callbacks_cases_expected), 0) + COUNT(player_reset_palette_banks_cases_expected) + COUNT(player_splash_tile_visual_pool_cases_expected) + 2 + 1 + 1 + COUNT(pool_full_cases) + COUNT(collision_bounds_identity_cases) + 16 + 16 + 1
 #ifndef MMX4_SATURN
     + 2
 #endif

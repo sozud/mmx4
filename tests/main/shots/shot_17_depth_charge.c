@@ -60,12 +60,46 @@ static u32 falling(u32 row)
     return 1;
 }
 static u32 charge_paths(u32 row);
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void depth_charge_fall(struct ShotObj* self);
+extern union AnimationStep* thorn_trap_animations[];
+static const struct ProtoPoke proto_charge_base[] = { PS(struct ShotObj, id, 0x11), PS(struct ShotObj, state, 1),
+    PS(struct ShotObj, unk5, 2) };
+static const struct ProtoObjectRow proto_charge_rows[] = {
+    { PP_CALL(depth_charge_fall), { PS(struct ShotObj, x_pos.i.hi, 0x1780), PS(struct ShotObj, y_vel.val, -0x10000) } },
+};
+static const u32 proto_charge_expected[][8] = {
+#include "shot_17_depth_charge_fall_proto_expected.inc"
+};
+static void proto_charge_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    self->animation_table = (void*)thorn_trap_animations;
+    self->y_pos.val = background_objects[self->bg_offset].y_pos.val + FIXED(0xB0);
+}
+static u32 proto_charge(u32 row)
+{
+    return proto_object_case_at(1, row, proto_charge_rows, proto_charge_expected, proto_charge_base,
+        COUNT(proto_charge_base), NULL, proto_charge_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_CHARGE_CASES COUNT(proto_charge_rows)
+#else
+#define PROTO_CHARGE_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_depth_charge_fall", 0, 0, PROTO_CHARGE_CASES, proto_charge },
+#endif
     { "shipped_arena_edges_waterline_and_upward_or_downward_motion", NULL, NULL, 90, falling },
     { "charge_paths", 0, 0, 10, charge_paths },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 90 + 10;
+const u32 c_test_count = PROTO_CHARGE_CASES + 90 + 10;
 
 #include "support/state_cases.h"
 void func_8009C638(struct ShotObj*);

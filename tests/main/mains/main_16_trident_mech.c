@@ -1803,7 +1803,97 @@ static u32 tm2_run(u32 row)
     return state_run(tm2_cases[row], row, &tm2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_8004E8E0(struct MainObj* arg0);
+void trident_mech_main(struct MainObj* self);
+static const struct ProtoPoke proto_trident_base[] = { PO(id, 16) };
+#define TM_STUN_STEP PO(unk5, 1), PO(unk6, 0), PO(unk7, 1), PO(air_state, 1), PO_STEP(2, 0, 1), PO(ext.main_16.unk90, 1)
+#define TM_HIT(weapon) (void (*)(void))(trident_mech_main), PP_VOID, (weapon)
+static const struct ProtoObjectRow proto_trident_stun_rows[] = {
+    { TM_HIT(0x1A), { TM_STUN_STEP, PO(ext.main_16.unk8C, 0) }, PO_HIT },
+    { TM_HIT(0x1B), { TM_STUN_STEP, PO(ext.main_16.unk8C, 1) }, PO_HIT },
+};
+#undef TM_STUN_STEP
+#undef TM_HIT
+static const u32 proto_trident_stun_expected[][8] = {
+#include "main_16_trident_mech_stun_proto_expected.inc"
+};
+static void proto_trident_stun_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static void proto_trident_stun_before(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    u8* table = (u8*)&misc_objects[COUNT(misc_objects) - 3];
+    u32 i;
+    weapon_objects[0].id = (u8)proto_trident_stun_rows[row].arg;
+    for (i = 0; i < 0x40; i += 2)
+        table[i] = 0, table[i + 1] = 1;
+    self->collision_data = (const void*)table;
+}
+static u32 proto_trident_stun(u32 row)
+{
+    u32 seen;
+    proto_object_before = proto_trident_stun_before;
+    seen = proto_object_case_at(2, row, proto_trident_stun_rows, proto_trident_stun_expected, proto_trident_base,
+        COUNT(proto_trident_base), (void (*)(void*))func_8004E8E0, proto_trident_stun_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_before = NULL;
+    return seen;
+}
+#define PROTO_TRIDENT_STUN_CASES COUNT(proto_trident_stun_rows)
+
+void trident_shot_fly(struct ShotObj*);
+extern u8 trident_shot_flash_box[4];
+#define TS(field, value) PS(struct ShotObj, field, value)
+#define TS_TOUCH 1
+static const struct ProtoPoke proto_trident_shot_base[] = { TS(id, 9), TS(state, 4), PP_ENG(character_state.bytes[0], 0) };
+static const struct ProtoObjectRow proto_trident_shot_rows[] = {
+    { PP_CALL(trident_shot_fly), { PO(hp, 1) }, PO_HIT },
+    { (void (*)(void))trident_shot_fly, PP_VOID, TS_TOUCH },
+    { PP_CALL(trident_shot_fly), { PP_ENG(character_state.bytes[0], 1) } },
+};
+#undef TS
+static const u32 proto_trident_shot_expected[][8] = {
+#include "main_16_trident_shot_fly_proto_expected.inc"
+};
+static void proto_trident_shot_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (proto_trident_shot_rows[row].arg & TS_TOUCH) {
+        self->unk50.data = trident_shot_flash_box;
+        MAIN_OBJECT(&g_Player)->hurt_box = trident_shot_flash_box;
+        MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+        g_Player.unk15 = self->unk15;
+    }
+}
+#undef TS_TOUCH
+static u32 proto_trident_shot(u32 row)
+{
+    return proto_object_case_at(3, row, proto_trident_shot_rows, proto_trident_shot_expected, proto_trident_shot_base,
+        COUNT(proto_trident_shot_base), NULL, proto_trident_shot_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_TRIDENT_SHOT_CASES COUNT(proto_trident_shot_rows)
+#else
+#define PROTO_TRIDENT_STUN_CASES 0
+#define PROTO_TRIDENT_SHOT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_trident_stun", 0, 0, PROTO_TRIDENT_STUN_CASES, proto_trident_stun },
+    { "proto_trident_shot_fly", 0, 0, PROTO_TRIDENT_SHOT_CASES, proto_trident_shot },
+#endif
     { "trident_mech_branch_steps", 0, 0, COUNT(tm2_cases), tm2_run },
     { "trident_mech_stun", 0, 0, COUNT(trident_mech_stun_cases), test_trident_mech_stun },
     { "trident_mech_states", 0, 0, COUNT(trident_mech_states_cases), test_trident_mech_states },
@@ -1819,4 +1909,4 @@ const struct CTestGroup c_test_groups[] = {
     { "trident_mech_throw_pod", 0, 0, 1, test_trident_mech_throw_pod },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(tm2_cases) + COUNT(trident_mech_stun_cases) + COUNT(trident_mech_states_cases) + 2 + 6 + 2 + 4 + 4 + 2 + 2 + 2 + 5 + 1;
+const u32 c_test_count = PROTO_TRIDENT_STUN_CASES + PROTO_TRIDENT_SHOT_CASES + COUNT(tm2_cases) + COUNT(trident_mech_stun_cases) + COUNT(trident_mech_states_cases) + 2 + 6 + 2 + 4 + 4 + 2 + 2 + 2 + 5 + 1;

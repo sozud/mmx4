@@ -136,9 +136,46 @@ static const u32 world_flip_trigger_cases_expected[] = { 0x1u, WORLD_FLIP_ON_EXP
 #undef PREPARE
 #undef CHECK_POOL
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define FLIP_POOL(pool)                                  \
+    for (i = 0; i < COUNT(pool); i++) {                  \
+        pool[i].active = 1;                              \
+        pool[i].y_pos.val = (s32)(i * 0x10000 + 0x1234); \
+    }
+static const struct ProtoObjectRow proto_flip_rows[] = {
+    { PP_CALL_NONE(world_flip_objects) },
+};
+static const u32 proto_flip_expected[][8] = {
+#include "effect_18_world_flip_proto_expected.inc"
+};
+static void proto_flip_setup(struct MainObj* self, u32 row)
+{
+    u32 i;
+    (void)self;
+    (void)row;
+    FLIP_POOL(main_objects)
+    FLIP_POOL(misc_objects)
+    FLIP_POOL(weapon_objects)
+    FLIP_POOL(shot_objects)
+    FLIP_POOL(visual_objects)
+}
+#undef FLIP_POOL
+static u32 proto_flip(u32 row)
+{
+    return proto_object_case(1, row, proto_flip_rows, proto_flip_expected, NULL, 0, NULL, proto_flip_setup);
+}
+#define PROTO_FLIP_CASES COUNT(proto_flip_rows)
+#else
+#define PROTO_FLIP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_world_flip", 0, 0, PROTO_FLIP_CASES, proto_flip },
+#endif
     { "world_flip", world_flip_cases, world_flip_cases_expected, COUNT(world_flip_cases), 0 },
     { "world_flip_trigger", world_flip_trigger_cases, world_flip_trigger_cases_expected, COUNT(world_flip_trigger_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(world_flip_cases) + COUNT(world_flip_trigger_cases);
+const u32 c_test_count = PROTO_FLIP_CASES + COUNT(world_flip_cases) + COUNT(world_flip_trigger_cases);

@@ -55,9 +55,60 @@ static const CTestCase alarm_flash_steps_cases[] = {
 };
 static const u32 alarm_flash_steps_cases_expected[] = { 0x1Fu, 0x51110000u, 0x53310000u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void alarm_flash_main(struct EffectObj*);
+#define AF(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_flash_base[] = {
+    AF(id, 37),
+    AF(state, 1),
+};
+static const struct ProtoObjectRow proto_flash_rows[] = {
+    { PP_CALL(alarm_flash_main), { AF(ext.effect_37.finished, 1), AF(ext.effect_37.action, 1), AF(ext.effect_37.unk19, 2) } },
+    { PP_CALL(alarm_flash_main), { AF(ext.effect_37.finished, 1), AF(ext.effect_37.action, 0), AF(ext.effect_37.unk19, 1) } },
+    { PP_CALL(alarm_flash_main), { AF(ext.effect_37.finished, 0), AF(ext.effect_37.timer, 1) } },
+    { PP_CALL(alarm_flash_white), { AF(ext.effect_37.finished, 1), AF(ext.effect_37.action, 1), AF(ext.effect_37.unk19, 1) } },
+};
+#undef AF
+static const u32 proto_flash_expected[][8] = {
+#include "effect_37_alarm_flash_steps_proto_expected.inc"
+};
+static u32 proto_flash_extra(u32 result)
+{
+    result = proto_hash(result, &g_FilterAmountR, sizeof(g_FilterAmountR));
+    result = proto_hash(result, &g_FilterAmountG, sizeof(g_FilterAmountG));
+    result = proto_hash(result, &g_FilterAmountB, sizeof(g_FilterAmountB));
+    return proto_hash(result, &need_palette_load, sizeof(need_palette_load));
+}
+static void proto_flash_setup(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    g_FilterAmountR = g_FilterAmountG = g_FilterAmountB = 0x1234;
+    need_palette_load = 0;
+}
+static u32 proto_flash(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_flash_extra;
+    seen = proto_object_case_at(2, row, proto_flash_rows, proto_flash_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, proto_flash_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), 0);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_FLASH_CASES COUNT(proto_flash_rows)
+#else
+#define PROTO_FLASH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_alarm_flash_steps", 0, 0, PROTO_FLASH_CASES, proto_flash },
+#endif
     { "alarm_flash_red", 0, 0, 1, test_alarm_flash_red },
     { "alarm_flash_steps", alarm_flash_steps_cases, alarm_flash_steps_cases_expected, COUNT(alarm_flash_steps_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(alarm_flash_steps_cases);
+const u32 c_test_count = PROTO_FLASH_CASES + 1 + COUNT(alarm_flash_steps_cases);

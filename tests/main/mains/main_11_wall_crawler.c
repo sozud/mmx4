@@ -1080,7 +1080,87 @@ static u32 wc2_run(u32 row)
     return state_run(wc2_cases[row], row, &wc2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_8004A78C(struct MainObj*);
+static const struct ProtoPoke proto_crawler_base[] = { PO(id, 11), PP_ENG(character_state.fields.active, 0) };
+static const struct ProtoObjectRow proto_crawler_rows[] = {
+    { PP_CALL(func_8004AB6C) },
+    { (void (*)(void))func_8004A9F4, PP_VOID, 1 },
+};
+static const u32 proto_crawler_expected[][8] = {
+#include "main_11_wall_crawler_proto_expected.inc"
+};
+static struct MainObj* proto_crawler_saved_current;
+static void proto_crawler_setup(struct MainObj* self, u32 row)
+{
+    s32 timer = proto_crawler_rows[row].arg;
+    proto_crawler_saved_current = SP_CUR_MAIN_OBJ;
+    SP_CUR_MAIN_OBJ = self;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    func_8004A78C(self);
+    if (timer == 0) {
+        self->state = 2;
+        MAIN_OBJECT(&g_Player)->hurt_box = self->attack_box;
+        g_Player.unk15 = self->unk15;
+        MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+    } else
+        self->ext.main_11.timer = timer;
+}
+static void proto_crawler_after(void* self)
+{
+    (void)self;
+    SP_CUR_MAIN_OBJ = proto_crawler_saved_current;
+}
+static u32 proto_crawler(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_crawler_after;
+    seen = proto_object_case(1, row, proto_crawler_rows, proto_crawler_expected, proto_crawler_base,
+        COUNT(proto_crawler_base), NULL, proto_crawler_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+static const struct ProtoObjectRow proto_crawler_shot_rows[] = {
+    { PP_CALL(func_8004B514), { PO(unk5, 5), PO(unk6, 2), PO_STEP(2, 2, 1), PO(ext.main_11.angle, 0x0C) } },
+};
+static const u32 proto_crawler_shot_expected[][8] = {
+#include "main_11_wall_crawler_shot_proto_expected.inc"
+};
+static void proto_crawler_shot_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    proto_crawler_saved_current = SP_CUR_MAIN_OBJ;
+    SP_CUR_MAIN_OBJ = self;
+    memset(shot_objects, 0, sizeof(shot_objects));
+}
+static void proto_crawler_shot_init(struct MainObj* self)
+{
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    func_8004A78C(self);
+}
+static u32 proto_crawler_shot(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_crawler_after;
+    seen = proto_object_case(2, row, proto_crawler_shot_rows, proto_crawler_shot_expected, proto_crawler_base,
+        COUNT(proto_crawler_base), proto_crawler_shot_init, proto_crawler_shot_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_CRAWLER_CASES (COUNT(proto_crawler_rows) + COUNT(proto_crawler_shot_rows))
+#else
+#define PROTO_CRAWLER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_wall_crawler", 0, 0, COUNT(proto_crawler_rows), proto_crawler },
+    { "proto_wall_crawler_shot", 0, 0, COUNT(proto_crawler_shot_rows), proto_crawler_shot },
+#endif
     { "wall_crawler_branch_steps", 0, 0, COUNT(wc2_cases), wc2_run },
     { "corner_aim_angles", 0, 0, 32, test_corner_aim_angles },
     { "corner_resume_angles", 0, 0, 62, test_corner_resume_angles },
@@ -1095,4 +1175,4 @@ const struct CTestGroup c_test_groups[] = {
     { "own_corner_animation_event_two_full_32_shot_slots", NULL, NULL, 1, full },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(wc2_cases) + 32 + 62 + COUNT(wall_crawler_states_cases) + COUNT(wall_crawler_cases) + COUNT(wall_crawler_corner_animation_cases_expected) + COUNT(wall_crawler_pursuit_context_cases) + COUNT(wall_crawler_turn_animation_cases_expected) + 3 + 96 + 40 + 1;
+const u32 c_test_count = PROTO_CRAWLER_CASES + COUNT(wc2_cases) + 32 + 62 + COUNT(wall_crawler_states_cases) + COUNT(wall_crawler_cases) + COUNT(wall_crawler_corner_animation_cases_expected) + COUNT(wall_crawler_pursuit_context_cases) + COUNT(wall_crawler_turn_animation_cases_expected) + 3 + 96 + 40 + 1;

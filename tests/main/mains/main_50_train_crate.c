@@ -203,9 +203,32 @@ static u32 test_train_crate_states(u32 row)
     return state_run(train_crate_states_cases[row], row, &train_crate_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_crate_base[] = { PO(id, 0x32), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_crate_rows[] = {
+    { PP_CALL(func_80069748), { PO(unk2, 0x18) } },
+    { PP_CALL(func_80069748), { PO(unk2, 0x12) } },
+};
+static const u32 proto_crate_expected[][8] = {
+#include "main_50_train_crate_init_proto_expected.inc"
+};
+static u32 proto_crate(u32 row)
+{
+    return proto_object_case(1, row, proto_crate_rows, proto_crate_expected, proto_crate_base, COUNT(proto_crate_base),
+        NULL, NULL);
+}
+#define PROTO_CRATE_CASES COUNT(proto_crate_rows)
+#else
+#define PROTO_CRATE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_crate_init", 0, 0, PROTO_CRATE_CASES, proto_crate },
+#endif
     { "func_80069748", 0, 0, 4, test_func_80069748 },
     { "train_crate_states", 0, 0, COUNT(train_crate_states_cases), test_train_crate_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 4 + COUNT(train_crate_states_cases);
+const u32 c_test_count = PROTO_CRATE_CASES + 4 + COUNT(train_crate_states_cases);

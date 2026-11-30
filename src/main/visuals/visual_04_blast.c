@@ -226,7 +226,7 @@ void func_80096994_demo(u8 count, u8* animations, struct BaseObj* source)
         if (visual != NULL) {
             visual->active = 0x41;
             visual->id = 5;
-            visual->unk15 = get_random() & 0x40;
+            visual->unk15 = get_random() & PLAYER_FACING_RIGHT;
             visual->state = 0;
             visual->unk5 = 0;
             visual->unk6 = 0;

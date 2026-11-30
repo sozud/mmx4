@@ -329,7 +329,90 @@ static u32 slot2_without_bounds(u32 row)
 #define SLOT2_NULL_CASES 0
 #endif
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct {
+    u8 sizes;
+    s8 offset;
+} proto_hit_rows[] = { { 0, -12 }, { 1, -40 }, { 1, 0 }, { 1, 4 }, { 1, 40 }, { 2, 0 } };
+#define PROTO_HIT_CASES COUNT(proto_hit_rows)
+static const u32 proto_hit_expected[][8] = {
+#include "collision_proto_hit_point_expected.inc"
+};
+static u32 proto_hit_point(u32 row)
+{
+    struct MainObj* a = (struct MainObj*)&weapon_objects[0];
+    struct MainObj* b = &main_objects[PO_SLOT];
+    s8* a_box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    s8* b_box = (s8*)&misc_objects[COUNT(misc_objects) - 2];
+    u32 facing = 1, sizes = proto_hit_rows[row].sizes;
+    s16 hx = 0x7777, hy = 0x7777;
+    u32 seen[8] = { 0 };
+    a_box[0] = a_box[1] = -4;
+    a_box[2] = a_box[3] = sizes ? 24 : 16;
+    b_box[0] = b_box[1] = -6;
+    b_box[2] = b_box[3] = sizes ? 8 : 24;
+    memset(a, 0, sizeof(weapon_objects[0]));
+    memset(b, 0, sizeof(*b));
+    a->active = b->active = 1;
+    a->attack_box = sizes == 2 ? NULL : a_box;
+    b->hurt_box = b_box;
+    a->unk15 = facing & 1 ? PLAYER_FACING_RIGHT : 0;
+    b->unk15 = facing & 2 ? PLAYER_FACING_RIGHT : 0;
+    a->x_pos.i.hi = 0x200;
+    a->y_pos.i.hi = 0x100;
+    b->x_pos.i.hi = 0x200 + proto_hit_rows[row].offset;
+    b->y_pos.i.hi = 0x100 + proto_hit_rows[row].offset;
+    seen[0] = (u32)func_8002BD58(a, b, &hx, &hy);
+    seen[1] = (u16)hx;
+    seen[2] = (u16)hy;
+    return c_test_observe(1, row, seen, proto_hit_expected[row], 8);
+}
+
+static const struct {
+    u8 facing;
+    s8 dx, dy;
+} proto_overlap_rows[] = { { 3, -20, 0 }, { 0, 4, 30 } };
+#define PROTO_OVERLAP_CASES COUNT(proto_overlap_rows)
+static const u32 proto_overlap_expected[][8] = {
+#include "collision_proto_attack_overlap_expected.inc"
+};
+static u32 proto_attack_overlap(u32 row)
+{
+    struct MainObj* a = (struct MainObj*)&weapon_objects[0];
+    struct MainObj* b = &main_objects[PO_SLOT];
+    s8* a_box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    s8* b_box = (s8*)&misc_objects[COUNT(misc_objects) - 2];
+    u32 facing = proto_overlap_rows[row].facing;
+    u32 seen[8] = { 0 };
+    a_box[0] = a_box[1] = 0;
+    a_box[2] = a_box[3] = 16;
+    b_box[0] = b_box[1] = 0;
+    b_box[2] = b_box[3] = 24;
+    memset(a, 0, sizeof(weapon_objects[0]));
+    memset(b, 0, sizeof(*b));
+    a->active = b->active = 1;
+    a->attack_box = a_box;
+    b->hurt_box = b_box;
+    a->unk15 = facing & 1 ? PLAYER_FACING_RIGHT : 0;
+    b->unk15 = facing & 2 ? PLAYER_FACING_RIGHT : 0;
+    a->x_pos.i.hi = 0x200;
+    a->y_pos.i.hi = 0x100;
+    b->x_pos.i.hi = 0x200 + proto_overlap_rows[row].dx;
+    b->y_pos.i.hi = 0x100 + proto_overlap_rows[row].dy;
+    seen[0] = (u32)func_8002BB80(a, b);
+    return c_test_observe(2, row, seen, proto_overlap_expected[row], 8);
+}
+#else
+#define PROTO_HIT_CASES 0
+#define PROTO_OVERLAP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_hit_point", 0, 0, PROTO_HIT_CASES, proto_hit_point },
+    { "proto_attack_overlap", 0, 0, PROTO_OVERLAP_CASES, proto_attack_overlap },
+#endif
     { "slope_contact", 0, 0, 128, slope_contact },
     { "collision_output_edges", collision_output_edges_cases, collision_output_edges_cases_expected, COUNT(collision_output_edges_cases), 0 },
 #ifdef MMX4_PC
@@ -341,7 +424,7 @@ const struct CTestGroup c_test_groups[] = {
     { "slot2_without_bounds", 0, 0, SLOT2_NULL_CASES, slot2_without_bounds },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 128 + COUNT(collision_output_edges_cases) + 4 + COUNT(bounds_cases) + 4 + SLOT2_NULL_CASES
+const u32 c_test_count = PROTO_HIT_CASES + PROTO_OVERLAP_CASES + 128 + COUNT(collision_output_edges_cases) + 4 + COUNT(bounds_cases) + 4 + SLOT2_NULL_CASES
 #ifdef MMX4_PC
     + 2
 #endif

@@ -302,7 +302,26 @@ void func_8002FAE4(struct EngineObj* arg0)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+extern s32 demo_palette_backup[];
+extern u16* saturn_player_palette_destination;
+void saturn_text_layers_clear(u32 layers);
+void DMA_CpuMemCopy4(void* destination, void* source, u32 count);
+u32 DMA_CpuResult(void);
+
+void func_8002FB54(struct EngineObj* arg0)
+{
+    if (main_bss_state.transition.active == 0) {
+        saturn_music_stop();
+        saturn_text_layers_clear(8);
+        arg0->state++;
+        arg0->unk1 = 0;
+        DMA_CpuMemCopy4(saturn_player_palette_destination, demo_palette_backup, 0xC0);
+        while (DMA_CpuResult() == 2) {
+        }
+    }
+}
+#elif defined(VERSION_DEMO)
 extern union TitleScratch D_80169498;
 
 void func_8002FB54(struct EngineObj* arg0)

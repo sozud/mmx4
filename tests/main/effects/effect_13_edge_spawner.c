@@ -276,7 +276,38 @@ static const CTestCase edge_spawner_paths_cases[] = {
 };
 static const u32 edge_spawner_paths_cases_expected[] = { 0x21F7070u, 0x1016070u, 0x1006080u, 0x1006080u, 0x1006080u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define ES(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_edge_base[] = { ES(id, 13), ES(state, 1), ES(x_pos.i.hi, 0x80), ES(y_pos.i.hi, 0x60) };
+static const struct ProtoObjectRow proto_edge_rows[] = {
+    { PP_CALL_ARG(func_800B875C, 0), { ES(unk2, 0) } },
+};
+#undef ES
+static const u32 proto_edge_expected[][8] = {
+#include "effect_13_edge_spawner_drop_proto_expected.inc"
+};
+static void proto_edge_setup(void* object, u32 row)
+{
+    (void)object;
+    (void)row;
+    shaped_terrain(0x38, SHAPED_ROWS_BELOW(16));
+}
+static u32 proto_edge(u32 row)
+{
+    return proto_object_case_at(1, row, proto_edge_rows, proto_edge_expected, proto_edge_base, COUNT(proto_edge_base),
+        NULL, proto_edge_setup, &effect_objects[COUNT(effect_objects) - 1],
+        sizeof(struct EffectObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_EDGE_CASES COUNT(proto_edge_rows)
+#else
+#define PROTO_EDGE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_edge_drop", 0, 0, PROTO_EDGE_CASES, proto_edge },
+#endif
     { "edge_spawner_bounds", NULL, edge_spawner_bounds_cases_expected, COUNT(edge_spawner_bounds_cases_expected), spawn_case },
     { "func_800B887C", 0, 0, 3, test_func_800B887C },
     { "shipped_edge_spawner_one_pixel_above_camera_scan_bounds", NULL, NULL, 1, above },
@@ -285,4 +316,4 @@ const struct CTestGroup c_test_groups[] = {
     { "edge_spawner_paths", edge_spawner_paths_cases, edge_spawner_paths_cases_expected, COUNT(edge_spawner_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(edge_spawner_bounds_cases_expected) + 3 + 1 + 1 + 12 + COUNT(edge_spawner_paths_cases);
+const u32 c_test_count = PROTO_EDGE_CASES + COUNT(edge_spawner_bounds_cases_expected) + 3 + 1 + 1 + 12 + COUNT(edge_spawner_paths_cases);

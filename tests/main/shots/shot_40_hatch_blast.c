@@ -141,8 +141,80 @@ static u32 test_hatch(u32 row)
     return object_run(hatch_cases[row], row, &hatch_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void hatch_blast_main(struct ShotObj*);
+#define HB(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_hatch_base[] = { HB(id, 40), HB(state, 1), PO_OWN(active, 1), PO_OWN(id, 0x3F) };
+static const struct ProtoObjectRow proto_hatch_rows[] = {
+    { PP_CALL(hatch_blast_main), { PO_OWN(id, 0x3E) } },
+    { PP_CALL(hatch_blast_main), { HB(unk5, 2), PO_STEP(2, 0, 0), HB(unk8A, 2) } },
+};
+#undef HB
+static const u32 proto_hatch_expected[][8] = {
+#include "shot_40_hatch_blast_main_proto_expected.inc"
+};
+static void proto_hatch_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    WEAPON_FRAME_COUNTER = 4;
+}
+static u32 proto_hatch(u32 row)
+{
+    return proto_object_case_at(1, row, proto_hatch_rows, proto_hatch_expected, proto_hatch_base,
+        COUNT(proto_hatch_base), NULL, proto_hatch_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#ifdef VERSION_SATURN_PROTO
+void hatch_blast_open(struct ShotObj*);
+void hatch_blast_fire(struct ShotObj*);
+extern void* hatch_turret_animations[];
+#define HB(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoObjectRow proto_hatch_more_rows[] = {
+    { PP_CALL(hatch_blast_main), { HB(unk5, 2), PO_STEP(2, 0, 1), HB(unk8A, 1), HB(unk2, 0) } },
+    { PP_CALL(hatch_blast_fire), { HB(unk5, 1), HB(timer, 5), HB(unk70, 1), HB(unk8A, 0) } },
+    { PP_CALL(hatch_blast_open), { HB(unk5, 0), HB(unk6, 1), PO_STEP(2, 0, 0), HB(timer, 0) } },
+};
+#undef HB
+static const u32 proto_hatch_more_expected[][8] = {
+#include "shot_40_hatch_blast_more_proto_expected.inc"
+};
+static void proto_hatch_more_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    proto_hatch_setup(object, row);
+    WEAPON_FRAME_COUNTER = 1;
+    if (proto_hatch_more_rows[row].routine == (void (*)(void))hatch_blast_open)
+        self->animation_table = (void*)hatch_turret_animations;
+}
+static u32 proto_hatch_more(u32 row)
+{
+    return proto_object_case_at(2, row, proto_hatch_more_rows, proto_hatch_more_expected, proto_hatch_base,
+        COUNT(proto_hatch_base), NULL, proto_hatch_more_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_HATCH_CASES (COUNT(proto_hatch_rows) + COUNT(proto_hatch_more_rows))
+#else
+#define PROTO_HATCH_CASES COUNT(proto_hatch_rows)
+#endif
+#else
+#define PROTO_HATCH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_hatch_blast_main", 0, 0, COUNT(proto_hatch_rows), proto_hatch },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_hatch_blast_more", 0, 0, COUNT(proto_hatch_more_rows), proto_hatch_more },
+#endif
     { "hatch_blast_states", 0, 0, COUNT(hatch_cases), test_hatch },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(hatch_cases);
+const u32 c_test_count = PROTO_HATCH_CASES + COUNT(hatch_cases);

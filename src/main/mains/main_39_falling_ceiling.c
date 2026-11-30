@@ -315,7 +315,7 @@ void func_80061B58(struct MainObj* self)
 {
     s32 i;
     if (--self->ext.main_39.unk94 == 0) {
-        func_8001540C(2, SATURN_SOUND(0x59, 0x40), self);
+        func_8001540C(2, SATURN_SOUND(0x59, PROTO_SOUND(0x40, 0)), self);
         self->ext.main_39.unk94 = 0x1E;
     }
     animate_object(ANIMATED_OBJECT(self));

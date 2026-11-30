@@ -1400,7 +1400,36 @@ static u32 test_shell_crawler_states(u32 row)
     return state_run(shell_crawler_states_cases[row], row, &shell_crawler_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_shell_base[] = { PO(id, 0x0F), PO(state, 1), PO(unk5, 3), PO(unk40, 0x1234),
+    PO(unk42, 0x8005), PO(unk15, PLAYER_FACING_RIGHT) };
+static const struct ProtoObjectRow proto_shell_rows[] = {
+    { PP_CALL(shell_crawler_shoot), { PO_STEP(2, 1, 1) } },
+};
+static const u32 proto_shell_expected[][8] = {
+#include "main_15_shell_crawler_shoot_proto_expected.inc"
+};
+static void proto_shell_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    memset(shot_objects, 0, sizeof(shot_objects));
+}
+static u32 proto_shell(u32 row)
+{
+    return proto_object_case(3, row, proto_shell_rows, proto_shell_expected, proto_shell_base, COUNT(proto_shell_base),
+        NULL, proto_shell_setup);
+}
+#define PROTO_SHELL_CASES COUNT(proto_shell_rows)
+#else
+#define PROTO_SHELL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_shell_crawler_shoot", 0, 0, PROTO_SHELL_CASES, proto_shell },
+#endif
     { "shell_crawler_states", 0, 0, COUNT(shell_crawler_states_cases), test_shell_crawler_states },
     { "shell_crawler_check_jump", NULL, shell_crawler_check_jump_cases_expected, COUNT(shell_crawler_check_jump_cases_expected), shell_crawler_check_jump_cases_row },
     { "shell_crawler_shoot_events", NULL, shell_crawler_shoot_events_cases_expected, COUNT(shell_crawler_shoot_events_cases_expected), shell_case },
@@ -1410,4 +1439,4 @@ const struct CTestGroup c_test_groups[] = {
     { "shell_crawler_shell_1", 0, 0, 5, test_shell_crawler_shell_1 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(shell_crawler_states_cases) + COUNT(shell_crawler_check_jump_cases_expected) + COUNT(shell_crawler_shoot_events_cases_expected) + COUNT(shell_expiry_full_pool_cases) + 6 + 9 + 5;
+const u32 c_test_count = PROTO_SHELL_CASES + COUNT(shell_crawler_states_cases) + COUNT(shell_crawler_check_jump_cases_expected) + COUNT(shell_crawler_shoot_events_cases_expected) + COUNT(shell_expiry_full_pool_cases) + 6 + 9 + 5;

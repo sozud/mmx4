@@ -63,7 +63,11 @@ void func_800BEBFC(struct ItemObj* arg0)
     else
         arg0->y_vel.val = 0x40000;
     arg0->unk2C = stage_block_entries[arg0->unk2].velocity;
+#ifdef VERSION_SATURN_PROTO
+    arg0->unk40 = OBJECT_STAGE_TEXTURE(7);
+#else
     arg0->unk40 = SATURN_ALT(0x1500, OBJECT_STAGE_TEXTURE(8));
+#endif
     switch (arg0->unk2) {
     case 8:
     case 9:
@@ -133,10 +137,10 @@ void stage_block_wait_trigger(struct ItemObj* self)
         return;
     }
     if (index == 9) {
-        func_8001540C(5, 1, NULL);
+        func_8001540C(5, PROTO_SOUND(1, 10), NULL);
     }
     if (self->unk2 == 0xD) {
-        func_8001540C(5, 0, NULL);
+        func_8001540C(5, PROTO_SOUND(0, 9), NULL);
     }
     start_screen_shake_x(0x18, 3, 1);
     self->ext.timer = 1;
@@ -167,7 +171,7 @@ void func_800BEFCC(struct ItemObj* arg0)
 
     if ((arg0->unk2 == 5 || arg0->unk2 == 8) && arg0->tail_ext.unk1.unk84.previous_value == 0) {
         if (arg0->unk2 == 5 && arg0->tail_ext.unk1.unk88 == 0 && arg0->y_pos.i.hi >= 0x1C0) {
-            func_8001540C(5, 0, NULL);
+            func_8001540C(5, PROTO_SOUND(0, 9), NULL);
             start_screen_shake_y(0x20, 4, 1);
             arg0->tail_ext.unk1.unk88++;
         }
@@ -207,7 +211,7 @@ void func_800BF1FC(struct ItemObj* arg0)
             arg0->state = 3;
     }
     if (kind != 13 && kind != 5 && kind != 1 && kind != 11) {
-        func_8001540C(5, 0, NULL);
+        func_8001540C(5, PROTO_SOUND(0, 9), NULL);
         start_screen_shake_y(0x20, 4, 1);
     }
     arg0->unk5++;

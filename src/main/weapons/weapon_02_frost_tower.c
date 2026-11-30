@@ -447,7 +447,11 @@ void frost_shard_update(struct MiscObj* arg0)
         return;
     }
     if (arg0->state == 0) {
+#if defined(VERSION_DEMO) && defined(MMX4_SATURN)
+        frost_particle_launch(arg0);
+#else
         frost_shard_init(arg0);
+#endif
         return;
     }
     frost_particle_fall(arg0);

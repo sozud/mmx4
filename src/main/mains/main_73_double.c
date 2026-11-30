@@ -707,7 +707,7 @@ void func_8008CD80(struct MainObj* self)
         self->unk5 = 0;
         self->unk6 = 0;
         self->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
     } else if (collision > 0 && collision != 0x7F) {
         self->collision_data = D_801060F0;
         if (collision == 0x13 || collision == 0x14 || collision == 0x15 || collision == 0x16 || collision == 0x17) {

@@ -364,7 +364,7 @@ void func_800788E4(struct MainObj* arg0)
     if (flash == 0) {
         arg0->ext.main_61.hit_lock = 0;
         if (hit < 0) {
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
             STOP_SOUND(2, 0xA7, 0x6);
             if (arg0->unk2 == 0) {
                 arg0->state = 2;
@@ -1774,7 +1774,7 @@ void func_8007B418(struct MainObj* arg0)
     shot->unk2 = 0;
     shot->unk40 = arg0->unk40;
 #ifdef VERSION_DEMO
-    shot->unk42 = 0x78CC;
+    shot->unk42 = OBJECT_CLUT(0x78CC);
 #else
     if (engine_obj.stage == 3)
         shot->unk42 = OBJECT_CLUT(0x78CC);

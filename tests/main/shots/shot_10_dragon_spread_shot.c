@@ -55,10 +55,44 @@ static u32 spread_shot_down_early(void)
 static const CTestCase dragon_spread_shot_early_cases[] = { spread_shot_down_early };
 static const u32 dragon_spread_shot_early_cases_expected[] = { 0x102u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_8009B424(struct ShotObj*);
+static const struct ProtoPoke proto_spread_base[] = { PS(struct ShotObj, id, 10), PS(struct ShotObj, state, 0),
+    PS(struct ShotObj, unk2, 2) };
+static const struct ProtoObjectRow proto_spread_exec_rows[] = {
+    { PP_CALL(func_8009B424), { PS(struct ShotObj, x_vel.val, 0x10000), PS(struct ShotObj, y_vel.val, -0x10000), PS(struct ShotObj, unk42, 0x8001), PS(struct ShotObj, unk84.value, 3) } },
+};
+static const u32 proto_spread_exec_expected[][8] = {
+#include "shot_10_dragon_spread_shot_exec_proto_expected.inc"
+};
+static void proto_spread_exec_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_spread_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_spread_exec_rows, proto_spread_exec_expected, proto_spread_base,
+        COUNT(proto_spread_base), NULL, proto_spread_exec_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SPREAD_CASES COUNT(proto_spread_exec_rows)
+#else
+#define PROTO_SPREAD_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_dragon_spread_shot_exec", 0, 0, PROTO_SPREAD_CASES, proto_spread_exec },
+#endif
     { "dragon_spread_shot_early", dragon_spread_shot_early_cases, dragon_spread_shot_early_cases_expected, COUNT(dragon_spread_shot_early_cases), 0 },
     { "dragon_spread_shot_fly", 0, 0, 1, test_dragon_spread_shot_fly },
     { "dragon_spread_shot_damage", dragon_spread_shot_damage_cases, dragon_spread_shot_damage_cases_expected, COUNT(dragon_spread_shot_damage_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(dragon_spread_shot_damage_cases) + COUNT(dragon_spread_shot_early_cases);
+const u32 c_test_count = PROTO_SPREAD_CASES + 1 + COUNT(dragon_spread_shot_damage_cases) + COUNT(dragon_spread_shot_early_cases);

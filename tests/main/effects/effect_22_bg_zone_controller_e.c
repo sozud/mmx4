@@ -74,9 +74,52 @@ ZONE_CASE(1, 1)
 static const CTestCase zone_e_dispatch_cases[] = { ZONE_ENTRY(1, 0) ZONE_ENTRY(1, 1) };
 
 static const u32 zone_e_dispatch_cases_expected[] = { 0x77770124u, 0x77770005u };
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define ZE(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_zone_e_base[] = { ZE(id, 22), ZE(state, 1), ZE(unk6, 1) };
+static const struct ProtoObjectRow proto_zone_e_rows[] = {
+    { (void (*)(void))bg_zone_controller_e_zone_0_scroll, PP_VOID, 8,
+        { ZE(ext.effect_22.unk16, 1), ZE(ext.effect_22.unk17, 0) } },
+};
+#undef ZE
+static const u32 proto_zone_e_expected[][8] = {
+#include "effect_22_bg_zone_controller_e_scroll_proto_expected.inc"
+};
+static void proto_zone_e_setup(void* object, u32 row)
+{
+    (void)object;
+    memset(&background_objects[1], 0, sizeof(background_objects[1]));
+    background_objects[0].unk14.val = 0x2000000;
+    background_objects[0].x_pos.val = 0x2000000 + proto_zone_e_rows[row].arg * 0x10000;
+}
+static u32 proto_zone_e_extra(u32 result)
+{
+    return proto_hash(result, background_objects, 2 * sizeof(background_objects[0]));
+}
+static u32 proto_zone_e(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_zone_e_extra;
+    seen = proto_object_case_at(1, row, proto_zone_e_rows, proto_zone_e_expected, proto_zone_e_base,
+        COUNT(proto_zone_e_base), NULL, proto_zone_e_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_ZONE_E_CASES COUNT(proto_zone_e_rows)
+#else
+#define PROTO_ZONE_E_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_zone_e_scroll", 0, 0, PROTO_ZONE_E_CASES, proto_zone_e },
+#endif
     { "zone_step", 0, 0, COUNT(zone_steps), zone_step },
     { "zone_e_dispatch", zone_e_dispatch_cases, zone_e_dispatch_cases_expected, COUNT(zone_e_dispatch_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(zone_steps) + COUNT(zone_e_dispatch_cases);
+const u32 c_test_count = PROTO_ZONE_E_CASES + COUNT(zone_steps) + COUNT(zone_e_dispatch_cases);

@@ -122,7 +122,52 @@ static u32 test_continue_menu_open(u32 row)
 }
 #endif
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800206D0(struct EngineObj*);
+void func_8002088C(struct EngineObj*);
+void func_80020808(struct EngineObj*);
+#define GO_RUN(fn, arg) (void (*)(void))(fn), PP_VOID, (arg)
+static const struct ProtoObjectRow proto_menu_rows[] = {
+    { GO_RUN(func_800206D0, 3), { 0 } },
+    { GO_RUN(func_8002088C, 2), { 0 } },
+    { GO_RUN(func_800206D0, 0), { PP_ENG(unk2, 1) } },
+    { GO_RUN(func_800206D0, 0), { PP_ENG(unk2, 2) } },
+    { GO_RUN(func_8002088C, 0), { PP_ENG(unk2, 1) } },
+    { GO_RUN(func_80020808, 0xC00), { PP_ENG(unk2, 0), PP_ENG(unk1, 3) } },
+};
+static const u32 proto_menu_expected[][8] = {
+#include "10CA4_proto_menu_expected.inc"
+};
+static struct EngineObj proto_menu_engine;
+static void proto_menu_setup(void* object, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_menu_rows[row];
+    u32 i;
+    *(struct EngineObj*)object = proto_menu_engine;
+    for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+        proto_poke(&r->pokes[i]);
+    main_bss_state.transition.selection = (u8)r->arg;
+    main_bss_state.transition.active = (r->arg & 0x100) != 0;
+    D_80171EA8 = (r->arg & 0x200) != 0;
+    if (r->arg & 0x800)
+        saturn_pad_pressed = r->arg & 0x400 ? SATURN_PAD_CONFIRM : 0;
+}
+static u32 proto_menu(u32 row)
+{
+    proto_menu_engine = engine_obj;
+    return proto_object_case_at(1, row, proto_menu_rows, proto_menu_expected, NULL, 0, NULL, proto_menu_setup,
+        &engine_obj, sizeof(struct EngineObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_MENU_CASES COUNT(proto_menu_rows)
+#else
+#define PROTO_MENU_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_game_over_menu", 0, 0, PROTO_MENU_CASES, proto_menu },
+#endif
     { "game_over_choices", 0, 0, 20, test_game_over_choices },
     { "game_over_navigation", 0, 0, 2 * COUNT(game_over_navigation), test_game_over_navigation },
 #ifndef MMX4_SATURN
@@ -130,7 +175,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 20 + 2 * COUNT(game_over_navigation)
+const u32 c_test_count = PROTO_MENU_CASES + 20 + 2 * COUNT(game_over_navigation)
 #ifndef MMX4_SATURN
     + 2
 #endif

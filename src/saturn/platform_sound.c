@@ -131,7 +131,11 @@ extern u16 saturn_sound_level;
 #define SOUND_DRIVER_BUFFER 0x060F0000
 #define SOUND_MAP_BUFFER 0x060F7000
 #define SOUND_DRIVER_BYTES 0x67F2
+#ifdef VERSION_SATURN_PROTO
+#define SOUND_MAP_BYTES 0x0238
+#else
 #define SOUND_MAP_BYTES 0x0374
+#endif
 #define SOUND_SEQUENCE_OFFSET 0x80
 #define SOUND_TABLE_90 0x90
 #define SOUND_TABLE_94 0x94
@@ -646,11 +650,13 @@ u8 saturn_sound_change_map(u8 map)
     sound_write_command(SOUND_COMMAND_CHANGE_MAP);
     sound_submit();
     sound_wait();
+#ifndef VERSION_SATURN_PROTO
     saturn_sound_next_slot();
     saturn_sound_command_slot[2] = map;
     sound_write_command(SOUND_COMMAND_CHANGE_MAP);
     sound_submit();
     sound_wait();
+#endif
     saturn_sound_command_lock = 0;
     return 0;
 }
@@ -748,6 +754,23 @@ u8 saturn_sound_level_analysis(u16* result, u8 channel)
     return 0;
 }
 
+#ifdef VERSION_SATURN_PROTO
+u8 saturn_sound_cut_all(void)
+{
+    if (saturn_sound_command_lock) {
+        return 1;
+    }
+    saturn_sound_command_lock = 1;
+    sound_wait();
+    saturn_sound_next_slot();
+    saturn_sound_command_slot[5] = 1;
+    sound_write_command(SOUND_COMMAND_SEQUENCE_MODE);
+    sound_submit();
+    sound_wait();
+    saturn_sound_command_lock = 0;
+    return 0;
+}
+#else
 u8 saturn_sound_cut_all(void)
 {
     if (saturn_sound_command_lock) {
@@ -762,6 +785,7 @@ u8 saturn_sound_cut_all(void)
     saturn_sound_command_lock = 0;
     return 0;
 }
+#endif
 
 u8 saturn_sound_disable_sequences(void)
 {
@@ -772,10 +796,12 @@ u8 saturn_sound_disable_sequences(void)
     sound_wait();
     saturn_sound_next_slot();
     saturn_sound_command_slot[2] = 1;
+#ifndef VERSION_SATURN_PROTO
     saturn_sound_command_slot[3] = 0;
     saturn_sound_command_slot[4] = 0;
     saturn_sound_command_slot[5] = 0;
     saturn_sound_command_slot[6] = 0;
+#endif
     sound_write_command(SOUND_COMMAND_SEQUENCE_MODE);
     sound_submit();
     sound_wait();
@@ -939,6 +965,35 @@ void saturn_sound_change_map_quiet(u8 map)
     saturn_sound_key_mask(1);
 }
 
+#ifdef VERSION_SATURN_PROTO
+static const u8 saturn_proto_stage_sound_maps[17] = {
+    0x00,
+    0x01,
+    0x02,
+    0x04,
+    0x06,
+    0x03,
+    0x00,
+    0x00,
+    0x05,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0xFF,
+};
+
+void saturn_stage_select_sound(void)
+{
+    saturn_sound_disable_sequences();
+    saturn_sound_cut_all();
+    saturn_sound_stage_map = saturn_proto_stage_sound_maps[saturn_engine_bytes[ENGINE_STAGE]];
+    saturn_sound_change_map(saturn_sound_stage_map);
+}
+#else
 void saturn_stage_select_sound(void)
 {
     u8 map = saturn_sound_stage_maps[saturn_engine_bytes[ENGINE_STAGE] * 2 + saturn_engine_bytes[ENGINE_SUBSTAGE]];
@@ -951,15 +1006,22 @@ void saturn_stage_select_sound(void)
     saturn_sound_stage_map = map;
     saturn_sound_change_map(saturn_sound_stage_map);
 }
+#endif
 
 void saturn_stage_sound_finalize(void)
 {
+#ifdef VERSION_SATURN_PROTO
+    saturn_sound_key_mask(1);
+    saturn_sound_total_volume = SOUND_FINAL_VOLUME;
+    saturn_sound_set_total_volume(SOUND_FINAL_VOLUME);
+#else
     if (saturn_sound_stage_map < SOUND_MAP_UNSET) {
         saturn_sound_key_mask(1);
         saturn_sound_set_mix(0, 0);
         saturn_sound_total_volume = SOUND_FINAL_VOLUME;
         saturn_sound_set_total_volume(SOUND_FINAL_VOLUME);
     }
+#endif
 }
 
 void saturn_sound_forget_stage_map(void)
@@ -981,7 +1043,9 @@ void saturn_music_request(s32 kind, s32 id, s32 pan, s32 unused)
     struct SaturnSoundRequest* request;
     struct SaturnSoundEffect* effect;
     s32 count;
+#ifndef VERSION_SATURN_PROTO
     s8 stage;
+#endif
     if ((u16)kind > SOUND_KIND_EFFECT_LAST) {
         if (!saturn_sound_wait_ready()) {
             sound_push_request(saturn_sound_requests, &saturn_sound_request_write, kind, id, pan);
@@ -1023,10 +1087,12 @@ void saturn_music_request(s32 kind, s32 id, s32 pan, s32 unused)
         if (effect->group == saturn_sound_last_group) {
             return;
         }
+#ifndef VERSION_SATURN_PROTO
         stage = saturn_engine_bytes[ENGINE_STAGE];
         if (stage != SOUND_SPECIAL_STAGE && stage >= 0 && stage <= SOUND_LAST_STAGE && D_80171EA8 != 0 && (u8)effect->group >= SOUND_GROUP_LIMIT) {
             return;
         }
+#endif
         saturn_sound_channel_effects[effect->channel] = (u16)id;
     }
     sound_push_request(saturn_sound_effect_requests, &saturn_sound_effect_request_write, kind, id, pan);
@@ -1038,9 +1104,11 @@ void saturn_stream_frame(void)
         SOUND_DRIVER_STATUS &= SOUND_DRIVER_STATUS_MASK;
         saturn_sound_frame();
     }
+#ifndef VERSION_SATURN_PROTO
     saturn_sound_peak = SOUND_DRIVER_PEAK;
     saturn_sound_level = SOUND_DRIVER_LEVEL;
     saturn_sound_counter = SOUND_DRIVER_STATUS;
+#endif
     saturn_sound_clear_stopped_effects();
 }
 
@@ -1133,7 +1201,12 @@ void saturn_stream_reset(void)
     saturn_sound_pending_word = 0;
     saturn_sound_total_volume = 0;
     saturn_sound_set_total_volume(0);
+#ifdef VERSION_SATURN_PROTO
+    saturn_sound_cut_all();
+    saturn_sound_disable_sequences();
+#else
     saturn_sound_enable_sequences();
+#endif
 }
 
 void saturn_sound_effect_status(u16 effect)
@@ -1431,7 +1504,11 @@ u8 saturn_sound_wait_ready(void)
             return 1;
         }
         saturn_sound_driver_busy = 1;
+#ifdef VERSION_SATURN_PROTO
+        delay = SOUND_WAIT_SHORT;
+#else
         delay = saturn_sound_wait_retries > SOUND_WAIT_RETRY_LIMIT ? SOUND_WAIT_LONG : SOUND_WAIT_SHORT;
+#endif
         while (delay-- != 0) {
         }
         saturn_sound_wait_retries++;
@@ -1540,7 +1617,9 @@ void saturn_stage_music_play(void)
 void saturn_music_start(s32 track, s32 arg)
 {
     saturn_music_track_setup((u16)(s16)track);
+#ifndef VERSION_SATURN_PROTO
     saturn_music_stop();
+#endif
     saturn_stream_open((u16)(s16)track);
     while (saturn_stream_ready() == 0) {
         saturn_thread_sleep(1);
@@ -1549,10 +1628,34 @@ void saturn_music_start(s32 track, s32 arg)
     if (saturn_stream_active != 0) {
         saturn_stream_pcm_start();
     }
+#ifndef VERSION_SATURN_PROTO
     saturn_stream_set_volume(saturn_stream_track_info.volume);
     saturn_music_thread_active = 0;
+#endif
 }
 
+#ifdef VERSION_SATURN_PROTO
+void saturn_music_play(s32 track, s32 arg)
+{
+    saturn_music_thread_track = (u16)track;
+    saturn_music_thread_arg = (u16)arg;
+    saturn_thread_create(MUSIC_THREAD_SLOT, (u32)saturn_music_thread);
+}
+
+void saturn_music_thread(void)
+{
+    saturn_music_track_setup(saturn_music_thread_track);
+    saturn_stream_open(saturn_music_thread_track);
+    while (saturn_stream_ready() == 0)
+        saturn_thread_sleep(1);
+    saturn_stream_pcm_stop();
+    saturn_thread_sleep(1);
+    if (saturn_stream_active != 0)
+        saturn_stream_pcm_start();
+    saturn_music_request(14, 0, *(u16*)&saturn_stream_track_info, 0);
+    saturn_thread_exit();
+}
+#else
 void saturn_music_play(s32 track, s32 arg)
 {
     saturn_music_thread_track = (u16)track;
@@ -1586,7 +1689,108 @@ void saturn_music_thread(void)
     saturn_music_thread_active = 0;
     saturn_thread_exit();
 }
+#endif
 
+#ifdef VERSION_SATURN_PROTO
+u8 saturn_proto_music_track_volumes[32] = {
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x0A,
+    0x0A,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x0A,
+    0x00,
+    0x00,
+    0x08,
+    0x00,
+    0x0C,
+    0x0A,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+};
+
+void saturn_music_track_setup(u16 track)
+{
+    struct SaturnStreamTrack* info = &saturn_stream_track_info;
+    char* name = info->name;
+    char* name_right = info->name_right;
+    u8 digit;
+
+    *name++ = 'S';
+    *name_right++ = 'S';
+    *name++ = 'T';
+    *name_right++ = 'T';
+    digit = saturn_hex_digits[track >> 4];
+    *name++ = digit;
+    *name_right++ = digit;
+    digit = saturn_hex_digits[(s32)track % 16];
+    *name++ = digit;
+    *name_right++ = digit;
+    *name++ = '_';
+    *name_right++ = '_';
+    *name++ = '0';
+    *name_right++ = '1';
+    switch (track) {
+    case TRACK_CHARACTER:
+        *name++ = '_';
+        *name_right++ = '_';
+        if (saturn_engine_bytes[TRACK_CHARACTER_ZERO] == 0) {
+            *name++ = 'X';
+            *name_right++ = 'X';
+            *(u16*)info = saturn_proto_music_track_volumes[0];
+        } else {
+            *name++ = 'Z';
+            *name_right++ = 'Z';
+            *(u16*)info = saturn_proto_music_track_volumes[TRACK_ZERO_VOLUME];
+        }
+        break;
+    case TRACK_VARIANT_A:
+        *name++ = '_';
+        *name_right++ = '_';
+        if (saturn_engine_bytes[TRACK_VARIANT_FLAG] == 0) {
+            *name++ = '0';
+            *name_right++ = '0';
+            *(u16*)info = saturn_proto_music_track_volumes[0];
+        } else {
+            *name++ = '1';
+            *name_right++ = '1';
+            *(u16*)info = saturn_proto_music_track_volumes[TRACK_VARIANT_A_VOLUME];
+        }
+        break;
+    default:
+        *(u16*)info = saturn_proto_music_track_volumes[track];
+        break;
+    }
+    *name++ = '.';
+    *name_right++ = '.';
+    *name++ = 'B';
+    *name_right++ = 'B';
+    *name++ = 'I';
+    *name_right++ = 'I';
+    *name++ = 'N';
+    *name_right++ = 'N';
+    *name = 0;
+    *name_right = 0;
+}
+#else
 void saturn_music_track_setup(u16 track)
 {
     struct SaturnStreamTrack* info = &saturn_stream_track_info;
@@ -1685,6 +1889,7 @@ void saturn_music_track_setup(u16 track)
     *name = 0;
     *name_right = 0;
 }
+#endif
 
 void saturn_stream_open(u16 track)
 {

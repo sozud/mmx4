@@ -126,8 +126,46 @@ static u32 test_smoke(u32 row)
     return object_run(smoke_cases[row], row, &smoke_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_80099A5C_demo(struct VisualObj*);
+extern const u8* D_800D444C_demo[];
+#define SF(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_stingray_fx_base[] = { SF(id, 0x17), SF(state, 0), SF(unk5C.value, 5) };
+static const struct ProtoObjectRow proto_stingray_fx_rows[] = {
+    { PP_CALL(func_80099A5C_demo), { SF(unk2, 1), SF(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_80099A5C_demo), { SF(unk2, 0), SF(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_80099A5C_demo), { SF(unk2, 0), SF(unk15, 0) } },
+};
+#undef SF
+static const u32 proto_stingray_fx_expected[][8] = {
+#include "visual_22_stingray_fx_init_proto_expected.inc"
+};
+static void proto_stingray_fx_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->animation_table = (void*)D_800D444C_demo;
+}
+static u32 proto_stingray_fx(u32 row)
+{
+    return proto_object_case_at(1, row, proto_stingray_fx_rows, proto_stingray_fx_expected, proto_stingray_fx_base,
+        COUNT(proto_stingray_fx_base), NULL, proto_stingray_fx_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_STINGRAY_FX_CASES COUNT(proto_stingray_fx_rows)
+#else
+#define PROTO_STINGRAY_FX_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_stingray_fx_init", 0, 0, PROTO_STINGRAY_FX_CASES, proto_stingray_fx },
+#endif
     { "missile_smoke_states", 0, 0, COUNT(smoke_cases), test_smoke },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(smoke_cases);
+const u32 c_test_count = PROTO_STINGRAY_FX_CASES + COUNT(smoke_cases);

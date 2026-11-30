@@ -125,7 +125,7 @@ static u32 ice_core_hit_run(u32 mode)
     for (i = 0; i < 0x20; i++)
         difference |= visual_objects[i].active ^ 1;
     assert(difference == 0);
-    assert(SPIKE_IMMUNE(g_Player) == 1 && engine_obj.cur_character == input->character);
+    assert(SPIKE_IMMUNE(g_Player) == C_TEST_SPIKE_IMMUNE_ON && engine_obj.cur_character == input->character);
     i = (u8)core.hp | ((u32)(u8)core.invincibility_timer << 8) | ((u32)core.ext.main_18.state.runtime.unk83 << 16)
         | ((u32)core.ext.main_18.state.runtime.unk80 << 24);
     i ^= (u32)(u8)weapon_objects[0].unk98 << 4 ^ (u32)core.unk42;
@@ -1842,7 +1842,7 @@ static void ic_run_hits(void)
     ic.hp = 1;
     ice_core_update(&ic);
     SP_CUR_MAIN_OBJ = current;
-    assert(ic.state == 2 && ic.hp == 0 && ic.unk7C == 4 && ic.unk7E == 8 && ic.terrain_box == NULL && SPIKE_IMMUNE(g_Player) == 1);
+    assert(ic.state == 2 && ic.hp == 0 && ic.unk7C == 4 && ic.unk7E == 8 && ic.terrain_box == NULL && SPIKE_IMMUNE(g_Player) == C_TEST_SPIKE_IMMUNE_ON);
     assert(g_Player.invincibility_timer == 0x7F && ic.ext.main_18.ice_pieces == 0 && misc_objects[3].active == 0x41);
 }
 static void ic_death_sunk(void)
@@ -1886,7 +1886,72 @@ static u32 ic_run(u32 row)
 }
 #undef IC
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_core_base[] = { PO(id, 0x12), PO(unk40, 0x1234), PO(unk42, 0x8005) };
+static const struct ProtoObjectRow proto_core_rows[] = {
+    { PP_CALL(func_800517D0), { PO_STEP(2, 2, 1) } },
+};
+static const u32 proto_core_expected[][8] = {
+#include "main_18_ice_core_gather_proto_expected.inc"
+};
+static void proto_core_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    memset(misc_objects, 0, sizeof(misc_objects));
+}
+static u32 proto_core(u32 row)
+{
+    return proto_object_case_at(2, row, proto_core_rows, proto_core_expected, proto_core_base, COUNT(proto_core_base),
+        NULL, proto_core_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+void ice_core_spray_wait_event(struct MainObj*);
+void ice_core_spray_wait(struct MainObj*);
+void ice_core_intro_wait_player(struct MainObj*);
+void ice_core_intro_descend(struct MainObj*);
+static const struct ProtoObjectRow proto_core_step_rows[] = {
+    { PP_CALL(ice_core_spray_wait_event), { PO(unk6, 1), PO_STEP(3, 1, 1) } },
+    { PP_CALL(ice_core_spray_wait), { PO(unk5, 8), PO(unk6, 2), PO(unk7C, 1) } },
+    { PP_CALL(func_80052218), { PO(x_speed, 0x1234), PO(gravity, 0x40) } },
+    { PP_CALL(ice_core_intro_wait_player), { PO(unk6, 1), PP(script_state, -1) } },
+    { PP_CALL(ice_core_intro_descend), { PO(unk6, 2), PO(y_speed, 0x10000), PO(unk7C, 1) } },
+    { PP_CALL(func_8005077C), { PO(hp, 0x20), PO(state, 0) } },
+};
+static const u32 proto_core_step_expected[][8] = {
+#include "main_18_ice_core_steps_proto_expected.inc"
+};
+static void proto_core_step_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    memset(item_objects, 0, sizeof(item_objects));
+    item_objects[0].active = 1;
+    item_objects[0].id = 8;
+    item_objects[1].active = 1;
+    item_objects[1].id = 2;
+}
+static u32 proto_core_steps(u32 row)
+{
+    return proto_object_case_at(3, row, proto_core_step_rows, proto_core_step_expected, proto_core_base,
+        COUNT(proto_core_base), NULL, proto_core_step_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, 0);
+}
+#define PROTO_CORE_CASES (COUNT(proto_core_rows) + COUNT(proto_core_step_rows))
+#else
+#define PROTO_CORE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ice_core_gather", 0, 0, COUNT(proto_core_rows), proto_core },
+    { "proto_ice_core_steps", 0, 0, COUNT(proto_core_step_rows), proto_core_steps },
+#endif
     { "ice_core_hit", NULL, ice_core_hit_cases_expected, COUNT(ice_core_hit_cases_expected), ice_core_hit_run },
     { "ice_core_spray_pool", NULL, ice_core_spray_pool_cases_expected, COUNT(ice_core_spray_pool_cases_expected), spray_case },
     { "func_80050874", 0, 0, 2, test_func_80050874 },
@@ -1908,4 +1973,4 @@ const struct CTestGroup c_test_groups[] = {
     { "ice_core_state_steps", NULL, NULL, COUNT(ic_cases), ic_run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ice_core_hit_cases_expected) + COUNT(ice_core_spray_pool_cases_expected) + 2 + 4 + 1 + 4 + 2 + 3 + 4 + 4 + 2 + 2 + 2 + 2 + 2 + 1 + 2 + 64 + COUNT(ic_cases);
+const u32 c_test_count = PROTO_CORE_CASES + COUNT(ice_core_hit_cases_expected) + COUNT(ice_core_spray_pool_cases_expected) + 2 + 4 + 1 + 4 + 2 + 3 + 4 + 4 + 2 + 2 + 2 + 2 + 2 + 1 + 2 + 64 + COUNT(ic_cases);

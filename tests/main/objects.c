@@ -300,7 +300,59 @@ static u32 test_delete_effects_by_id(u32 row)
     return c_test_observe(0, row, &seen, &expected, 1);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_player_fixture.h"
+static const u32 proto_objects_expected[3][2] = {
+#include "objects_engine_proto_expected.inc"
+};
+static u32 proto_objects(u32 row)
+{
+    struct QuadObj* quad = &g_QuadObjects[COUNT(g_QuadObjects) - 1];
+    u32 seen[2];
+    switch (row) {
+    case 0:
+        memset(effect_objects, 0, sizeof(effect_objects));
+        effect_objects[0].active = 1;
+        effect_objects[0].id = 5;
+        effect_objects[0].unk2 = 3;
+        effect_objects[1].active = 1;
+        effect_objects[1].id = 5;
+        effect_objects[1].unk2 = 2;
+        effect_objects[2].active = 1;
+        effect_objects[2].id = 6;
+        effect_objects[2].unk2 = 3;
+        func_8002B560(5, 3);
+        break;
+    case 1:
+        memset(quad, 0, sizeof(*quad));
+        quad->active = (s8)0x81;
+        quad->id = 13;
+        quad->state = 1;
+        quad->bg_offset = -1;
+        quad->x_pos.i.hi = 100;
+        quad->y_pos.i.hi = 100;
+        quad->unk36 = 0x10;
+        func_8002B3C0((struct BaseObj*)quad);
+        break;
+    default:
+        engine_obj.state = 2;
+        engine_obj.stage = 3;
+        reset_game_engine();
+        break;
+    }
+    seen[0] = proto_hash(0, effect_objects, sizeof(effect_objects));
+    seen[1] = proto_hash(proto_hash(0, quad, sizeof(*quad)), &engine_obj, sizeof(engine_obj));
+    return c_test_observe(1, row, seen, proto_objects_expected[row], 2);
+}
+#define PROTO_OBJECTS_CASES COUNT(proto_objects_expected)
+#else
+#define PROTO_OBJECTS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_engine_helpers", 0, 0, PROTO_OBJECTS_CASES, proto_objects },
+#endif
     { "allocators", allocators_cases, allocators_cases_expected, COUNT(allocators_cases), 0 },
     { "effect_search", effect_search_cases, effect_search_cases_expected, COUNT(effect_search_cases), 0 },
     { "func_8002B3C0", 0, 0, 1, test_func_8002B3C0 },
@@ -308,4 +360,4 @@ const struct CTestGroup c_test_groups[] = {
     { "delete_effects_by_id", 0, 0, 1, test_delete_effects_by_id },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(allocators_cases) + COUNT(effect_search_cases) + 1 + 2 + 1;
+const u32 c_test_count = PROTO_OBJECTS_CASES + COUNT(allocators_cases) + COUNT(effect_search_cases) + 1 + 2 + 1;

@@ -203,7 +203,7 @@ void func_800B0CA0(s32 type, s32 mode, struct MainObj* source, s32 radius,
             visual->x_vel.val = 0;
             visual->y_vel.val = 0;
         }
-        visual->unk15 = 0;
+        visual->unk15 = DEMO_ALT(0, get_random() & PLAYER_FACING_RIGHT);
         visual->state = 0;
         visual->unk5 = 0;
         visual->unk6 = 0;
@@ -354,7 +354,7 @@ void func_800B0CA0(type, mode, source, radius, count)
                 visual->y_vel.val = 0;
                 break;
             }
-            visual->unk15 = DEMO_ALT(0, get_random() & 0x40);
+            visual->unk15 = DEMO_ALT(0, get_random() & PLAYER_FACING_RIGHT);
             visual->unk5C.value = t >> 4;
             visual->state = 0;
             visual->unk5 = 0;
@@ -372,7 +372,7 @@ void func_800B0CA0(type, mode, source, radius, count)
         (high) <<= 8,                  \
         ((low)&0xFF) + (high) + 1)
 
-#ifdef __MWERKS__
+#if defined(__MWERKS__) || defined(MMX4_SHC)
 void func_800B10E4(u8 kind, s32 left, s32 top, s32 right, s32 bottom_arg, s32 count_arg)
 {
     s16 bottom = bottom_arg;
@@ -453,7 +453,7 @@ void func_800B10E4(kind, left, top, right, bottom, count_arg)
             break;
         }
 
-        visual->unk15 = DEMO_ALT(0, get_random() & 0x40);
+        visual->unk15 = DEMO_ALT(0, get_random() & PLAYER_FACING_RIGHT);
         visual->unk5C.value = kind >> 4;
         visual->state = 0;
         visual->unk5 = 0;

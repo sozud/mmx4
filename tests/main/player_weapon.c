@@ -96,11 +96,61 @@ static u32 test_player_weapon_switch(u32 row)
     return player_run(player_weapon_switch_cases[row], row, &player_weapon_switch_expected[row * 8]);
 }
 
+#include "support/proto_player_fixture.h"
+void func_8004345C_demo(struct PlayerObj* self);
+void player_check_shoot_button(struct PlayerObj* self);
+void player_update_shot_types(struct PlayerObj* self);
+#define NO_PAD PP(pressed_input, 0), PP(input.history, 0)
+#define SHOOT_RELEASE PP(pressed_input, 0), PP(input.history, INPUT_HISTORY(0, PLAYER_INPUT_SHOOT))
+#define SPECIAL_RELEASE PP(pressed_input, 0), PP(input.history, INPUT_HISTORY(0, PLAYER_INPUT_SPECIAL))
+#define FIRE(type, ...)                                                                                                                                        \
+    {                                                                                                                                                          \
+        PP_CALL(func_8004345C_demo),                                                                                                                           \
+        {                                                                                                                                                      \
+            PP(pressed_input, PLAYER_INPUT_SHOOT), PP(weapon, 0), PP(shot_types[1], type), PP(input_locked, 0), PP(unk2, 0), PP(shot_cooldown, 0), __VA_ARGS__ \
+        }                                                                                                                                                      \
+    }
+static const struct ProtoPlayerRow proto_shot_rows[] = {
+    { PP_CALL(player_check_shoot_button), { PP(shot_type, -1), PP(pressed_input, PLAYER_INPUT_SHOOT), PP(weapon, 1), PP(weapon_energy[1], 0x20), PP(shot_types[0], 1) } },
+    { PP_CALL(player_check_shoot_button), { PP(shot_type, -1), SHOOT_RELEASE, PP(weapon, 0), PP(shot_types[0], 9) } },
+    { PP_CALL(player_check_shoot_button), { PP(shot_type, -1), SHOOT_RELEASE, PP(weapon, 1), PP(weapon_energy[1], 0x20), PP(shot_types[0], 10) } },
+    { PP_CALL(player_check_special_button), { PP(shot_type, -1), PP(pressed_input, PLAYER_INPUT_SPECIAL), PP(stock_charge, 0), PP(charge_state[0], PLAYER_CHARGE_FULL), PP(charge_state[1], 0) } },
+    { PP_CALL(player_check_special_button), { PP(shot_type, -1), PP(pressed_input, PLAYER_INPUT_SPECIAL), PP(stock_charge, 0), PP(charge_state[0], PLAYER_CHARGE_PARTIAL), PP(charge_state[1], 0) } },
+    { PP_CALL(player_check_special_button), { PP(shot_type, -1), PP(pressed_input, PLAYER_INPUT_SPECIAL), PP(stock_charge, 0), PP(charge_state[0], 0), PP(charge_state[1], -1) } },
+    { PP_CALL(player_check_special_button), { PP(shot_type, -1), PP(pressed_input, PLAYER_INPUT_SPECIAL), PP(stock_charge, 0), PP(charge_state[0], 0), PP(charge_state[1], 1), PP(shot_types[1], 9) } },
+    { PP_CALL(player_check_special_button), { PP(shot_type, -1), SPECIAL_RELEASE, PP(shot_types[1], 3) } },
+    { PP_CALL_ARG(player_update_charged_shot_type, 0), { PP(stock_charge, 1), PP(shot_types[0], 0) } },
+    { PP_CALL_ARG(player_update_charged_shot_type, 0), { PP(stock_charge, 0), PP(charge_state[0], 1), PP(shot_types[0], 0) } },
+    { PP_CALL_ARG(player_update_charged_shot_type, 0), { PP(stock_charge, 0), PP(charge_state[0], 2), PP(arm_type, 0), PP(shot_types[0], 0) } },
+    { PP_CALL_ARG(player_update_charged_shot_type, 0), { PP(stock_charge, 0), PP(charge_state[0], 2), PP(arm_type, 1), PP(shot_types[0], 0) } },
+    { PP_CALL(player_update_shot_types), { PP(unk2, 0), PP(is_clone, 1), PP(weapon, 0), NO_PAD } },
+    { PP_CALL(player_update_shot_types), { PP(unk2, 0), PP(is_clone, 0), PP(weapon, 2), PP(charge_state[0], 2), NO_PAD } },
+    FIRE(1, PP(special_shot_count, 1)),
+    FIRE(1, PP(special_shot_count, 0), PP(shot_count, 0)),
+    FIRE(6, PP(special_shot_count, 0)),
+    FIRE(6, PP(special_shot_count, 1), PP(shot_count, 0)),
+    FIRE(10, PP(special_shot_count, 1), PP(last_shot_type, 0)),
+    FIRE(15, PP(shot_count, 1)),
+    { PP_CALL(func_8004345C_demo), { PP(pressed_input, PLAYER_INPUT_SPECIAL), PP(stock_charge, 2), PP(shot_type, -1), PP(shot_count, 0), PP(shot_cooldown, 0), PP(input_locked, 0), PP(unk2, 0) } },
+    FIRE(3, PP(special_shot_count, 1)),
+    FIRE(4, PP(special_shot_count, 1)),
+    FIRE(7, PP(special_shot_count, 1)),
+    FIRE(0, PP(shot_count, 0), PP(shot_cycle, 2)),
+};
+static const u32 proto_shot_expected[][8] = {
+#include "player_weapon_proto_shot_expected.inc"
+};
+static u32 proto_shot(u32 row)
+{
+    return proto_player_case(1, row, proto_shot_rows, proto_shot_expected, NULL);
+}
+
 const struct CTestGroup c_test_groups[] = {
     { "player_weapon_switch", 0, 0, COUNT(player_weapon_switch_cases), test_player_weapon_switch },
+    { "proto_shot_select", 0, 0, COUNT(proto_shot_rows), proto_shot },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(player_weapon_switch_cases);
+const u32 c_test_count = COUNT(player_weapon_switch_cases) + COUNT(proto_shot_rows);
 #else
 
 static u32 charge_case(u32 mode)

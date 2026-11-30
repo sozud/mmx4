@@ -136,7 +136,7 @@ void func_800423A0(struct MainObj* self)
             speed = FIXED(3);
         }
         self->x_speed = speed;
-        func_8001540C(2, SATURN_SOUND(0xF, 0x75), self);
+        func_8001540C(2, SATURN_SOUND(0xF, PROTO_SOUND(0x75, 0x10)), self);
     }
 
     move_object(MOVING_OBJECT(self));
@@ -148,7 +148,7 @@ void armored_walker_hop(struct MainObj* self)
     animate_object(ANIMATED_OBJECT(self));
     if (self->unk6 == 0) {
         if (self->animation_step.fields.event != 0) {
-            func_8001540C(2, SATURN_SOUND(0x11, 0x77), self);
+            func_8001540C(2, SATURN_SOUND(0x11, PROTO_SOUND(0x77, 0x12)), self);
             self->unk6++;
             self->x_speed = self->unk15 != 0 ? FIXED(-2) : FIXED(2);
             self->x_accel = 0;
@@ -171,7 +171,7 @@ void armored_walker_land(struct MainObj* self)
     u8 turn;
 
     if (self->animation_step.fields.event != 0) {
-        func_8001540C(2, SATURN_SOUND(0x12, 0x78), self);
+        func_8001540C(2, SATURN_SOUND(0x12, PROTO_SOUND(0x78, 0x13)), self);
         self->animation_step.fields.event = 0;
     }
     animate_object(ANIMATED_OBJECT(self));
@@ -204,7 +204,7 @@ void armored_walker_turn_brake(struct MainObj* self)
 {
     if (self->unk7C == 0) {
         self->unk6++;
-        func_8001540C(2, SATURN_SOUND(0x10, 0x76), self);
+        func_8001540C(2, SATURN_SOUND(0x10, PROTO_SOUND(0x76, 0x11)), self);
         set_animation(self, 2);
         self->x_accel = FIXED(-0.08984375);
     } else {
@@ -233,7 +233,7 @@ void armored_walker_turn_pause(struct MainObj* self)
 {
     animate_object(ANIMATED_OBJECT(self));
     if (self->unk7C == 0x1E) {
-        func_8001540C(2, SATURN_SOUND(0xF, 0x75), self);
+        func_8001540C(2, SATURN_SOUND(0xF, PROTO_SOUND(0x75, 0x10)), self);
     }
     if (self->unk7C == 0) {
         self->x_accel = 0;

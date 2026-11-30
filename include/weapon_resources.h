@@ -29,11 +29,16 @@
 #define OBJECT_STAGE_CLUT(id) (func_8002938C(id) * 4 + 0x18)
 #define SATURN_SOUND(psx, saturn) (saturn)
 #define SATURN_ALT(psx, saturn) (saturn)
+#ifdef VERSION_SATURN_PROTO
+#define PROTO_SOUND(saturn, proto) (proto)
+#else
+#define PROTO_SOUND(saturn, proto) (saturn)
+#endif
 #define OBJECT_TEXTURE_OFFSET(units) ((units) << 4)
 #define OBJECT_CLUT(clut) (((((clut) >> 6) - 0x1E0) << 4) + ((clut) & 0x3F))
 #define OBJECT_PALETTE_FROM_COLOR(color) ((u8)(color))
 #define QUAD_SET_ON_SCREEN(quad) saturn_queue_frozen_quad(quad)
-#define SATURN_TILE_ATTRS (*(u32**)0x0600D02C)
+#define SATURN_TILE_ATTRS (*(u32**)(SATURN_SCRATCH + 0x2C))
 #define TILE_ATTR_VALUE(value) ((u32)(value) << 24)
 #define QUAD_QUEUE(quad) saturn_queue_frozen_quad(quad)
 #define STOP_SOUND(channel, id, saturn_slot) func_8001540C(6, (saturn_slot), NULL)
@@ -65,6 +70,7 @@
 #define OBJECT_STAGE_CLUT(id) CLUT_FROM_ID(id)
 #define SATURN_SOUND(psx, saturn) (psx)
 #define SATURN_ALT(psx, saturn) (psx)
+#define PROTO_SOUND(saturn, proto) (saturn)
 #define OBJECT_TEXTURE_OFFSET(units) (units)
 #define OBJECT_CLUT(clut) (clut)
 #define OBJECT_PALETTE_FROM_COLOR(color) (((color) & 0xF) | ((((color) >> 4) + 0x1E0) << 6))

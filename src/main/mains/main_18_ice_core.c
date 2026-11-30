@@ -187,7 +187,7 @@ void func_80050874(struct MainObj* arg0)
             func_8001540C(5, SATURN_SOUND(2, 0x24), NULL);
             spawn_explosion(BASE_OBJECT(arg0));
 #ifndef VERSION_DEMO
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
 #endif
             spawn_debris(4, D_800FC33C, arg0);
             arg0->ext.main_18.ice_pieces = 0;
@@ -984,7 +984,7 @@ void ice_core_intro_descend(struct MainObj* self)
     if (--self->unk7C == 0) {
         self->y_speed = 0;
         self->gravity = FIXED(0.0078125);
-        self->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(5), 6);
+        self->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(5, 6));
         self->unk6 = 3;
     }
 }

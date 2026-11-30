@@ -21,7 +21,11 @@
 #define MECH_HOVER_FALL_FLAG 0x80
 #endif
 
+#ifdef MMX4_SHC
+s32 func_8003D7E4(struct RideArmorObj*, u8, u8);
+#else
 s32 func_8003D7E4(struct RideArmorObj*, arg_u8, arg_u8);
+#endif
 
 void func_8003D3F8(struct RideArmorObj* arg0)
 {
@@ -218,12 +222,16 @@ void func_8003D7A0(void)
 }
 
 // The unused integer return type preserves the original delay-slot scheduling.
+#ifdef MMX4_SHC
+s32 func_8003D7E4(struct RideArmorObj* arg0, u8 kind, u8 variant)
+#else
 // clang-format off
 s32 func_8003D7E4(arg0, kind, variant)
     struct RideArmorObj* arg0;
     u8 kind;
     u8 variant;
 // clang-format on
+#endif
 {
     struct WeaponObj* weapon = find_free_weapon_obj();
     if (weapon != NULL) {
@@ -657,7 +665,7 @@ void func_8003E0D0(struct RideArmorObj* self)
         && engine_obj.unkF == 0 && g_Player.hp > 0 && g_Player.hurt_phase == 0) {
 #else
     else if (g_Player.script_state == 0 && engine_obj.unkF == 0
-        && (g_Player.unk2 == 0 || g_Player.attacking == 0) && g_Player.spike_immune == 0
+        && (g_Player.unk2 == 0 || g_Player.attacking == 0) && SPIKE_IMMUNE(g_Player) == 0
         && g_Player.nova_strike_active == 0 && !MECH_GRAB_BLOCKED(self)
         && func_8002C160(COLLISION_OBJECT(&g_Player), COLLISION_OBJECT(self))
         && engine_obj.unkF == 0 && g_Player.hp > 0 && g_Player.hurt_phase == 0
@@ -682,7 +690,7 @@ void func_8003E274(struct RideArmorObj* arg0)
         set_animation(arg0, 0x12);
         func_8003DC1C((struct PlayerObj*)arg0, MECH_RIDE_ANIM(0x39));
 #ifdef VERSION_DEMO
-        func_8001540C(5, 6, NULL);
+        func_8001540C(5, SATURN_SOUND(6, 62), NULL);
 #else
         if (arg0->id == 0)
             func_8001540C(5, SATURN_SOUND(6, 62), NULL);
@@ -788,7 +796,11 @@ void func_8003E488(struct RideArmorObj* self)
 #endif
     animate_object(ANIMATED_OBJECT(self));
     if (self->animation_step.fields.event != 0) {
+#ifdef VERSION_SATURN_PROTO
+        func_8001540C(5, (u8)self->animation_step.fields.event, NULL);
+#else
         func_8001540C(5, SATURN_SOUND((u8)self->animation_step.fields.event, self->unk2 != 0 ? 69 : 57), NULL);
+#endif
         self->animation_step.fields.event = 0;
     }
 }
@@ -884,7 +896,7 @@ void func_8003E8A0(struct RideArmorObj* self)
         func_8003DC1C(PLAYER_OBJECT(self), MECH_RIDE_ANIM(0x2D));
         self->MECH_INPUT_FLAGS |= 8;
 #ifdef VERSION_DEMO
-        func_8001540C(5, 1, NULL);
+        func_8001540C(5, SATURN_SOUND(1, 57), NULL);
 #else
         if (self->unk2 == 0) {
             func_8001540C(5, SATURN_SOUND(1, 57), NULL);
@@ -979,7 +991,7 @@ void func_8003EB4C(struct RideArmorObj* self)
         set_animation(self, 5);
         func_8003DC1C(PLAYER_OBJECT(self), MECH_RIDE_ANIM(0x2F));
 #ifdef VERSION_DEMO
-        func_8001540C(5, 3, NULL);
+        func_8001540C(5, SATURN_SOUND(3, 59), NULL);
 #else
         if (self->unk2 == 0) {
             func_8001540C(5, SATURN_SOUND(3, 59), NULL);
@@ -1243,7 +1255,7 @@ void func_8003F31C(struct RideArmorObj* self)
                     set_animation(self, 0xF);
                     func_8003DC1C(PLAYER_OBJECT(self), MECH_RIDE_ANIM(0x36));
 #ifdef VERSION_DEMO
-                    func_8001540C(5, 5, 0);
+                    func_8001540C(5, SATURN_SOUND(5, 61), 0);
 #else
                     if (self->unk2 == 0) {
                         func_8001540C(5, SATURN_SOUND(5, 61), 0);

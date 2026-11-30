@@ -684,7 +684,100 @@ static u32 tb_waiting(void)
 static const CTestCase train_boss_bullet_wait_cases[] = { tb_waiting };
 static const u32 train_boss_bullet_wait_cases_expected[] = { 0x10002u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+extern u8 train_boss_arm_extended_bits[4];
+#define TB(field, value) PS(struct ShotObj, field, value)
+#define TB_TOUCH 1
+#define TB_SYNC 2
+static const struct ProtoPoke proto_train_shot_base[] = { TB(id, 24), TB(state, 1) };
+static const struct ProtoObjectRow proto_train_shot_rows[] = {
+    { (void (*)(void))func_8009E188, PP_VOID, TB_TOUCH, { TB(unk6, 1), TB(unk84.shot_24.timer, 5) } },
+    { PP_CALL(func_8009E188), { TB(unk6, 1), TB(unk84.shot_24.timer, 5), PO(hp, 1) }, PO_HIT },
+    { (void (*)(void))train_boss_arm_wait_sync, PP_VOID, TB_SYNC, { TB(state, 4), TB(unk5, 2), TB(unk2, 0) } },
+};
+#undef TB
+static const u32 proto_train_shot_expected[][8] = {
+#include "shot_24_train_boss_shot_proto_expected.inc"
+};
+static void proto_train_shot_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    u8* owner = (u8*)&misc_objects[COUNT(misc_objects) - 2];
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    s32 arg = proto_train_shot_rows[row].arg;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(owner, 0, sizeof(misc_objects[0]));
+    self->unk7C = (struct WeaponObj*)owner;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (arg & TB_TOUCH) {
+        box[0] = box[1] = -16;
+        box[2] = box[3] = 32;
+        self->unk50.data = (const u8*)box;
+        MAIN_OBJECT(&g_Player)->hurt_box = box;
+        MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+        g_Player.unk15 = self->unk15;
+    }
+    if (arg & TB_SYNC) {
+        owner[0] = train_boss_arm_extended_bits[0] ^ 0xF;
+        owner[8] = 4;
+    }
+}
+#undef TB_TOUCH
+#undef TB_SYNC
+static u32 proto_train_shot(u32 row)
+{
+    return proto_object_case_at(1, row, proto_train_shot_rows, proto_train_shot_expected, proto_train_shot_base,
+        COUNT(proto_train_shot_base), NULL, proto_train_shot_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_TRAIN_SHOT_CASES COUNT(proto_train_shot_rows)
+
+void train_boss_arm_main(struct ShotObj* self);
+#define TA(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_train_arm_base[] = { TA(id, 24), TA(state, 4), TA(unk2, 0), TA(unk5, 1),
+    TA(unk42, 0), TA(unk84.shot_24.owner_notified, 1) };
+#undef TA
+static const struct ProtoObjectRow proto_train_arm_rows[] = {
+    { (void (*)(void))train_boss_arm_main, PP_VOID, 7, { PO(hp, 1) }, PO_HIT },
+};
+static const u32 proto_train_arm_expected[][8] = {
+#include "shot_24_train_boss_arm_proto_expected.inc"
+};
+static void proto_train_arm_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    struct Main45Ext* owner = (struct Main45Ext*)&misc_objects[COUNT(misc_objects) - 3];
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(owner, 0, sizeof(misc_objects[0]));
+    owner->unk87 = 0xFF;
+    owner->unk8A = g_Player.x_pos.i.hi + proto_train_arm_rows[row].arg;
+    self->unk7C = (struct WeaponObj*)owner;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_train_arm(u32 row)
+{
+    return proto_object_case_at(2, row, proto_train_arm_rows, proto_train_arm_expected, proto_train_arm_base,
+        COUNT(proto_train_arm_base), NULL, proto_train_arm_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_TRAIN_ARM_CASES COUNT(proto_train_arm_rows)
+#else
+#define PROTO_TRAIN_SHOT_CASES 0
+#define PROTO_TRAIN_ARM_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_boss_shot", 0, 0, PROTO_TRAIN_SHOT_CASES, proto_train_shot },
+    { "proto_train_arm_gate", 0, 0, PROTO_TRAIN_ARM_CASES, proto_train_arm },
+#endif
     { "train_boss_bullet_wait", train_boss_bullet_wait_cases, train_boss_bullet_wait_cases_expected, COUNT(train_boss_bullet_wait_cases), 0 },
     { "train_boss_arm_states", 0, 0, COUNT(train_boss_arm_states_cases), test_train_boss_arm_states },
     { "train_boss_bullet_release_hit_pools", NULL, train_boss_bullet_release_hit_pools_cases_expected, COUNT(train_boss_bullet_release_hit_pools_cases_expected), bullet_case },
@@ -693,4 +786,4 @@ const struct CTestGroup c_test_groups[] = {
     { "saber_hits_and_lethal_boundary_notify_real_layer_owner_all_three_arms", NULL, NULL, 9, interrupt },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(train_boss_arm_states_cases) + COUNT(train_boss_bullet_release_hit_pools_cases_expected) + 5 + 39 + 9 + COUNT(train_boss_bullet_wait_cases);
+const u32 c_test_count = PROTO_TRAIN_SHOT_CASES + PROTO_TRAIN_ARM_CASES + COUNT(train_boss_arm_states_cases) + COUNT(train_boss_bullet_release_hit_pools_cases_expected) + 5 + 39 + 9 + COUNT(train_boss_bullet_wait_cases);

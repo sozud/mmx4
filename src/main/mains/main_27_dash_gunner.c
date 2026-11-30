@@ -120,7 +120,9 @@ void func_80058740(struct MainObj* arg0)
         ext->unk90 = 0;
         arg0->x_speed = 0x18000;
         ext->unk80 = 0;
+#ifndef VERSION_DEMO
         arg0->unk7A = 1;
+#endif
         break;
     case 2:
     case 6:
@@ -145,7 +147,9 @@ void func_80058740(struct MainObj* arg0)
         ext->unk80 = 1;
         ext->unk88 = 1;
         ext->unk8A = 0;
+#ifndef VERSION_DEMO
         arg0->unk7A = 1;
+#endif
         arg0->unk5 = 3;
         break;
     case 8:
@@ -160,7 +164,9 @@ void func_80058740(struct MainObj* arg0)
         arg0->unk15 = (subtype & 1) ? PLAYER_FACING_RIGHT : 0;
         ext->unk80 = 0;
         ext->unk8A = 0;
+#ifndef VERSION_DEMO
         func_8001540C(2, SATURN_SOUND(0x51, 0x42), arg0);
+#endif
         arg0->x_speed = (subtype & 1) ? 0x18000 : -0x18000;
         arg0->unk5 = 2;
         break;
@@ -168,14 +174,14 @@ void func_80058740(struct MainObj* arg0)
 
     subtype = arg0->unk2;
     if (subtype <= 3 || (subtype > 7 && subtype <= 11)) {
-        arg0->contact_damage = 6;
+        arg0->contact_damage = DEMO_ALT(6, 3);
         arg0->terrain_box = &dash_gunner_box_4;
         D_8013B828 = &dash_gunner_box_0;
         D_8013B82C = &dash_gunner_box_1;
         D_8013B830 = &dash_gunner_box_3;
         D_8013B834 = &dash_gunner_box_2;
     } else {
-        arg0->contact_damage = 7;
+        arg0->contact_damage = DEMO_ALT(7, 4);
         arg0->terrain_box = &dash_gunner_box_9;
         D_8013B828 = &dash_gunner_box_5;
         D_8013B82C = &dash_gunner_box_6;
@@ -376,7 +382,7 @@ void func_80058AC8(struct MainObj* arg0)
             arg0->unk7C = 0x20;
             arg0->unk7E = 6;
             arg0->on_screen = 0;
-            STOP_SOUND(2, 0x51, 0x5);
+            STOP_SOUND(2, 0x51, PROTO_SOUND(0x5, 0x7));
             arg0->state = 2;
             return;
         }
@@ -386,7 +392,7 @@ void func_80058AC8(struct MainObj* arg0)
     if (func_8002B1E8(BASE_OBJECT(arg0), 0x60, 0x60) == 0) {
         update_on_screen(BASE_OBJECT(arg0), 0x40, 0x40);
     } else {
-        STOP_SOUND(2, 0x51, 0x5);
+        STOP_SOUND(2, 0x51, PROTO_SOUND(0x5, 0x7));
         arg0->state = 3;
     }
 }
@@ -431,7 +437,7 @@ void dash_gunner_run_move(struct MainObj* self)
     if (--self->ext.main_27.unk8C == 0) {
         set_animation(self, 3);
         self->x_speed = 0;
-        STOP_SOUND(2, 0x51, 0x5);
+        STOP_SOUND(2, 0x51, PROTO_SOUND(0x5, 0x7));
         self->unk5 = 5;
         self->unk6 = 0;
         return;
@@ -443,7 +449,7 @@ void dash_gunner_run_move(struct MainObj* self)
                 self->ext.main_27.unk92 = 2;
                 set_animation(self, 3);
                 self->x_speed = 0;
-                STOP_SOUND(2, 0x51, 0x5);
+                STOP_SOUND(2, 0x51, PROTO_SOUND(0x5, 0x7));
                 self->unk5 = 5;
                 self->unk6 = 0;
                 return;
@@ -684,7 +690,7 @@ void func_80059640(struct MainObj* arg0)
     if (--arg0->ext.main_27.unk8C == 0 && (arg0->unk15 == 0 ? g_Player.x_pos.i.hi < arg0->x_pos.i.hi : g_Player.x_pos.i.hi > arg0->x_pos.i.hi)) {
         set_animation(arg0, 3);
         arg0->x_speed = 0;
-        STOP_SOUND(2, 0x51, 0x5);
+        STOP_SOUND(2, 0x51, PROTO_SOUND(0x5, 0x7));
         arg0->unk5 = 5;
         arg0->unk6 = 0;
         return;

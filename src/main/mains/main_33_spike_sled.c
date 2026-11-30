@@ -117,7 +117,7 @@ void spike_sled_run(struct MainObj* self)
         hit = func_8002DD04(self);
         if (hit < 0) {
 #ifndef VERSION_DEMO
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
 #endif
             g_Player.invincibility_timer = 0x7F;
             spawn_explosion(BASE_OBJECT(self));

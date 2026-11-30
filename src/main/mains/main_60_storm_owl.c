@@ -359,7 +359,7 @@ void func_80075320(struct MainObj* arg0)
     if (arg0->unk5 != 0)
         arg0->ext.main_60.saved_unk5 = arg0->unk5;
     if (hit < 0) {
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         arg0->state = 2;
         arg0->unk5 = 0;
         arg0->unk6 = 0;
@@ -437,7 +437,7 @@ void func_80075320(struct MainObj* arg0)
     if (arg0->unk5 != 0)
         arg0->ext.main_60.saved_unk5 = arg0->unk5;
     if (hit < 0) {
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         arg0->state = 2;
         arg0->unk5 = 0;
         arg0->unk6 = 0;
@@ -977,7 +977,7 @@ void func_80076364(struct MainObj* arg0)
         arg0->unk62 = 0;
         arg0->terrain_box = &storm_owl_slam_terrain_box;
         arg0->attack_box = &storm_owl_attack_box;
-        arg0->unk16 = 5;
+        arg0->unk16 = VISUAL_SATURN_LAYER(5);
     }
     if (func_8002B1E8(BASE_OBJECT(arg0), 0x20, 0x20) == 1) {
         storm_owl_choose_corner(arg0);
@@ -985,7 +985,7 @@ void func_80076364(struct MainObj* arg0)
         arg0->unk62 = 0;
         arg0->terrain_box = &storm_owl_slam_terrain_box;
         arg0->attack_box = &storm_owl_attack_box;
-        arg0->unk16 = 5;
+        arg0->unk16 = VISUAL_SATURN_LAYER(5);
         arg0->unk5 = 5;
         arg0->unk6 = 0;
     }
@@ -1126,7 +1126,7 @@ void storm_owl_grab_slam(struct MainObj* self)
         self->terrain_box = &storm_owl_slam_terrain_box;
         self->attack_box = (const u8*)&storm_owl_attack_box;
 #ifdef VERSION_DEMO
-        self->unk16 = 5;
+        self->unk16 = VISUAL_SATURN_LAYER(5);
 #endif
         self->unk6++;
     }

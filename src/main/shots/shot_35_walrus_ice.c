@@ -160,7 +160,7 @@ void func_800A241C(struct ShotObj* arg0)
     arg0->unk50.data = NULL;
     arg0->unk5C = 5;
     arg0->unk60 = DEMO_ALT(6, 5);
-    arg0->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(4), 5);
+    arg0->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(4, 5));
     arg0->unk42 = owner->unk42;
     if ((s8)arg0->unk2 > 1)
         set_animation(arg0, 9);
@@ -349,8 +349,8 @@ void walrus_ice_ball(struct ShotObj* self)
 }
 
 #ifdef VERSION_DEMO
-extern u8 walrus_ice_collision_demo[];
-#define WALRUS_ICE_COLLISION walrus_ice_collision_demo
+extern struct Unk_unk68 D_800D8568_demo[];
+#define WALRUS_ICE_COLLISION ((u8*)D_800D8568_demo)
 #else
 #define WALRUS_ICE_COLLISION D_801060F0
 #endif
@@ -483,7 +483,7 @@ void walrus_ice_shard_init(struct ShotObj* self)
     self->unk50.data = (const u8*)&walrus_ice_shard_attack_box;
     self->unk5C = 3;
     self->unk60 = DEMO_ALT(6, 4);
-    self->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(4), 5);
+    self->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(4, 5));
     set_animation(self, 0x20);
     self->unk5++;
 }
@@ -613,7 +613,7 @@ void func_800A32B8(struct ShotObj* shot)
     shot->unk58.data = (u8*)WALRUS_ICE_COLLISION;
     shot->unk50.data = (const u8*)&walrus_ice_ball_attack_box;
     shot->timer = 0x60;
-    shot->unk16 = DEMO_ALT(VISUAL_SATURN_LAYER(4), 5);
+    shot->unk16 = VISUAL_SATURN_LAYER(DEMO_ALT(4, 5));
     shot->unk5C = 0x20;
     shot->unk60 = DEMO_ALT(9, 6);
     set_animation(shot, 0x1E);

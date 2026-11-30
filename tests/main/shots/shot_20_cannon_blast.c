@@ -132,9 +132,54 @@ static u32 test_cb(u32 row)
     return object_run(cb_cases[row], row, &cb_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8009D048(struct ShotObj*);
+#define CB(field, value) PS(struct ShotObj, field, value)
+#define CB_FAR PP(x_pos.i.hi, 0x200)
+static const struct ProtoPoke proto_blast_base[] = {
+    CB(id, 20),
+    CB(state, 1),
+    CB(unk84.value, 0x30),
+    PO_OWN(active, 1),
+    PO_OWN(state, 1),
+    PO_OWN(x_pos.i.hi, 0x400),
+    PP(x_pos.i.hi, 0x400),
+};
+static const struct ProtoObjectRow proto_blast_rows[] = {
+    { PP_CALL(func_8009D048), { CB(unk84.value, 0x46) } },
+    { PP_CALL(func_8009D048), { CB(unk84.value, 0x46), CB(unk2, 1) } },
+    { PP_CALL(func_8009D048), { CB(unk84.value, 0x19) } },
+    { PP_CALL(func_8009D048), { CB(unk84.value, 0x19), CB(unk2, 1) } },
+    { PP_CALL(func_8009D048), { CB_FAR } },
+    { PP_CALL(func_8009D048), { CB_FAR, CB(unk2, 1) } },
+    { PP_CALL(func_8009D048), { PO_OWN(state, 2) } },
+};
+static const u32 proto_blast_expected[][8] = {
+#include "shot_20_cannon_blast_proto_expected.inc"
+};
+static void proto_blast_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_blast(u32 row)
+{
+    return proto_object_case_at(1, row, proto_blast_rows, proto_blast_expected, proto_blast_base,
+        COUNT(proto_blast_base), NULL, proto_blast_setup, &shot_objects[COUNT(shot_objects) - 1],
+        sizeof(struct ShotObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_BLAST_CASES COUNT(proto_blast_rows)
+#else
+#define PROTO_BLAST_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_cannon_blast", 0, 0, PROTO_BLAST_CASES, proto_blast },
+#endif
     { "cannon_blast_states", 0, 0, COUNT(cb_cases), test_cb },
     { "func_8009D048", 0, 0, 2, test_func_8009D048 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 2 + COUNT(cb_cases);
+const u32 c_test_count = PROTO_BLAST_CASES + 2 + COUNT(cb_cases);

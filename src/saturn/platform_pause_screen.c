@@ -55,6 +55,38 @@ const u8 saturn_pause_graphics_banks[] = {
     0x02,
     0x02,
     0x02,
+#ifdef VERSION_SATURN_PROTO
+    0xFF,
+    0xFF,
+    0x43,
+    0x41,
+    0x50,
+    0x43,
+    0x4F,
+    0x4D,
+    0x20,
+    0x41,
+    0x70,
+    0x72,
+    0x20,
+    0x32,
+    0x39,
+    0x20,
+    0x31,
+    0x39,
+    0x39,
+    0x37,
+    0x20,
+    0x31,
+    0x35,
+    0x3A,
+    0x31,
+    0x33,
+    0x3A,
+    0x35,
+    0x37,
+    0x20,
+#else
     0x00,
     0x00,
     0x43,
@@ -85,6 +117,7 @@ const u8 saturn_pause_graphics_banks[] = {
     0x31,
     0x33,
     0x20,
+#endif
     0x43,
     0x41,
     0x50,
@@ -132,6 +165,13 @@ void saturn_pause_enter(void)
         saturn_color_ram_shadow[i] = palette[i];
     bank = pause_graphics_bank();
     pause_upload_graphics(bank);
+#ifdef VERSION_SATURN_PROTO
+    need_palette_load = 1;
+    for (i = 0; i < PAUSE_SHADOW_WORDS; i++)
+        saturn_pause_shadow_save[i] = saturn_vdp2_shadow[i];
+    pause_reset_layers();
+    SHADOW16(0x20) = (u16)(1 << bank);
+#else
     need_palette_load |= 1;
     for (i = 0; i < PAUSE_SHADOW_WORDS; i++)
         saturn_pause_shadow_save[i] = saturn_vdp2_shadow[i];
@@ -144,6 +184,7 @@ void saturn_pause_enter(void)
         saturn_pause_sprite_lists_save[i] = saturn_sprite_object_lists[i];
     saturn_pause_player_visible = g_Player.on_screen;
     g_Player.on_screen = 0;
+#endif
 }
 
 void saturn_pause_reload(void)
@@ -160,6 +201,11 @@ void saturn_pause_leave(void)
     u32 i;
     for (i = 0; i < PAUSE_PALETTE_WORDS; i++)
         saturn_color_ram_shadow[i] = saturn_pause_palette_save[i];
+#ifdef VERSION_SATURN_PROTO
+    need_palette_load = 1;
+    for (i = 0; i < PAUSE_SHADOW_WORDS; i++)
+        saturn_vdp2_shadow[i] = saturn_pause_shadow_save[i];
+#else
     need_palette_load |= 1;
     for (i = 0; i < PAUSE_SHADOW_WORDS; i++)
         saturn_vdp2_shadow[i] = saturn_pause_shadow_save[i];
@@ -168,5 +214,6 @@ void saturn_pause_leave(void)
     for (i = 0; i < PAUSE_SPRITE_LIST_WORDS; i++)
         saturn_sprite_object_lists[i] = saturn_pause_sprite_lists_save[i];
     g_Player.on_screen = saturn_pause_player_visible;
+#endif
     saturn_background_refresh();
 }

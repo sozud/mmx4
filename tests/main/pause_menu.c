@@ -261,11 +261,139 @@ static u32 test_pause(u32 row)
         PAUSE_OBSERVED);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800304E4(struct BarObj*);
+void func_800300AC(struct BarObj*);
+#define PM(field, value) PS(struct BarObj, field, value)
+#define PM_PRESS(pad, items) (void (*)(void)) func_800304E4, PP_VOID, ((pad) | (u32)(items) << 16)
+#define PM_TRANSITION 0x40
+#define PM_OPEN 0x80
+static const struct ProtoPoke proto_pause_base[] = { PM(state, 1) };
+static const struct ProtoObjectRow proto_pause_rows[] = {
+    { PM_PRESS(0x0800, 0), { PM(unk14, 10) } },
+    { PM_PRESS(0x0400, 0), { PM(unk14, 11) } },
+    { PM_PRESS(0, 0), { PM(unk14, 11) } },
+    { PM_PRESS(0x1000, 0x0008), { PM(unk14, 10) } },
+    { PM_PRESS(0x8000, 0), { PM(unk14, 10) } },
+    { PM_PRESS(0x4000, 0), { PM(unk14, 12) } },
+    { PP_CALL(func_800300AC), { PM(unk14, 13), PP(unk2, 1) }, PM_OPEN },
+    { PP_CALL(func_800300AC), { PM(unk14, 3), PP(unk2, 1) }, PM_OPEN },
+};
+static const u32 proto_pause_expected[][8] = {
+#include "pause_menu_proto_expected.inc"
+};
+static void proto_pause_setup(void* object, u32 row)
+{
+    struct BarObj* self = object;
+    u32 arg = (u32)proto_pause_rows[row].arg, i;
+    if (proto_pause_rows[row].routine == (void (*)(void))func_800304E4) {
+        saturn_pad_pressed = (u16)arg;
+        for (i = 0; i < COUNT(self->options.items); i++)
+            self->options.items[i] = (arg >> (16 + i)) & 1;
+    }
+    if (proto_pause_rows[row].pools & PM_TRANSITION)
+        main_bss_state.transition.active = 1;
+    if (proto_pause_rows[row].pools & PM_OPEN)
+        main_bss_state.transition.active = 0;
+}
+static u32 proto_pause(u32 row)
+{
+    return proto_object_case_at(1, row, proto_pause_rows, proto_pause_expected, proto_pause_base,
+        COUNT(proto_pause_base), NULL, proto_pause_setup, &bar_object,
+        sizeof(struct BarObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_PAUSE_CASES COUNT(proto_pause_rows)
+
+void func_8003C964_demo(struct BarObj*);
+void func_8003CB84_demo(struct BarObj*);
+void func_8003D04C_demo(struct BarObj*);
+void func_8003D234_demo(struct BarObj*);
+void func_80031014(struct BarObj*);
+void func_8003D3B8_demo(struct BarObj*);
+#define PG(routine, pad, items) (void (*)(void))(routine), PP_VOID, ((pad) | (u32)(items) << 16)
+#define PG_TANKS(first, second) PP_ENG(sub_tanks[0], first), PP_ENG(sub_tanks[1], second)
+static const struct ProtoObjectRow proto_page_rows[] = {
+    { PG(func_8003C964_demo, 0, 0), { PP(unk2, 0) }, PM_TRANSITION },
+    { PG(func_8003C964_demo, 0, 0),
+        { PP(armor_parts, 2), PP(boss_flags, 0x0F), PG_TANKS(-1, 0), PP_ENG(collected_upgrades, 0x4000), PP(unk2, 0) },
+        PM_OPEN },
+    { PG(func_8003C964_demo, 0, 0),
+        { PP(armor_parts, 0), PP(boss_flags, 0), PG_TANKS(0, 0), PP_ENG(collected_upgrades, 0), PP(unk2, 1) }, PM_OPEN },
+    { PG(func_8003C964_demo, 0, 0),
+        { PP(armor_parts, 0), PP(boss_flags, 0), PG_TANKS(-1, -1), PP_ENG(collected_upgrades, 0), PP(unk2, 0) },
+        PM_OPEN },
+    { PG(func_8003CB84_demo, 0x0800, 0), { PM(unk14, 4) } },
+    { PG(func_8003CB84_demo, 0, 0), { PM(unk14, 4) } },
+    { PG(func_8003CB84_demo, 0x0200, 0), { PM(unk14, -1) } },
+    { PG(func_8003CB84_demo, 0x0400, 0), { PM(unk14, 10) } },
+    { PG(func_8003CB84_demo, 0x0200, 0), { PM(unk14, 1) } },
+    { PG(func_8003CB84_demo, 0x0200, 0), { PM(unk14, 5) } },
+    { PG(func_8003CB84_demo, 0x1000, 0), { PM(unk14, 1) } },
+    { PG(func_8003CB84_demo, 0x1000, 1 << 3), { PM(unk14, 7) } },
+    { PG(func_8003CB84_demo, 0x2000, 1 << 11), { PM(unk14, 6) } },
+    { PG(func_8003CB84_demo, 0x2000, 1 << 13), { PM(unk14, 8) } },
+    { PG(func_8003CB84_demo, 0x2000, 0), { PM(unk14, 8) } },
+    { PG(func_8003CB84_demo, 0x8000, 0), { PM(unk14, 1) } },
+    { PG(func_8003CB84_demo, 0x8000, 1 << 1), { PM(unk14, 0) } },
+    { PG(func_8003CB84_demo, 0x8000, 1 << 5), { PM(unk14, 0) } },
+    { PG(func_8003CB84_demo, 0x8000, 0), { PM(unk14, 0) } },
+    { PG(func_8003CB84_demo, 0x4000, 0), { PM(unk14, 2) } },
+    { PG(func_8003CB84_demo, 0x4000, 1 << 0), { PM(unk14, 1) } },
+    { PG(func_8003CB84_demo, 0x4000, 1 << 6), { PM(unk14, 3) } },
+    { PG(func_8003D04C_demo, 0x0800, 0), { PM(unk14, 13) } },
+    { PG(func_8003D04C_demo, 0x1000, 0), { PM(unk14, 14), PP(unk2, 1) } },
+    { PG(func_8003D04C_demo, 0x1000, 1 << 8), { PM(unk14, 14), PP(unk2, 0) } },
+    { PG(func_8003D04C_demo, 0x2000, 0), { PM(unk14, 13) } },
+    { PG(func_8003D04C_demo, 0x4000, 1 << 11), { PM(unk14, 13), PP(unk2, 0) } },
+    { PG(func_8003D04C_demo, 0x4000, 0), { PM(unk14, 13), PP(unk2, 0) } },
+    { PG(func_8003D04C_demo, 0x4000, 1 << 11), { PM(unk14, 13), PP(unk2, 1) } },
+    { PG(func_8003D04C_demo, 0x4000, 0), { PM(unk14, 13), PP(unk2, 1) } },
+    { PG(func_8003D234_demo, 0, 0), { PM(unk14, 10), PG_TANKS(-123, 0), PP(hp, 10), PP_ENG(max_hp, 32) } },
+    { PG(func_8003D234_demo, 0, 0), { PM(unk14, 11), PG_TANKS(0, -123), PP(hp, 32), PP_ENG(max_hp, 32) } },
+    { PG(func_8003D234_demo, 0, 0), { PM(unk14, 11), PG_TANKS(0, 0), PP(hp, 10), PP_ENG(max_hp, 32) } },
+    { PG(func_8003D234_demo, 0, 0), { PM(unk14, 10), PG_TANKS(-128, -123), PP(hp, 10), PP_ENG(max_hp, 32) } },
+    { PG(func_80031014, 0, 0), { PM(unk5, 1) }, PM_TRANSITION },
+    { PG(func_80031014, 0, 0), { PM(unk5, 1) }, PM_OPEN },
+    { PG(func_8003D3B8_demo, 0, 0), { PM(unk5, 2), PP_ENG(unk1, 3) }, PM_TRANSITION },
+    { PG(func_8003D3B8_demo, 0, 0), { PM(unk5, 2), PP_ENG(unk1, 3) }, PM_OPEN },
+};
+static const u32 proto_page_expected[][8] = {
+#include "pause_menu_pages_proto_expected.inc"
+};
+static void proto_page_setup(void* object, u32 row)
+{
+    struct BarObj* self = object;
+    u32 arg = (u32)proto_page_rows[row].arg, i;
+    saturn_pad_pressed = (u16)arg;
+    for (i = 0; i < COUNT(self->options.items); i++)
+        self->options.items[i] = (arg >> (16 + i)) & 1;
+    if (proto_page_rows[row].pools & PM_TRANSITION)
+        main_bss_state.transition.active = 1;
+    if (proto_page_rows[row].pools & PM_OPEN)
+        main_bss_state.transition.active = 0;
+}
+static u32 proto_page(u32 row)
+{
+    return proto_object_case_at(2, row, proto_page_rows, proto_page_expected, proto_pause_base,
+        COUNT(proto_pause_base), NULL, proto_page_setup, &bar_object,
+        sizeof(struct BarObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_PAGE_CASES COUNT(proto_page_rows)
+#else
+#define PROTO_PAUSE_CASES 0
+#define PROTO_PAGE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_pause_cursor", 0, 0, PROTO_PAUSE_CASES, proto_pause },
+    { "proto_pause_pages", 0, 0, PROTO_PAGE_CASES, proto_page },
+#endif
     { "saturn_pause_states", 0, 0, COUNT(pause_cases), test_pause },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(pause_cases);
+const u32 c_test_count = PROTO_PAUSE_CASES + PROTO_PAGE_CASES + COUNT(pause_cases);
 #else
 #include "test_runtime.h"
 #include "main/pause_menu.h"

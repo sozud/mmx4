@@ -46,7 +46,11 @@ struct StageObjectRecord* D_800F43C8[DEMO_ALT(13, 12)][2] = {
 
 #ifdef VERSION_DEMO
 struct StageObjectRecord* D_800F4430[12][2] = {
+#ifdef VERSION_SATURN_PROTO
+    { &stage_object_records_0_0[64], &stage_object_records_0_1[63] },
+#else
     { &stage_object_records_0_0[64], &stage_object_records_0_1[64] },
+#endif
     { &stage_object_records_1_0[64], &stage_object_records_1_1[90] },
     { &stage_object_records_2_0[68], &stage_object_records_2_1[247] },
     { &stage_object_records_3_0[64], &stage_object_records_3_1[64] },

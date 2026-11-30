@@ -1223,7 +1223,7 @@ void func_8008502C(struct MainObj* self)
         self->state = 2;
         self->unk5 = 0;
         self->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         return;
     }
 
@@ -1403,7 +1403,7 @@ void sigma_death_finish(struct MainObj* self)
         background_objects[0].unk2A = background_objects[0].unk28;
         background_objects[0].unk24 += 0x280;
         player_end_script_action();
-        g_Player.spike_immune = 0;
+        SPIKE_IMMUNE_SET(g_Player, 0);
         ZeroObjectState(OBJECT_HEADER(self));
     }
 }
@@ -1754,22 +1754,22 @@ extern union AnimationStep D_80104274[];
 extern void* sigma_animations[44];
 extern void (*sigma_intro_funcs[5])(struct MainObj*);
 extern void (*sigma_cloak_teleport_funcs[7])(struct MainObj*);
-extern void (*sigma_cloak_dash_funcs[6])();
+extern void (*sigma_cloak_dash_funcs[6])(struct MainObj*);
 extern void (*sigma_scythe_spin_funcs[6])(struct MainObj*);
 extern u8 sigma_scythe_plant_next[4];
 extern void (*sigma_scythe_plant_funcs[5])(struct MainObj*);
 extern u8 sigma_cloak_pattern[4];
-extern void (*sigma_darts_funcs[4])();
+extern void (*sigma_darts_funcs[4])(struct MainObj*);
 extern void (*sigma_scythe_retrieve_funcs[5])(struct MainObj*);
 extern void (*sigma_eye_laser_funcs[3])(struct MainObj*);
 extern void (*sigma_cloak_step_funcs[5])();
 extern void (*sigma_step_funcs[9])();
-extern void (*sigma_fight_funcs[2])();
+extern void (*sigma_fight_funcs[2])(struct BarObj*);
 extern s16 D_8010442C[8][2];
 extern void (*sigma_death_funcs[5])(struct MainObj*);
 extern void (*sigma_cloak_stagger_funcs[4])(struct MainObj*);
 extern void (*sigma_reveal_funcs[7])(struct MainObj*);
-extern void (*sigma_state_funcs[5])();
+extern void (*sigma_state_funcs[5])(struct MainObj*);
 #else
 struct Unk_unk68 D_80103EE4 = { -14, -21, 29, 57 };
 

@@ -106,9 +106,43 @@ static u32 portrait(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define SPO(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_portrait_base[] = { SPO(id, 13), SPO(state, 1) };
+static const struct ProtoObjectRow proto_portrait_rows[] = {
+    { PP_CALL(stage_portrait_select), { PP_ENG(unk3, 8), SPO(unk7, 0), PP_ENG(sub_tanks[2], 6) } },
+    { PP_CALL(stage_portrait_select), { PP_ENG(unk3, 8), SPO(unk7, 0), PP_ENG(sub_tanks[2], 9) } },
+    { PP_CALL(stage_portrait_select), { PP_ENG(unk3, 8), SPO(unk7, 0), PP_ENG(sub_tanks[2], 10) } },
+};
+#undef SPO
+static const u32 proto_portrait_expected[][8] = {
+#include "misc_13_stage_portrait_select_proto_expected.inc"
+};
+static void proto_portrait_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    (void)row;
+    self->animation_table = (u32**)stage_portrait_animations;
+}
+static u32 proto_portrait(u32 row)
+{
+    return proto_object_case_at(1, row, proto_portrait_rows, proto_portrait_expected, proto_portrait_base,
+        COUNT(proto_portrait_base), NULL, proto_portrait_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects),
+        0);
+}
+#define PROTO_PORTRAIT_CASES COUNT(proto_portrait_rows)
+#else
+#define PROTO_PORTRAIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_stage_portrait_select", 0, 0, PROTO_PORTRAIT_CASES, proto_portrait },
+#endif
     { "actual_selectable_and_fixed_portrait_constructors_with_backed_archive", NULL, NULL, 16, enter },
     { "actual_mission_order_late_stage_threshold_and_unchanged_selection", NULL, NULL, 36, portrait },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 16 + 36;
+const u32 c_test_count = PROTO_PORTRAIT_CASES + 16 + 36;

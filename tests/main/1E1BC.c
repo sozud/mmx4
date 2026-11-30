@@ -195,7 +195,95 @@ static u32 weapon_hits(u32 row)
     return result;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+static const struct {
+    s8 ride_state;
+    u8 player_hp, armor_hp, hurt_phase, type;
+} proto_contact_rows[] = { { -1, 20, 0x88, 0, 0 }, { 0, 0x88, 20, 0, 0 }, { 0, 20, 20, 1, 0 }, { 0, 20, 20, 0, 1 } };
+#define PROTO_CONTACT_CASES COUNT(proto_contact_rows)
+static const u32 proto_contact_expected[][4] = {
+#include "1E1BC_proto_shot_contact_expected.inc"
+};
+static u32 proto_shot_contact(u32 row)
+{
+    struct ShotObj* shot = &shot_objects[COUNT(shot_objects) - 1];
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    u32 seen[4];
+    box[0] = box[1] = -16;
+    box[2] = box[3] = 32;
+    memset(shot, 0, sizeof(*shot));
+    shot->active = 1;
+    shot->unk60 = 3;
+    shot->unk62 = proto_contact_rows[row].type;
+    shot->unk50.data = (const u8*)box;
+    shot->x_pos = g_Player.x_pos;
+    shot->y_pos = g_Player.y_pos;
+    ((struct MainObj*)&g_Player)->hurt_box = box;
+    ((struct MainObj*)&g_Player)->invincibility_timer = 0;
+    ((struct MainObj*)&qux_object)->invincibility_timer = 0;
+    g_Player.ride_state = proto_contact_rows[row].ride_state;
+    g_Player.hp = proto_contact_rows[row].player_hp;
+    g_Player.hurt_phase = proto_contact_rows[row].hurt_phase;
+    ((struct MainObj*)&qux_object)->hurt_box = box;
+    qux_object.x_pos = g_Player.x_pos;
+    qux_object.y_pos = g_Player.y_pos;
+    qux_object.hp = proto_contact_rows[row].armor_hp;
+    qux_object.unk85 = 0;
+    seen[0] = func_8002D9BC(shot);
+    seen[1] = proto_hash(0, shot, sizeof(*shot));
+    seen[2] = proto_hash(0, &g_Player, sizeof(g_Player));
+    seen[3] = proto_hash(0, &qux_object, sizeof(qux_object));
+    return c_test_observe(1, row, seen, proto_contact_expected[row], 4);
+}
+#else
+#define PROTO_CONTACT_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+ret_s8 func_8002DD04(struct MainObj* object);
+static const struct ProtoPoke proto_rehit_base[] = { PO(id, 0x10), PO(state, 1), PO(hp, 8), PO(unk42, 0x8003) };
+static const struct ProtoObjectRow proto_rehit_rows[] = {
+    { PP_CHECK(func_8002DD04), { PO(unk5, 1), PO(unk65, 5) }, PO_HIT },
+};
+static const u32 proto_rehit_expected[][8] = {
+#include "1E1BC_proto_rehit_expected.inc"
+};
+static void proto_rehit_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->x_pos.i.hi += 0x20;
+    self->y_pos = g_Player.y_pos;
+}
+static void proto_rehit_before(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    weapon_objects[0].unk64 = 5;
+}
+static u32 proto_rehit(u32 row)
+{
+    u32 seen;
+    proto_object_before = proto_rehit_before;
+    seen = proto_object_case(3, row, proto_rehit_rows, proto_rehit_expected, proto_rehit_base,
+        COUNT(proto_rehit_base), NULL, proto_rehit_setup);
+    proto_object_before = NULL;
+    return seen;
+}
+#define PROTO_REHIT_CASES COUNT(proto_rehit_rows)
+#else
+#define PROTO_REHIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_shot_contact", NULL, NULL, PROTO_CONTACT_CASES, proto_shot_contact },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_weapon_rehit", NULL, NULL, PROTO_REHIT_CASES, proto_rehit },
+#endif
     { "entity_overlap_touch_separation_resolution_and_carried_motion", NULL, NULL, 37, contact },
 #ifndef VERSION_SATURN_PROTO
     { "armor_carry", NULL, NULL, 2, armor_carry },
@@ -204,7 +292,7 @@ const struct CTestGroup c_test_groups[] = {
     { "weapon_hits", NULL, NULL, 6, weapon_hits },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 37 + 6 + 6
+const u32 c_test_count = PROTO_CONTACT_CASES + PROTO_REHIT_CASES + 37 + 6 + 6
 #ifndef VERSION_SATURN_PROTO
     + 2
 #endif

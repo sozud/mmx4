@@ -180,7 +180,7 @@ static u32 open_case(u32 mode)
 static const u32 thorn_trap_open_animation_cases_expected[] = { 0x80306u, 0x50707u, 0x80308u, 0x50409u, 0x40204u, 0x30103u };
 
 #include "support/enemy_world.h"
-static const u32 func_8005C474_expected[] = { 0x4398u };
+static const u32 func_8005C474_expected[] = { DEMO_ALT(0x4398u, 0xEEF6u) };
 static u32 test_func_8005C474(u32 row)
 {
     struct MainObj* obj = world_spawn(31, 3, 1, 9, &stage_object_records_3_1[51]);
@@ -193,10 +193,10 @@ static u32 test_func_8005C474(u32 row)
     func_8005B8D0(obj);
     assert(obj->state == 1 && obj->unk5 == 2);
     func_8005C0E4(obj);
-    assert(obj->state == 2 && obj->unk5 == 0 && obj->active == 0x45);
+    assert(obj->state == 2 && obj->unk5 == 0 && obj->active == DEMO_ALT(0x45, 0x41));
     background_objects[0].y_pos.i.hi = 100;
     func_8005C474(obj);
-    assert(obj->state == 2 && obj->unk5 == 1 && obj->active == 0x45);
+    assert(obj->state == 2 && obj->unk5 == 1 && obj->active == DEMO_ALT(0x45, 0x41));
     background_objects[0].x_pos.i.hi = 1000;
     world_snapshot();
     c_test_zero_words((u32*)world_expected, 2);
@@ -578,11 +578,36 @@ static u32 test_thorn_trap_misc(u32 row)
     return state_run(thorn_trap_misc_cases[row], row, &thorn_trap_misc_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_trap_base[] = { PO(id, 31), PO(unk2, 1) };
+void thorn_trap_strike(struct MainObj* self);
+static const struct ProtoObjectRow proto_trap_more_rows[] = {
+    { PP_CALL(func_8005B8D0), { PO(state, 0), PO(unk2, 4) } },
+    { PP_CALL(thorn_trap_strike), { PO(unk5, 5), PO_STEP(2, 1, 1) } },
+};
+static const u32 proto_trap_more_expected[][8] = {
+#include "main_31_thorn_trap_more_proto_expected.inc"
+};
+static u32 proto_trap_more(u32 row)
+{
+    return proto_object_case_at(2, row, proto_trap_more_rows, proto_trap_more_expected, proto_trap_base,
+        COUNT(proto_trap_base), (void (*)(void*))func_8005B8D0, NULL, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_TRAP_CASES COUNT(proto_trap_more_rows)
+#else
+#define PROTO_TRAP_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_thorn_trap_more", 0, 0, COUNT(proto_trap_more_rows), proto_trap_more },
+#endif
     { "thorn_trap_misc", 0, 0, COUNT(thorn_trap_misc_cases), test_thorn_trap_misc },
     { "thorn_trap_fire", NULL, thorn_trap_fire_cases_expected, COUNT(thorn_trap_fire_cases_expected), thorn_trap_fire_run },
     { "thorn_trap_open_animation", NULL, thorn_trap_open_animation_cases_expected, COUNT(thorn_trap_open_animation_cases_expected), open_case },
     { "func_8005C474", 0, 0, 1, test_func_8005C474 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(thorn_trap_misc_cases) + COUNT(thorn_trap_fire_cases_expected) + COUNT(thorn_trap_open_animation_cases_expected) + 1;
+const u32 c_test_count = PROTO_TRAP_CASES + COUNT(thorn_trap_misc_cases) + COUNT(thorn_trap_fire_cases_expected) + COUNT(thorn_trap_open_animation_cases_expected) + 1;

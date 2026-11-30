@@ -1717,7 +1717,45 @@ static u32 arc_third_right(u32 row)
     return obj.unk7C;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void robot_bee_wait_for_player(struct MainObj*);
+static const struct ProtoPoke proto_bee_base[] = { PO(id, 5), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_bee_rows[] = {
+    { PP_CALL(func_80044F88), { PO(state, 0), PO(unk2, 3), PP(x_pos.i.hi, 0x180) } },
+    { PP_CALL(robot_bee_main), { PO(state, 1), PO(unk5, 2), PO(x_pos.i.hi, 0x2000) } },
+    { PP_CALL(func_80045940),
+        { PO(state, 1), PO(unk6, 1), PO(ext.main_5.unk80, 4), PO(unk7C, 0), PO(unk15, PLAYER_FACING_RIGHT),
+            PO(ext.raw[1], 0x1000000), PO(ext.raw[2], 0x800000), PO_STEP(2, 0, 1), PO(x_speed, 0), PO(y_speed, 0) } },
+    { PP_CALL(robot_bee_wait_for_player),
+        { PO(state, 1), PO(unk5, 2), PO_STEP(2, 0, 1), PO(unk15, PLAYER_FACING_RIGHT), PO(x_speed, 0), PO(y_speed, 0x8000),
+            PP(x_pos.i.hi, 0xF0) } },
+    { PP_CALL(robot_bee_wait_for_player),
+        { PO(state, 1), PO(unk5, 2), PO_STEP(2, 0, 1), PO(unk15, 0), PO(x_speed, 0), PO(y_speed, 0x8000),
+            PP(x_pos.i.hi, 0x110) } },
+};
+static const u32 proto_bee_expected[][8] = {
+#include "main_05_robot_bee_proto_expected.inc"
+};
+static void proto_bee_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+}
+static u32 proto_bee(u32 row)
+{
+    return proto_object_case(1, row, proto_bee_rows, proto_bee_expected, proto_bee_base, COUNT(proto_bee_base), NULL,
+        proto_bee_setup);
+}
+#define PROTO_BEE_CASES COUNT(proto_bee_rows)
+#else
+#define PROTO_BEE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_robot_bee", 0, 0, PROTO_BEE_CASES, proto_bee },
+#endif
     { "robot_bee_sting_states", 0, 0, COUNT(robot_bee_sting_states_cases), test_robot_bee_sting_states },
     { "robot_bee_arc_default", robot_bee_arc_default_cases, robot_bee_arc_default_cases_expected, COUNT(robot_bee_arc_default_cases), 0 },
     { "arc_third_right", 0, 0, 1, arc_third_right },
@@ -1738,7 +1776,7 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(robot_bee_sting_states_cases) + COUNT(robot_bee_arc_default_cases) + 1 + COUNT(robot_bee_bob_player_distance_cases_expected) + 1 + 32 + COUNT(boundaries) * 4 + COUNT(fractions) * 4 + 3 + 32 * 2
+const u32 c_test_count = PROTO_BEE_CASES + COUNT(robot_bee_sting_states_cases) + COUNT(robot_bee_arc_default_cases) + 1 + COUNT(robot_bee_bob_player_distance_cases_expected) + 1 + 32 + COUNT(boundaries) * 4 + COUNT(fractions) * 4 + 3 + 32 * 2
 #ifndef MMX4_SATURN
     + 16
 #endif

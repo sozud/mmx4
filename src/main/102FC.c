@@ -121,7 +121,7 @@ void func_8001FB50(void)
     while (1) {
         s8 state = engine_obj.state;
         engine_update_funcs[state](&engine_obj);
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && !defined(VERSION_SATURN_PROTO)
         if (D_8013A858_demo) {
             func_800127FC();
         }
@@ -309,7 +309,9 @@ void func_8001FEC0(void)
     }
 #endif
 #ifdef MMX4_SATURN
+#ifndef VERSION_SATURN_PROTO
     func_800127C8(8);
+#endif
     saturn_music_start(engine_obj.stage, 0);
 #else
     func_800164D8();
@@ -326,12 +328,14 @@ void engine_state_6(struct EngineObj* arg0)
 #ifdef MMX4_SATURN
 void func_8001FF8C(struct EngineObj* arg0)
 {
+#ifndef VERSION_SATURN_PROTO
     if (!arg0->gameplay_locked && !main_bss_state.transition.active && ((saturn_pad_pressed & SATURN_PAD_START) || saturn_pause_request != 0) && !arg0->unk10 && !arg0->unkF) {
         arg0->unk1 = 2;
         func_80023D68();
         saturn_pause_latch = saturn_pause_request;
         return;
     }
+#endif
     if (g_Player.state == 3) {
         arg0->unk1++;
         func_800129F0(8);
@@ -558,13 +562,24 @@ void func_80030E64_demo(struct EngineObj* arg0)
 extern void (*D_800C698C_demo[])(struct EngineObj*);
 void func_80030E70_demo(struct EngineObj* arg0)
 {
+#ifdef VERSION_SATURN_PROTO
+    saturn_sprite_reset_queues();
+    D_800C698C_demo[arg0->unk1](arg0);
+    update_misc_objects();
+    saturn_sprite_draw_passes();
+#else
     D_800C698C_demo[arg0->unk1](arg0);
     update_misc_objects();
     init_objects();
+#endif
 }
 #endif
 
 #ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+void loading_palette(void);
+#endif
+
 void func_80030EBC_demo(struct EngineObj* arg0)
 {
     struct MiscObj* misc;
@@ -573,7 +588,11 @@ void func_80030EBC_demo(struct EngineObj* arg0)
     func_8001D134();
     arg0->unk1F = 0;
     arg0->enable_boss = 0;
+#ifdef VERSION_SATURN_PROTO
+    loading_palette();
+#else
     func_800160F4();
+#endif
     for (i = 0; i < 4; i++) {
         misc = find_free_misc_obj();
         if (misc != NULL) {
@@ -601,6 +620,7 @@ void func_80030F60_demo(struct EngineObj* arg0)
 #endif
 
 #ifdef VERSION_DEMO
+#ifndef VERSION_SATURN_PROTO
 extern void (*D_800C6998_demo[])(struct EngineObj*);
 void func_80020390(struct EngineObj* arg0)
 {
@@ -609,6 +629,7 @@ void func_80020390(struct EngineObj* arg0)
         func_80018000();
     }
 }
+#endif
 #else
 #ifndef VERSION_DEMO
 #ifdef MMX4_SATURN
@@ -673,7 +694,7 @@ void func_8002044C(struct EngineObj* arg0)
 #endif
 #endif
 
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && !defined(VERSION_SATURN_PROTO)
 void func_8002AAD8_demo(void);
 void func_80031024_demo(struct EngineObj* arg0)
 {
@@ -686,7 +707,7 @@ void func_80031024_demo(struct EngineObj* arg0)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && !defined(VERSION_SATURN_PROTO)
 void func_8003107C_demo(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -703,7 +724,11 @@ void func_8001DAF8(void);
 void func_80020464(struct EngineObj* arg0)
 {
     if (main_bss_state.transition.active == 0) {
+#ifdef VERSION_SATURN_PROTO
+        saturn_soft_reset_mode = 0;
+#else
         D_8013A858_demo = 1;
+#endif
         func_80012740(0, func_8001DAF8);
         func_800127FC();
     }
@@ -748,14 +773,20 @@ void (*D_800F241C[3])(struct EngineObj*) = {
 void (*D_800C698C_demo[3])(struct EngineObj*) = {
     func_80030EBC_demo,
     func_80030F60_demo,
+#ifdef VERSION_SATURN_PROTO
+    func_80020464,
+#else
     func_80020390,
+#endif
 };
 
+#ifndef VERSION_SATURN_PROTO
 void (*D_800C6998_demo[3])(struct EngineObj*) = {
     func_80031024_demo,
     func_8003107C_demo,
     func_80020464,
 };
+#endif
 
 char* D_800C69A4_demo[4] = { "CONTINUE    ", "STAGE SELECT", "SAVE SURU   ", "EXIT" };
 char* D_800C69B4_demo[3] = { "CONTINUE    ", "STAGE SELECT", "YAMERU      " };

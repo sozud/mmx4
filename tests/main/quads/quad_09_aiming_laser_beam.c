@@ -82,10 +82,79 @@ static const CTestCase aiming_laser_beam_steps_cases[] = {
 };
 static const u32 aiming_laser_beam_steps_cases_expected[] = { 0x50000u, 0xE743C87Eu, 0x10101u, 0x1000101u };
 
+#ifdef VERSION_SATURN_PROTO
+static const u32 proto_beam_place_expected[][10] = {
+#include "quad_09_aiming_laser_beam_place_proto_expected.inc"
+};
+static u32 proto_beam_place(u32 row)
+{
+    u32 seen[10];
+    struct QuadObj beam;
+    struct PlayerObj player, target;
+    memset(&beam, 0, sizeof(beam));
+    memset(&player, 0, sizeof(player));
+    memset(&target, 0, sizeof(target));
+    player.unk15 = 0;
+    player.animation_step.fields.frame_index = 2;
+    player.x_pos.i.hi = 0x100;
+    player.y_pos.i.hi = 0x80;
+    target.x_pos.i.hi = 0x140;
+    target.y_pos.i.hi = 0xA0;
+    func_800D69A8(&beam, &player, &target);
+    seen[0] = (u32)beam.vertices[0].x.val;
+    seen[1] = (u32)beam.vertices[0].y.val;
+    seen[2] = (u32)beam.vertices[1].x.i.hi;
+    seen[3] = (u32)beam.vertices[1].y.i.hi;
+    seen[4] = (u32)beam.vertices[2].x.i.hi;
+    seen[5] = (u32)beam.vertices[2].y.i.hi;
+    seen[6] = (u32)beam.vertices[3].x.i.hi;
+    seen[7] = (u32)beam.vertices[3].y.i.hi;
+    seen[8] = (u32)beam.x_pos.i.hi;
+    seen[9] = (u32)beam.y_pos.i.hi;
+    return c_test_observe(1, row, seen, proto_beam_place_expected[row], 10);
+}
+#define PROTO_BEAM_PLACE_CASES COUNT(proto_beam_place_expected)
+
+#include "support/proto_object_fixture.h"
+#define LB(field, value) PS(struct QuadObj, field, value)
+static const struct ProtoPoke proto_beam_start_base[] = { LB(id, 9), PO_OWN(active, 1), PO_OWN(hp, 4) };
+static const struct ProtoObjectRow proto_beam_start_rows[] = {
+    { PP_CALL(aiming_laser_beam_update), { LB(state, 0), LB(unk2, 1), PP(input_locked, 0), PP(weapon, 6), PP(hp, 16), PP(actions_reset, 0) } },
+};
+#undef LB
+static const u32 proto_beam_start_expected[][8] = {
+#include "quad_09_aiming_laser_beam_start_proto_expected.inc"
+};
+static void proto_beam_start_setup(void* object, u32 row)
+{
+    struct QuadObj* self = object;
+    struct MainObj* target = &main_objects[PO_SLOT];
+    (void)row;
+    target->x_pos.i.hi = g_Player.x_pos.i.hi - 0x40;
+    target->y_pos.i.hi = g_Player.y_pos.i.hi - 0x20;
+    self->unk5C = (struct PlayerObj*)target;
+}
+static u32 proto_beam_start(u32 row)
+{
+    return proto_object_case_at(2, row, proto_beam_start_rows, proto_beam_start_expected, proto_beam_start_base,
+        COUNT(proto_beam_start_base), NULL, proto_beam_start_setup,
+        &g_QuadObjects[COUNT(g_QuadObjects) - 1], sizeof(struct QuadObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_BEAM_START_CASES COUNT(proto_beam_start_rows)
+#else
+#define PROTO_BEAM_PLACE_CASES 0
+#define PROTO_BEAM_START_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_beam_place", 0, 0, PROTO_BEAM_PLACE_CASES, proto_beam_place },
+    { "proto_beam_start", 0, 0, PROTO_BEAM_START_CASES, proto_beam_start },
+#endif
     { "func_800D69A8", 0, 0, 1, test_func_800D69A8 },
     { "aiming_laser_beam_cancellation", aiming_laser_beam_cancellation_cases, aiming_laser_beam_cancellation_cases_expected, COUNT(aiming_laser_beam_cancellation_cases), 0 },
     { "aiming_laser_beam_steps", aiming_laser_beam_steps_cases, aiming_laser_beam_steps_cases_expected, COUNT(aiming_laser_beam_steps_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(aiming_laser_beam_cancellation_cases) + COUNT(aiming_laser_beam_steps_cases);
+const u32 c_test_count = PROTO_BEAM_PLACE_CASES + PROTO_BEAM_START_CASES + 1 + COUNT(aiming_laser_beam_cancellation_cases) + COUNT(aiming_laser_beam_steps_cases);

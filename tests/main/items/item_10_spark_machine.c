@@ -156,11 +156,59 @@ static u32 test_spark_machine_states(u32 row)
     return object_run(spark_machine_states_cases[row], row, &spark_machine_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A5790_demo(struct ItemObj*);
+void func_800A59A0_demo(struct ItemObj*);
+#define SPK_THREE_FREE 0x80
+#define SPK_INIT 0x40
+static const struct ProtoPoke proto_spark_base[] = { PS(struct ItemObj, id, 10) };
+static const struct ProtoObjectRow proto_spark_rows[] = {
+    { PP_CALL(func_800A59A0_demo), { PO(hp, 1) }, SPK_INIT | PO_HIT },
+    { PP_CALL(func_800A59A0_demo), { PO(hp, 0x10) }, SPK_INIT | PO_HIT },
+    { PP_CALL(func_800A59A0_demo), { 0 }, SPK_INIT },
+};
+static const u32 proto_spark_expected[][8] = {
+#include "item_10_spark_machine_proto_expected.inc"
+};
+static void proto_spark_setup(void* object, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_spark_rows[row];
+    struct ItemObj* self = object;
+    u32 i;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (r->pools & SPK_THREE_FREE) {
+        FILL_ACTIVE(misc_objects, COUNT(misc_objects), 1);
+        for (i = COUNT(misc_objects) - 3; i < COUNT(misc_objects); i++)
+            misc_objects[i].active = 0;
+    }
+    if (r->pools & SPK_INIT) {
+        func_800A5790_demo(self);
+        for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+            proto_object_poke((struct MainObj*)self, &r->pokes[i]);
+    }
+}
+static u32 proto_spark(u32 row)
+{
+    return proto_object_case_at(1, row, proto_spark_rows, proto_spark_expected, proto_spark_base,
+        COUNT(proto_spark_base), NULL, proto_spark_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SPARK_CASES COUNT(proto_spark_rows)
+#else
+#define PROTO_SPARK_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_spark_machine", 0, 0, PROTO_SPARK_CASES, proto_spark },
+#endif
     { "spark_machine_states", 0, 0, COUNT(spark_machine_states_cases), test_spark_machine_states },
 #ifndef VERSION_DEMO
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(spark_machine_states_cases) + POOL_FULL_CASES;
+const u32 c_test_count = PROTO_SPARK_CASES + COUNT(spark_machine_states_cases) + POOL_FULL_CASES;

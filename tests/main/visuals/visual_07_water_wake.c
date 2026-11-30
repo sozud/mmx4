@@ -183,9 +183,54 @@ static u32 test_wake(u32 row)
     return object_run(wake_cases[row], row, &wake_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+s32 water_wake_player_idle(struct PlayerObj*);
+s32 water_wake_player_moving(struct PlayerObj*);
+static const struct ProtoPlayerRow proto_wake_rows[] = {
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x5) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x6) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x9) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0xC) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x50) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x51) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x52) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x53) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x56) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x74) } },
+    { PP_CHECK(water_wake_player_idle), { PP(unk17, 0x57) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x8) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x10) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x11) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x1C) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x6F) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x70) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x78) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x79) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x50), PP(unk2, 1) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x51), PP(unk2, 1) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x52), PP(unk2, 1) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x54), PP(unk2, 1) } },
+    { PP_CHECK(water_wake_player_moving), { PP(unk17, 0x55), PP(unk2, 1) } },
+};
+static const u32 proto_wake_expected[][8] = {
+#include "visual_07_water_wake_proto_expected.inc"
+};
+static u32 proto_wake(u32 row)
+{
+    return proto_player_case(1, row, proto_wake_rows, proto_wake_expected, NULL);
+}
+#define PROTO_WAKE_CASES COUNT(proto_wake_rows)
+#else
+#define PROTO_WAKE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_wake_poses", 0, 0, PROTO_WAKE_CASES, proto_wake },
+#endif
     { "water_wake_modes", 0, 0, COUNT(water_wake_modes_cases), test_water_wake_modes },
     { "water_wake_states", 0, 0, COUNT(wake_cases), test_wake },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(water_wake_modes_cases) + COUNT(wake_cases);
+const u32 c_test_count = PROTO_WAKE_CASES + COUNT(water_wake_modes_cases) + COUNT(wake_cases);

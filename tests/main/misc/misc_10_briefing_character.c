@@ -126,9 +126,33 @@ static u32 test_briefing_poses(u32 row)
     return object_run(briefing_poses_cases[row], row, &briefing_poses_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_partner_base[] = { PS(struct MiscObj, id, 10), PS(struct MiscObj, unk2, 1) };
+static const struct ProtoObjectRow proto_partner_rows[] = {
+    { PP_CALL(briefing_character_init), { PP_ENG(cur_character, 0) } },
+    { PP_CALL(briefing_character_init), { PP_ENG(cur_character, 1) } },
+};
+static const u32 proto_partner_expected[][8] = {
+#include "misc_10_briefing_partner_proto_expected.inc"
+};
+static u32 proto_partner(u32 row)
+{
+    return proto_object_case_at(1, row, proto_partner_rows, proto_partner_expected, proto_partner_base,
+        COUNT(proto_partner_base), NULL, NULL, &misc_objects[COUNT(misc_objects) - 1],
+        sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_PARTNER_CASES COUNT(proto_partner_rows)
+#else
+#define PROTO_PARTNER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_briefing_partner", 0, 0, PROTO_PARTNER_CASES, proto_partner },
+#endif
     { "both_characters_partners_and_backed_resource_directory", NULL, NULL, 12, enter },
     { "briefing_poses", 0, 0, COUNT(briefing_poses_cases), test_briefing_poses },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 12 + COUNT(briefing_poses_cases);
+const u32 c_test_count = PROTO_PARTNER_CASES + 12 + COUNT(briefing_poses_cases);

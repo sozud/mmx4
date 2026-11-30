@@ -42,8 +42,41 @@ static u32 test_flame_jet_fx_steps(u32 row)
     return object_run(flame_jet_fx_steps_cases[row], row, &flame_jet_fx_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void flame_jet_fx_main(struct VisualObj*);
+static const struct ProtoPoke proto_fx_base[] = { PS(struct VisualObj, id, 25), PS(struct VisualObj, state, 1) };
+static const struct ProtoObjectRow proto_fx_exec_rows[] = {
+    { PP_CALL(flame_jet_fx_main), { PS(struct VisualObj, animation_step.packed, 2u << 24 | 1u << 8), PS(struct VisualObj, on_screen, 0) } },
+};
+static const u32 proto_fx_exec_expected[][8] = {
+#include "visual_25_flame_jet_fx_exec_proto_expected.inc"
+};
+static void proto_fx_exec_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_fx_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_fx_exec_rows, proto_fx_exec_expected, proto_fx_base,
+        COUNT(proto_fx_base), NULL, proto_fx_exec_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FX_CASES COUNT(proto_fx_exec_rows)
+#else
+#define PROTO_FX_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_flame_jet_fx_exec", 0, 0, PROTO_FX_CASES, proto_fx_exec },
+#endif
     { "flame_jet_fx_steps", 0, 0, COUNT(flame_jet_fx_steps_cases), test_flame_jet_fx_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(flame_jet_fx_steps_cases);
+const u32 c_test_count = PROTO_FX_CASES + COUNT(flame_jet_fx_steps_cases);

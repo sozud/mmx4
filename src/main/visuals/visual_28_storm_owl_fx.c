@@ -12,12 +12,14 @@ void storm_owl_fx_despawn(struct VisualObj*);
 #include "weapon_resources.h"
 
 #ifdef VERSION_DEMO
+#ifndef VERSION_SATURN_PROTO
 extern void (*camera_trigger_state_funcs[])(struct EffectObj*);
 
 void storm_owl_fx_update(struct VisualObj* arg0)
 {
     camera_trigger_state_funcs[arg0->state]((struct EffectObj*)arg0);
 }
+#endif
 #else
 void storm_owl_fx_update(struct VisualObj* arg0)
 {

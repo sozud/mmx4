@@ -96,7 +96,7 @@ void func_800A16FC(struct ShotObj* arg0)
     arg0->unk28 = 0;
     arg0->y_vel.val = 0;
     arg0->unk2C = 0;
-    arg0->unk16 = 5;
+    arg0->unk16 = VISUAL_SATURN_LAYER(5);
     switch (arg0->unk2) {
     case 0:
         arg0->unk54 = (u8*)&ray_trap_box4;

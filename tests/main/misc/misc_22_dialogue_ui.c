@@ -425,7 +425,43 @@ static u32 test_options(u32 row)
 }
 #endif
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define UI_STEP(event) PS(struct MiscObj, animation_step.packed, 5u << 24 | (u32)(event) << 16)
+static const struct ProtoPoke proto_portrait_base[] = { PS(struct MiscObj, id, 0x16), PS(struct MiscObj, unk2, 3) };
+static const struct ProtoObjectRow proto_portrait_rows[] = {
+    { PP_CALL(dialogue_ui_update), { UI_STEP(0) } },
+};
+#undef UI_STEP
+static const u32 proto_portrait_expected[][8] = {
+#include "misc_22_dialogue_ui_portrait_proto_expected.inc"
+};
+static void proto_portrait_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    struct MiscObj* flags = &misc_objects[COUNT(misc_objects) - 2];
+    (void)row;
+    memset(flags, 0, sizeof(*flags));
+    ((u8*)flags)[0] = 1;
+    self->ext.unk.unk50 = (struct MiscUnk50_2*)flags;
+    abc_object.unkC = 2;
+    abc_object.unkE = 0;
+}
+static u32 proto_portrait(u32 row)
+{
+    return proto_object_case_at(1, row, proto_portrait_rows, proto_portrait_expected, proto_portrait_base,
+        COUNT(proto_portrait_base), NULL, proto_portrait_setup,
+        &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj), COUNT(main_objects), 0);
+}
+#define PROTO_PORTRAIT_CASES COUNT(proto_portrait_rows)
+#else
+#define PROTO_PORTRAIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_dialogue_portrait", 0, 0, PROTO_PORTRAIT_CASES, proto_portrait },
+#endif
     { "dialogue_ui_states", 0, 0, COUNT(dialogue_ui_states_cases), test_dialogue_ui_states },
 #ifdef MMX4_SATURN
     { "saturn_option_rows", 0, 0, COUNT(option_cases), test_options },
@@ -433,7 +469,7 @@ const struct CTestGroup c_test_groups[] = {
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
 #ifdef MMX4_SATURN
-const u32 c_test_count = COUNT(dialogue_ui_states_cases) + COUNT(option_cases);
+const u32 c_test_count = PROTO_PORTRAIT_CASES + COUNT(dialogue_ui_states_cases) + COUNT(option_cases);
 #else
-const u32 c_test_count = COUNT(dialogue_ui_states_cases);
+const u32 c_test_count = PROTO_PORTRAIT_CASES + COUNT(dialogue_ui_states_cases);
 #endif

@@ -243,7 +243,7 @@ void soul_body_clone_update(void)
             entity->on_screen = 0;
             player->controlling_clone = 0;
 #ifndef VERSION_DEMO
-            player->spike_immune = 0;
+            SPIKE_IMMUNE_SET(*player, 0);
 #endif
             return;
         }

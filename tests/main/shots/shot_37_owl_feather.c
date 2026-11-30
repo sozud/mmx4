@@ -384,9 +384,70 @@ static u32 storm_cleanup(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800A3CB4(struct ShotObj*);
+void func_800A3FEC(struct ShotObj*);
+void func_80094038_demo(struct ShotObj*);
+#define OF(field, value) PS(struct ShotObj, field, value)
+#define OF_AT(x, y) OF(x_pos.i.hi, x), OF(y_pos.i.hi, y)
+#define OF_PLAYER(x, y) PP(x_pos.i.hi, x), PP(y_pos.i.hi, y)
+static const struct ProtoPoke proto_feather_base[] = {
+    OF(id, 37),
+    OF(state, 1),
+    PO_OWN(active, 1),
+    PO_OWN(id, 0x3C),
+    PO_OWN(x_pos.i.hi, 0x100),
+    PO_OWN(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_feather_rows[] = {
+    { PP_CALL(func_800A3CB4), { OF(unk2, 1), OF_PLAYER(0xB00, 0x300) } },
+    { PP_CALL(func_800A3FEC), { OF(unk2, 1), OF(unk84.value, 5), OF_AT(0x966, 0x268) } },
+    { PP_CALL(func_800A3CB4), { OF(unk2, 0), PO_OWN(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_800A3CB4), { OF(unk2, 1), OF_PLAYER(0x100, 0x100) } },
+    { PP_CALL(func_800A3CB4), { OF(unk2, 2), PO_SEED(0x100), PO_OWN(ext.main_60.feather_mask, 1 << 3) } },
+};
+static const u32 proto_feather_expected[][8] = {
+#include "shot_37_owl_feather_proto_expected.inc"
+};
+static void proto_feather_setup(void* object, u32 row)
+{
+    (void)row;
+    ((struct ShotObj*)object)->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+}
+static u32 proto_feather(u32 row)
+{
+    return proto_object_case_at(1, row, proto_feather_rows, proto_feather_expected, proto_feather_base,
+        COUNT(proto_feather_base), NULL, proto_feather_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FEATHER_CASES COUNT(proto_feather_rows)
+
+static const struct ProtoObjectRow proto_feather_fly_rows[] = {
+    { PP_CALL(func_800A3FEC), { OF(unk2, 1), OF(unk84.value, 5), OF_AT(0x900, 0x200) } },
+    { PP_CALL(func_800A3FEC), { OF(unk2, 1), OF_AT(0x900, 0x200), PO_OWN(ext.main_60.feathers_holding, 1) } },
+};
+static const u32 proto_feather_fly_expected[][8] = {
+#include "shot_37_owl_feather_fly_proto_expected.inc"
+};
+static u32 proto_feather_fly(u32 row)
+{
+    return proto_object_case_at(2, row, proto_feather_fly_rows, proto_feather_fly_expected, proto_feather_base,
+        COUNT(proto_feather_base), NULL, proto_feather_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FEATHER_FLY_CASES COUNT(proto_feather_fly_rows)
+#else
+#define PROTO_FEATHER_CASES 0
+#define PROTO_FEATHER_FLY_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_owl_feather", 0, 0, PROTO_FEATHER_CASES, proto_feather },
+    { "proto_owl_feather_fly", 0, 0, PROTO_FEATHER_FLY_CASES, proto_feather_fly },
+#endif
     { "owl_feather_states", 0, 0, COUNT(owl_feather_states_cases), test_owl_feather_states },
     { "supported_storm_feather5_real_spawner_init_flight_and_cleanup", NULL, NULL, 1, storm_cleanup },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(owl_feather_states_cases) + 1;
+const u32 c_test_count = PROTO_FEATHER_CASES + PROTO_FEATHER_FLY_CASES + COUNT(owl_feather_states_cases) + 1;

@@ -140,8 +140,33 @@ static u32 test_icon(u32 row)
     return object_run(icon_cases[row], row, &icon_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define SI(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_icon_base[] = { SI(id, 12) };
+static const struct ProtoObjectRow proto_icon_rows[] = {
+    { PP_CALL(stage_icon_update), { SI(state, 0), SI(unk2, 3), SI(unk7, 5) } },
+};
+#undef SI
+static const u32 proto_icon_expected[][8] = {
+#include "misc_12_stage_icon_proto_expected.inc"
+};
+static u32 proto_icon(u32 row)
+{
+    return proto_object_case_at(1, row, proto_icon_rows, proto_icon_expected, proto_icon_base, COUNT(proto_icon_base),
+        NULL, NULL, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_ICON_CASES COUNT(proto_icon_rows)
+#else
+#define PROTO_ICON_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_icon_init", 0, 0, PROTO_ICON_CASES, proto_icon },
+#endif
     { "stage_icon_states", 0, 0, COUNT(icon_cases), test_icon },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(icon_cases);
+const u32 c_test_count = PROTO_ICON_CASES + COUNT(icon_cases);

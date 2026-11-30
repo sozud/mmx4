@@ -418,7 +418,113 @@ static u32 aim_band(u32 row)
     return obj.ext.main_52.unk88;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_8006A55C(struct MainObj*);
+void func_8006AAB4(struct MainObj*);
+void func_80074E38_demo(struct MainObj*);
+u8 func_8002D724(struct PlayerObj*, s16, s16);
+#define JS_WALK(dx, dy, wdx, wdy) (void (*)(void)) func_8006AAB4, PP_VOID, PO_REL(dx, dy, wdx, wdy)
+#define JS_RIGHT PO(unk15, PLAYER_FACING_RIGHT)
+#define JS_ZERO PP_ENG(cur_character, 1)
+#define JS_SHOT_RIGHT PP_WPN(0, unk15, PLAYER_FACING_RIGHT)
+#define JS_PLAYER_UP 0x80
+#define JS_PLAYER_LOW 0x40
+static const struct ProtoPoke proto_shooter_base[] = { PO(id, 52) };
+static const struct ProtoObjectRow proto_shooter_rows[] = {
+    { JS_WALK(0, 0, -0x20, 4), { PO(unk15, 0), JS_SHOT_RIGHT } },
+    { JS_WALK(0, 0, -0x20, 4), { PO(unk15, 0), JS_ZERO, JS_SHOT_RIGHT } },
+    { JS_WALK(0, 0, 0x20, 4), { PO(unk15, 0), JS_ZERO, JS_SHOT_RIGHT } },
+    { (void (*)(void))func_80074E38_demo, PP_VOID, PO_REL(0, 0, 0x20, 4), { PO_STEP(5, 1, 1) } },
+    { (void (*)(void))func_80074E38_demo, PP_VOID, PO_REL(0, 0, 0, 0), { PO_STEP(5, 0, 1) } },
+    { JS_WALK(0, 0, 0x20, -4), { PO(unk15, 0) } },
+    { JS_WALK(-0x20, 0, 0x20, 4), { PO(unk15, 0), JS_ZERO }, JS_PLAYER_LOW },
+};
+static const u32 proto_shooter_expected[][8] = {
+#include "main_52_jump_shooter_proto_expected.inc"
+};
+static void proto_shooter_setup(void* object, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_shooter_rows[row];
+    struct MainObj* self = object;
+    const struct Unk_unk68* box;
+    s16 drop = 0;
+    u32 i;
+    proto_object_place(self, (u32)r->arg);
+    func_8006A55C(self);
+    self->unk6 = 1;
+    self->unk7C = 5;
+    for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+        proto_object_poke(self, &r->pokes[i]);
+    box = self->terrain_box;
+    if (((r->arg >> 8) & 0xFF) == 0) {
+        for (i = 0; i < 0x80; i++, drop += 4) {
+            s16 x = self->x_pos.i.hi + box->unk0 + (self->unk15 == 0 ? -0x10 : 0x10);
+            if (func_8002D724(&g_Player, x, self->y_pos.i.hi + drop + box->unk1 + (u8)box->unk3 + 0x10))
+                break;
+        }
+        self->y_pos.i.hi += drop;
+        if (r->arg >> 16)
+            weapon_objects[0].y_pos.i.hi += drop;
+        g_Player.y_pos.i.hi = self->y_pos.i.hi;
+    }
+    if (r->pools & JS_PLAYER_UP)
+        g_Player.y_pos.i.hi -= 0x60;
+    if (r->pools & JS_PLAYER_LOW)
+        g_Player.y_pos.i.hi += 0x10;
+}
+static u32 proto_shooter(u32 row)
+{
+    return proto_object_case_at(1, row, proto_shooter_rows, proto_shooter_expected, proto_shooter_base,
+        COUNT(proto_shooter_base), NULL, proto_shooter_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_SHOOTER_CASES COUNT(proto_shooter_rows)
+#else
+#define PROTO_SHOOTER_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void jump_shooter_despawn(struct MainObj*);
+void jump_shooter_fire(struct MainObj*);
+void jump_shooter_walk(struct MainObj*);
+static const struct ProtoObjectRow proto_shooter_exec_rows[] = {
+    { PP_CALL(jump_shooter_despawn), { PO(state, 2), PO(ext.main_52.unk84, 0x12), PO(ext.main_52.unk88, 3) } },
+    { PP_CALL(jump_shooter_fire), { PO(unk5, 2), PO(unk6, 0), PO(ext.main_52.unk80, 0) } },
+    { PP_CALL(jump_shooter_walk), { PO(unk5, 3), PO(unk6, 0) } },
+};
+static const u32 proto_shooter_exec_expected[][8] = {
+#include "main_52_jump_shooter_exec_proto_expected.inc"
+};
+static void proto_shooter_exec_setup(void* object, u32 row)
+{
+    const struct ProtoObjectRow* r = &proto_shooter_exec_rows[row];
+    struct MainObj* self = object;
+    u32 i;
+    self->x_pos.val = g_Player.x_pos.val + 0x400000;
+    self->y_pos = g_Player.y_pos;
+    func_8006A55C(self);
+    for (i = 0; i < COUNT(r->pokes) && r->pokes[i].size; i++)
+        proto_object_poke(self, &r->pokes[i]);
+}
+static u32 proto_shooter_exec(u32 row)
+{
+    return proto_object_case_at(2, row, proto_shooter_exec_rows, proto_shooter_exec_expected, proto_shooter_base,
+        COUNT(proto_shooter_base), NULL, proto_shooter_exec_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_SHOOTER_EXEC_CASES COUNT(proto_shooter_exec_rows)
+#else
+#define PROTO_SHOOTER_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_jump_shooter", 0, 0, PROTO_SHOOTER_CASES, proto_shooter },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jump_shooter_exec", 0, 0, PROTO_SHOOTER_EXEC_CASES, proto_shooter_exec },
+#endif
     { "jump_shooter_states", 0, 0, COUNT(jump_shooter_states_cases), test_jump_shooter_states },
     { "jump_shooter_real_aim_angles", NULL, jump_shooter_real_aim_angles_cases_expected, COUNT(jump_shooter_real_aim_angles_cases_expected), aim_case },
     { "aim_bands", 0, 0, COUNT(aim_bands), aim_band },
@@ -426,4 +532,4 @@ const struct CTestGroup c_test_groups[] = {
     { "jump_shooter_steps", 0, 0, COUNT(jump_shooter_steps_cases), test_jump_shooter_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(jump_shooter_states_cases) + COUNT(jump_shooter_real_aim_angles_cases_expected) + COUNT(aim_bands) + COUNT(pool_full_cases) + COUNT(jump_shooter_steps_cases);
+const u32 c_test_count = PROTO_SHOOTER_CASES + PROTO_SHOOTER_EXEC_CASES + COUNT(jump_shooter_states_cases) + COUNT(jump_shooter_real_aim_angles_cases_expected) + COUNT(aim_bands) + COUNT(pool_full_cases) + COUNT(jump_shooter_steps_cases);

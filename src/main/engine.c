@@ -47,7 +47,11 @@ void func_80016F0C();
 
 void func_8001F968(struct EngineObj* arg0)
 {
+#ifdef MMX4_SATURN
+    if (main_bss_state.transition.active == 0 && (saturn_pad_pressed & SATURN_PAD_CONFIRM)) {
+#else
     if (main_bss_state.transition.active == 0 && (controller_input.pressed & PADRright)) {
+#endif
         func_800129F0(8);
         arg0->unk1++;
     }

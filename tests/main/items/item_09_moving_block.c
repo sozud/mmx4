@@ -252,10 +252,72 @@ static const u32 moving_block_states_expected[] = {
 };
 static u32 test_moving_block_states(u32 row) { return object_run(moving_block_states_cases[row], row, &moving_block_states_expected[row * 10]); }
 #undef mb
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define BLK(field, value) PS(struct ItemObj, field, value)
+static const struct ProtoPoke proto_block_move_base[] = { BLK(id, 9), BLK(unk2, 1), PP_ENG(substage, 0) };
+static const struct ProtoObjectRow proto_block_move_rows[] = {
+    { (void (*)(void))func_800C229C, PP_VOID, 0x400, { 0 } },
+};
+#undef BLK
+static const u32 proto_block_move_expected[][8] = {
+#include "item_09_moving_block_move_proto_expected.inc"
+};
+static void proto_block_move_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    self->unk16 = 0x42;
+    self->x_pos.val = g_Player.x_pos.val + (proto_block_move_rows[row].arg << 16);
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_block_move(u32 row)
+{
+    return proto_object_case_at(1, row, proto_block_move_rows, proto_block_move_expected, proto_block_move_base,
+        COUNT(proto_block_move_base), (void (*)(void*))func_800C20F4, proto_block_move_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_BLOCK_MOVE_CASES COUNT(proto_block_move_rows)
+
+#define BLK(field, value) PS(struct ItemObj, field, value)
+void moving_block_despawn(struct ItemObj* arg0);
+static const struct ProtoPoke proto_block_init_base[] = { BLK(id, 9) };
+static const struct ProtoObjectRow proto_block_init_rows[] = {
+    { PP_CALL(func_800C20F4), { BLK(unk2, 1), PP_ENG(substage, 1) } },
+    { PP_CALL(moving_block_despawn), { BLK(unk2, 1), BLK(state, 2), BLK(on_screen, 1) } },
+};
+#undef BLK
+static const u32 proto_block_init_expected[][8] = {
+#include "item_09_moving_block_init_proto_expected.inc"
+};
+static void proto_block_init_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_block_init(u32 row)
+{
+    return proto_object_case_at(2, row, proto_block_init_rows, proto_block_init_expected, proto_block_init_base,
+        COUNT(proto_block_init_base), NULL, proto_block_init_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects), 0);
+}
+#define PROTO_BLOCK_INIT_CASES COUNT(proto_block_init_rows)
+#else
+#define PROTO_BLOCK_MOVE_CASES 0
+#define PROTO_BLOCK_INIT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_block_move", 0, 0, PROTO_BLOCK_MOVE_CASES, proto_block_move },
+    { "proto_block_init", 0, 0, PROTO_BLOCK_INIT_CASES, proto_block_init },
+#endif
     { "moving_block_resource_facing", moving_block_resource_facing_cases, moving_block_resource_facing_cases_expected, COUNT(moving_block_resource_facing_cases), 0 },
     { "defined_vertical_motion", NULL, NULL, 54, vertical_motion },
     { "moving_block_states", 0, 0, COUNT(moving_block_states_cases), test_moving_block_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(moving_block_resource_facing_cases) + 54 + COUNT(moving_block_states_cases);
+const u32 c_test_count = PROTO_BLOCK_MOVE_CASES + PROTO_BLOCK_INIT_CASES + COUNT(moving_block_resource_facing_cases) + 54 + COUNT(moving_block_states_cases);

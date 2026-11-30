@@ -182,8 +182,8 @@ void train_boss_arm_main(struct ShotObj* self)
     train_boss_arm_step_funcs[self->unk5](self);
     self->unk84.bytes[1] = (u8)self->unk5;
     func_8002D9BC(self);
-#ifdef VERSION_JP
-    if (self->unk7C->x_pos.i.hi - 8 < g_Player.x_pos.i.hi) {
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
+    if (ARM_OWNER_X(self->unk7C) - 8 < g_Player.x_pos.i.hi) {
 #endif
         result = func_8002DD04(MAIN_OBJECT(self));
 
@@ -200,7 +200,7 @@ void train_boss_arm_main(struct ShotObj* self)
             self->unk5 = 8;
             return;
         }
-#ifdef VERSION_JP
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
     }
 #endif
     if ((u8)self->unk7C->active & train_boss_arm_extended_bits[self->unk2]) {

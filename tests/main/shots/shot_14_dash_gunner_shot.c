@@ -79,8 +79,55 @@ static u32 test_dash_gunner_shot_steps(u32 row)
     return object_run(dash_gunner_shot_steps_cases[row], row, &dash_gunner_shot_steps_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void dash_gunner_shot_fly(struct ShotObj*);
+#define DG(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_dash_shot_base[] = {
+    DG(id, 14),
+    DG(state, 1),
+    DG(unk60, 3),
+    PO_STEP(2, 0, 1),
+};
+static const struct ProtoObjectRow proto_dash_shot_rows[] = {
+    { PP_CALL(dash_gunner_shot_fly), { DG(unk2, 0x80), PP_ENG(stage, 3), PP(x_pos.i.hi, 0x9B6) } },
+    { PP_CALL(dash_gunner_shot_fly), { DG(unk2, 4), PP_ENG(stage, 3), PP(x_pos.i.hi, 0x9B7) } },
+    { PP_CALL(dash_gunner_shot_fly), { PO(hp, 1) }, PO_HIT },
+};
+#undef DG
+static const u32 proto_dash_shot_expected[][8] = {
+#include "shot_14_dash_gunner_shot_fly_proto_expected.inc"
+};
+static void proto_dash_shot_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    s8* hurt = (s8*)&misc_objects[COUNT(misc_objects) - 3];
+    (void)row;
+    hurt[0] = hurt[1] = -16;
+    hurt[2] = hurt[3] = 32;
+    ((struct MainObj*)&g_Player)->hurt_box = hurt;
+    ((struct MainObj*)&g_Player)->invincibility_timer = 0;
+    self->unk50.data = dash_gunner_shot_hit_box;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_dash_shot(u32 row)
+{
+    return proto_object_case_at(1, row, proto_dash_shot_rows, proto_dash_shot_expected, proto_dash_shot_base,
+        COUNT(proto_dash_shot_base), NULL, proto_dash_shot_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_DASH_SHOT_CASES COUNT(proto_dash_shot_rows)
+#else
+#define PROTO_DASH_SHOT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_dash_gunner_shot_fly", 0, 0, PROTO_DASH_SHOT_CASES, proto_dash_shot },
+#endif
     { "dash_gunner_shot_steps", 0, 0, COUNT(dash_gunner_shot_steps_cases), test_dash_gunner_shot_steps },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(dash_gunner_shot_steps_cases);
+const u32 c_test_count = PROTO_DASH_SHOT_CASES + COUNT(dash_gunner_shot_steps_cases);

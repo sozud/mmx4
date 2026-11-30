@@ -91,7 +91,7 @@ void object_afterimage_main(struct VisualObj* arg0)
 #else
     object_afterimage_step_funcs[arg0->unk5](arg0);
 #endif
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
     if (arg0->on_screen)
         saturn_queue_object(arg0);
 #endif

@@ -103,7 +103,11 @@ void func_8009B1E8(struct ShotObj* arg0)
     arg0->y_vel.val *= 4;
     arg0->x_vel.val *= 4;
     arg0->unk5C = 1;
+#ifdef VERSION_SATURN_PROTO
+    arg0->unk60 = 2;
+#else
     arg0->unk60 = 3;
+#endif
     arg0->y_pos.i.hi += trident_shot_muzzle_offsets[index][1];
     set_animation(ANIMATED_OBJECT(arg0), index + 8);
 }

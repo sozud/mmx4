@@ -186,6 +186,38 @@ const struct CTestGroup c_test_groups[] = {
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
 const u32 c_test_count = 60 + COUNT(cw_cases);
+#elif defined(VERSION_SATURN_PROTO)
+#include "support/proto_object_fixture.h"
+void cyberspace_warp_despawn(struct MiscObj*);
+#define CW(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_warp_base[] = { CW(id, 33), CW(state, 2), CW(unk42, 0x1234) };
+static const struct ProtoObjectRow proto_warp_rows[] = {
+    { PP_CALL(cyberspace_warp_despawn), { CW(unk7, 2) } },
+    { PP_CALL(cyberspace_warp_despawn), { CW(unk7, 3) } },
+};
+#undef CW
+static const u32 proto_warp_expected[][8] = {
+#include "misc_33_cyberspace_warp_proto_expected.inc"
+};
+static void proto_warp_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    (void)row;
+    main_bss_state.transition.selection = 2;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_warp(u32 row)
+{
+    return proto_object_case_at(1, row, proto_warp_rows, proto_warp_expected, proto_warp_base, COUNT(proto_warp_base),
+        NULL, proto_warp_setup, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+}
+const struct CTestGroup c_test_groups[] = {
+    { "proto_cyberspace_warp_despawn", 0, 0, COUNT(proto_warp_rows), proto_warp },
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = COUNT(proto_warp_rows);
 #else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;

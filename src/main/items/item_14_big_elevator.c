@@ -136,7 +136,7 @@ void func_800C3BA4(struct ItemObj* self)
             background_objects[0].unk20 = 0x2D0;
             start_screen_shake_y(0x1E, 2, 1);
 #ifdef MMX4_SATURN
-            func_8001540C(6, 6, NULL);
+            func_8001540C(6, PROTO_SOUND(6, 5), NULL);
 #else
             stop_sound(5, 5);
 #endif

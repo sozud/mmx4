@@ -27,6 +27,9 @@ void ready_text_appear(struct MiscObj* arg0);
 void ready_text_bounce(struct MiscObj* arg0);
 void ready_text_leave(struct MiscObj* arg0);
 #include "weapon_resources.h"
+#ifdef MMX4_SATURN
+#include "saturn/game_low.h"
+#endif
 
 void ready_text_load_palette(struct MiscObj* arg0, s32 arg1);
 
@@ -303,9 +306,15 @@ void func_800ABFDC_demo(struct MiscObj* self)
     self->state++;
     self->unk15 = 0;
     if (self->unk2 < 0x10) {
+#ifdef MMX4_SATURN
+        self->unk40 = 0xE000;
+        self->unk42 = 0x1B;
+        self->unk3C = (u8*)0x002D2000 + *(u32*)0x002D2000;
+#else
         self->unk40 = 0x1E00;
         self->unk42 = 0x7800;
         self->unk3C = SP_ARC_44;
+#endif
         self->x_pos.val = FIXED(D_800DCE1C_demo[self->unk2][0]);
         self->y_pos.val = FIXED(D_800DCE1C_demo[self->unk2][1]);
         set_animation_frame(ANIMATED_OBJECT(self), 0, self->unk2);
@@ -314,10 +323,16 @@ void func_800ABFDC_demo(struct MiscObj* self)
         if (self->unk2 == 0x16) {
             self->unk2--;
         }
+#ifdef MMX4_SATURN
+        self->unk40 = 0x4000;
+        self->unk3C = (u8*)SATURN_TITLE_FRAMES;
+        self->unk42 = D_800DCE60_demo[index];
+#else
         self->unk40 = 0x600;
         self->unk3C = SP_TITLE_FRAMES;
         palette = D_800DCE60_demo[index];
         self->unk42 = (palette % 16) | (((palette >> 4) + 0x1E0) << 6);
+#endif
         self->x_pos.val = FIXED(D_800DCE30_demo[index][0]);
         self->y_pos.val = FIXED(D_800DCE30_demo[index][1]);
         set_animation_frame(ANIMATED_OBJECT(self), 1, index);
@@ -327,15 +342,22 @@ void func_800ABFDC_demo(struct MiscObj* self)
 #endif
 
 #ifdef VERSION_DEMO
+#ifdef MMX4_SATURN
+#define READY_DEMO_CHARACTER engine_obj.cur_character
+#define READY_DEMO_SELECTION game_info.unk2
+#else
 extern s8 D_8013A83B_demo;
+#define READY_DEMO_CHARACTER D_8013A83B_demo
 extern u8 D_8013C122_demo;
+#define READY_DEMO_SELECTION D_8013C122_demo
+#endif
 void func_800AC12C_demo(struct MiscObj* self)
 {
     if (self->unk2 == 0x13) {
         if (engine_obj.state != 0) {
-            self->y_pos.val = D_8013A83B_demo != 0 ? 0xA00000 : 0x900000;
+            self->y_pos.val = READY_DEMO_CHARACTER != 0 ? 0xA00000 : 0x900000;
         } else {
-            self->y_pos.i.hi = (s8)((s8)D_8013C122_demo % 3) * 0x18 + 0x78;
+            self->y_pos.i.hi = (s8)((s8)READY_DEMO_SELECTION % 3) * 0x18 + 0x78;
         }
     }
     if ((u8)(self->unk2 - 0x14) < 2) {
@@ -401,7 +423,7 @@ s16 ready_text_x_positions[] = {
     160,
     160,
     96,
-#ifdef VERSION_JP
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
     200,
 #else
     208,

@@ -74,9 +74,46 @@ static u32 test_scope(u32 row)
     return object_run(scope_cases[row], row, &scope_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#include "main/sprite_animations.h"
+#define SC(field, value) PS(struct VisualObj, field, value)
+static const struct ProtoPoke proto_scope_base[] = { SC(id, 18) };
+static const struct ProtoObjectRow proto_scope_rows[] = {
+    { PP_CALL(aiming_laser_scope_update), { SC(state, 1), PP_ENG(unkF, 1), PP(weapon, 5), PP(hp, 0) } },
+    { PP_CALL(aiming_laser_scope_update), { SC(state, 0), PP(weapon, 6), PP(hp, 0x10) } },
+    { PP_CALL(aiming_laser_scope_update), { SC(state, 1), PP(weapon, 6), PP(hp, 0x10) } },
+};
+#undef SC
+static const u32 proto_scope_expected[][8] = {
+#include "visual_18_aiming_laser_scope_proto_expected.inc"
+};
+static void proto_scope_setup(void* object, u32 row)
+{
+    struct VisualObj* self = object;
+    if (row != 2)
+        return;
+    self->animation_table = (void*)D_8011C0E4;
+    set_animation(self, 0);
+}
+static u32 proto_scope(u32 row)
+{
+    return proto_object_case_at(1, row, proto_scope_rows, proto_scope_expected, proto_scope_base,
+        COUNT(proto_scope_base), NULL, proto_scope_setup,
+        &visual_objects[COUNT(visual_objects) - 1], sizeof(struct VisualObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_SCOPE_CASES COUNT(proto_scope_rows)
+#else
+#define PROTO_SCOPE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_aiming_laser_scope", 0, 0, PROTO_SCOPE_CASES, proto_scope },
+#endif
     { "aiming_laser_scope_cancellation", aiming_laser_scope_cancellation_cases, aiming_laser_scope_cancellation_cases_expected, COUNT(aiming_laser_scope_cancellation_cases), 0 },
     { "aiming_laser_scope_states", 0, 0, COUNT(scope_cases), test_scope },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(aiming_laser_scope_cancellation_cases) + COUNT(scope_cases);
+const u32 c_test_count = PROTO_SCOPE_CASES + COUNT(aiming_laser_scope_cancellation_cases) + COUNT(scope_cases);

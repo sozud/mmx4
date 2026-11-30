@@ -1002,7 +1002,74 @@ static u32 sm2_run(u32 row)
     return state_run(sm2_cases[row], row, &sm2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_marl_base[] = { PO(id, 3), PO(state, 2), PO(unk5, 4) };
+static const struct ProtoObjectRow proto_marl_rows[] = {
+    { PP_CALL(spike_marl_roll_entry_update), { PO_STEP(2, 0, 1), PO(unk7C, 1), PO(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(spike_marl_roll_entry_update), { PO_STEP(2, 0, 1), PO(unk7C, 1), PO(unk15, 0) } },
+};
+static const u32 proto_marl_expected[][8] = {
+#include "main_03_spike_marl_roll_proto_expected.inc"
+};
+static void proto_marl_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_marl(u32 row)
+{
+    return proto_object_case_at(1, row, proto_marl_rows, proto_marl_expected, proto_marl_base, COUNT(proto_marl_base),
+        NULL, proto_marl_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+#define PROTO_MARL_CASES COUNT(proto_marl_rows)
+
+static const struct ProtoPoke proto_marl_roll_base[] = { PO(id, 3), PO(state, 1) };
+#define MR_RUN(routine, dx) (void (*)(void))(routine), PP_VOID, (dx)
+#define MR_RIGHT PO(unk15, PLAYER_FACING_RIGHT)
+#define MR_ROLL PO(unk5, 5), PO(unk6, 1), PO(ext.main_3.roll_timer, 0), PO(collision_flags, 0)
+static const struct ProtoObjectRow proto_marl_roll_rows[] = {
+    { MR_RUN(spike_marl_roll_begin, 0), { PO(unk5, 5), PO(unk7C, 0), PO(unk15, 0) } },
+    { MR_RUN(spike_marl_roll_begin, 0), { PO(unk5, 5), PO(unk7C, 0), MR_RIGHT } },
+    { MR_RUN(spike_marl_roll_begin, 0), { PO(unk5, 5), PO(unk7C, 3), PO(unk15, 0) } },
+    { MR_RUN(spike_marl_roll_update, -0x20), { MR_ROLL, PO(unk15, 0), PO(x_speed, -0x40000) } },
+    { MR_RUN(spike_marl_roll_update, 0x20), { MR_ROLL, PO(unk15, 0), PO(x_speed, -0x40000) } },
+    { MR_RUN(spike_marl_roll_update, 0x20), { MR_ROLL, MR_RIGHT, PO(x_speed, 0x40000) } },
+    { MR_RUN(spike_marl_roll_entry_begin, 0), { PO(unk5, 8), PO(unk6, 0), PO(unk15, 0) } },
+    { MR_RUN(spike_marl_roll_entry_begin, 0), { PO(unk5, 8), PO(unk6, 0), MR_RIGHT } },
+};
+#undef MR_ROLL
+#undef MR_RIGHT
+#undef MR_RUN
+static const u32 proto_marl_roll_expected[][8] = {
+#include "main_03_spike_marl_roll_run_proto_expected.inc"
+};
+static void proto_marl_roll_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    self->x_pos.val = g_Player.x_pos.val + proto_marl_roll_rows[row].arg * 0x10000;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_marl_roll(u32 row)
+{
+    return proto_object_case_at(2, row, proto_marl_roll_rows, proto_marl_roll_expected, proto_marl_roll_base,
+        COUNT(proto_marl_roll_base), (void (*)(void*))func_80043390, proto_marl_roll_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_MARL_ROLL_CASES COUNT(proto_marl_roll_rows)
+#else
+#define PROTO_MARL_CASES 0
+#define PROTO_MARL_ROLL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_spike_marl_roll", 0, 0, PROTO_MARL_CASES, proto_marl },
+    { "proto_spike_marl_roll_run", 0, 0, PROTO_MARL_ROLL_CASES, proto_marl_roll },
+#endif
     { "spike_marl_branch_steps", 0, 0, COUNT(sm2_cases), sm2_run },
     { "spike_marl_detect", 0, 0, COUNT(spike_marl_detect_cases), test_spike_marl_detect },
     { "spike_marl_misc", 0, 0, COUNT(spike_marl_misc_cases), test_spike_marl_misc },
@@ -1018,4 +1085,4 @@ const struct CTestGroup c_test_groups[] = {
     { "shipped_roll_entry_start_and_player_crossing", NULL, NULL, 21, rolling },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(sm2_cases) + COUNT(spike_marl_detect_cases) + COUNT(spike_marl_misc_cases) + COUNT(spike_marl_ahead_collision_cases_expected) + COUNT(spike_marl_patrol_terrain_cases_expected) + 4 + 3 + 3 + 4 + 3 + 3 + 45 + 21;
+const u32 c_test_count = PROTO_MARL_CASES + PROTO_MARL_ROLL_CASES + COUNT(sm2_cases) + COUNT(spike_marl_detect_cases) + COUNT(spike_marl_misc_cases) + COUNT(spike_marl_ahead_collision_cases_expected) + COUNT(spike_marl_patrol_terrain_cases_expected) + 4 + 3 + 3 + 4 + 3 + 3 + 45 + 21;

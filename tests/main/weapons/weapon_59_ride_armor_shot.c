@@ -415,7 +415,77 @@ static const CTestCase ride_armor_shot_paths_cases[] = {
 };
 static const u32 ride_armor_shot_paths_cases_expected[] = { 0x08810101u, 0x08800002u, 0x00800002u, 0x00210000u };
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_80098AF8(struct WeaponObj*);
+void func_80098DA0(struct WeaponObj*);
+enum { RS_CLEAR = 1,
+    RS_FAR = 2,
+    RS_NEAR = 4,
+    RS_FARTHER = 8,
+    RS_AIMED = 16,
+    RS_FAR_LEFT = 32,
+    RS_OWNER = 64 };
+void ride_armor_shot_despawn(struct WeaponObj*);
+#define RS(field, value) PS(struct WeaponObj, field, value)
+#define RS_PICK(arg) (void (*)(void)) func_80098DA0, PP_VOID, (arg)
+static const struct ProtoPoke proto_rshot_base[] = { RS(id, 59) };
+static const struct ProtoObjectRow proto_rshot_rows[] = {
+    { PP_CALL(func_80098AF8), { RS(unk2, 0) } },
+    { PP_CALL(func_80098AF8), { RS(unk2, 0), RS(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(func_80098AF8), { RS(unk2, 1) } },
+    { PP_CALL(func_80098AF8), { RS(unk2, 1), RS(unk15, PLAYER_FACING_RIGHT) } },
+    { RS_PICK(RS_CLEAR | RS_FAR | RS_NEAR | RS_AIMED), { 0 } },
+    { RS_PICK(RS_CLEAR | RS_FAR_LEFT | RS_NEAR | RS_AIMED), { 0 } },
+    { (void (*)(void))ride_armor_shot_despawn, PP_VOID, RS_OWNER, { PP(air_action, 2) } },
+};
+static const u32 proto_rshot_expected[][8] = {
+#include "weapon_59_ride_armor_shot_proto_expected.inc"
+};
+static void proto_rshot_place(struct MainObj* main, struct WeaponObj* self, s16 dx, s16 dy)
+{
+    main->active = 1;
+    main->on_screen = 1;
+    main->x_pos.i.hi = self->x_pos.i.hi + dx;
+    main->y_pos.i.hi = self->y_pos.i.hi + dy;
+}
+static void proto_rshot_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    u32 arg = (u32)proto_rshot_rows[row].arg;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    if (arg & RS_CLEAR)
+        memset(main_objects, 0, sizeof(main_objects));
+    if (arg & RS_FAR)
+        proto_rshot_place(&main_objects[PO_SLOT - 1], self, 0x100, 0x100);
+    if (arg & RS_NEAR)
+        proto_rshot_place(&main_objects[PO_SLOT], self, -0x10, -0x10);
+    if (arg & RS_FARTHER)
+        proto_rshot_place(&main_objects[PO_SLOT], self, -0x200, -0x200);
+    if (arg & RS_FAR_LEFT)
+        proto_rshot_place(&main_objects[PO_SLOT - 1], self, -0x100, -0x100);
+    if (arg & RS_OWNER)
+        self->owner = &g_Player;
+    if (arg & RS_AIMED)
+        self->ext.target = &main_objects[PO_SLOT - 1];
+}
+static u32 proto_rshot(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rshot_rows, proto_rshot_expected, proto_rshot_base,
+        COUNT(proto_rshot_base), NULL, proto_rshot_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_RSHOT_CASES COUNT(proto_rshot_rows)
+#else
+#define PROTO_RSHOT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_ride_armor_shot", 0, 0, PROTO_RSHOT_CASES, proto_rshot },
+#endif
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
     { "ride_armor_shot_init", 0, 0, 24, test_init },
     { "enemy_shot_viewport", 0, 0, 17, test_viewport },
@@ -426,4 +496,4 @@ const struct CTestGroup c_test_groups[] = {
     { "ride_armor_missile_target", 0, 0, 12, test_target_selection },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(pool_full_cases) + 24 + 17 + 36 + 36 + 24 + 12 + COUNT(ride_armor_shot_paths_cases);
+const u32 c_test_count = PROTO_RSHOT_CASES + COUNT(pool_full_cases) + 24 + 17 + 36 + 36 + 24 + 12 + COUNT(ride_armor_shot_paths_cases);

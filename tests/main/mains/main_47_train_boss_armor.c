@@ -586,11 +586,89 @@ static u32 test_train_boss_armor_states(u32 row)
     return state_run(train_boss_armor_states_cases[row], row, &train_boss_armor_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_armor_base[] = { PO(id, 0x2F), PO(state, 2), PO(unk2, 2) };
+static const struct ProtoObjectRow proto_armor_rows[] = {
+    { PP_CALL(train_boss_armor_smoke), { PO(unk7C, 1), PO(unk7E, 1) } },
+    { PP_CALL(train_boss_armor_smoke), { PO(unk7C, 2), PO(unk7E, 1) } },
+};
+static const u32 proto_armor_expected[][8] = {
+#include "main_47_train_boss_armor_smoke_proto_expected.inc"
+};
+static void proto_armor_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct MainObj* boss = &main_objects[PO_SLOT - 1];
+    (void)row;
+    memset(boss, 0, sizeof(*boss));
+    boss->active = 1;
+    boss->x_pos.i.hi = g_Player.x_pos.i.hi + 0x40;
+    boss->x_pos.i.lo = 0x123;
+    boss->y_pos = g_Player.y_pos;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->ext.main_47.train_boss = (struct Main45Ext*)boss;
+}
+static u32 proto_armor(u32 row)
+{
+    return proto_object_case_at(1, row, proto_armor_rows, proto_armor_expected, proto_armor_base,
+        COUNT(proto_armor_base), NULL, proto_armor_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_ARMOR_CASES COUNT(proto_armor_rows)
+#else
+#define PROTO_ARMOR_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+static const struct ProtoPoke proto_armor_gate_base[] = { PO(id, 0x2F), PO(state, 1), PO(unk5, 2), PO(unk6, 1),
+    PO(unk2, 0), PO(unk42, 0) };
+static const struct ProtoObjectRow proto_armor_gate_rows[] = {
+    { (void (*)(void))func_80066F1C, PP_VOID, 8, { PO(hp, 0x10), PO(unk5D, 0x10), PO(invincibility_timer, 0) }, PO_HIT },
+};
+static const u32 proto_armor_gate_expected[][8] = {
+#include "main_47_train_boss_armor_proto_expected.inc"
+};
+static void proto_armor_gate_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    u8* block = (u8*)&misc_objects[COUNT(misc_objects) - 3];
+    struct Main45Ext* boss = (struct Main45Ext*)block;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    memset(block, 0, sizeof(misc_objects[0]));
+    boss->unk87 = 1;
+    boss->unk8A = g_Player.x_pos.i.hi + proto_armor_gate_rows[row].arg;
+    boss->layer_signals = (struct Main45LayerSignals*)(block + 0x20);
+    block[0x28] = 0x30;
+    self->ext.main_47.train_boss = boss;
+    self->ext.main_47.boss_hp = (s8*)(block + 0x28);
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_armor_gate(u32 row)
+{
+    return proto_object_case_at(2, row, proto_armor_gate_rows, proto_armor_gate_expected, proto_armor_gate_base,
+        COUNT(proto_armor_gate_base), NULL, proto_armor_gate_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_ARMOR_GATE_CASES COUNT(proto_armor_gate_rows)
+#else
+#define PROTO_ARMOR_GATE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_train_armor_smoke", 0, 0, PROTO_ARMOR_CASES, proto_armor },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_armor_gate", 0, 0, PROTO_ARMOR_GATE_CASES, proto_armor_gate },
+#endif
     { "train_boss_armor_states", 0, 0, COUNT(train_boss_armor_states_cases), test_train_boss_armor_states },
     { "train_armor_context", train_armor_context_cases, train_armor_context_cases_expected, COUNT(train_armor_context_cases), 0 },
     { "train_armor_smoke_context", train_armor_smoke_context_cases, train_armor_smoke_context_cases_expected, COUNT(train_armor_smoke_context_cases), 0 },
     { "func_80066DE8", 0, 0, 1, test_func_80066DE8 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(train_boss_armor_states_cases) + COUNT(train_armor_context_cases) + COUNT(train_armor_smoke_context_cases) + 1;
+const u32 c_test_count = PROTO_ARMOR_CASES + PROTO_ARMOR_GATE_CASES + COUNT(train_boss_armor_states_cases) + COUNT(train_armor_context_cases) + COUNT(train_armor_smoke_context_cases) + 1;

@@ -34,14 +34,6 @@
    ]
   },
   {
-   "source": "src/saturn/saturn_sprite.S",
-   "flags": [
-    "-m2",
-    "-mb",
-    "-g"
-   ]
-  },
-  {
    "source": "src/saturn/saturn_context.S",
    "flags": [
     "-m2",

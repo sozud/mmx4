@@ -315,7 +315,7 @@ void func_80012454(void)
 #endif
 #endif
 
-#ifdef VERSION_DEMO
+#if defined(VERSION_DEMO) && !defined(MMX4_SATURN)
 extern char* D_800C4EC8_demo[2];
 void func_800BD738_demo(void); // PadStop
 void func_800C47CC_demo(void); // _96_remove
@@ -639,7 +639,9 @@ u16 D_800EE430[16] = {
     SATURN_PAD_DOWN,
     SATURN_PAD_A,
     SATURN_PAD_X,
+#ifndef VERSION_SATURN_PROTO
     SATURN_PAD_Y,
+#endif
     SATURN_PAD_B,
     SATURN_PAD_C,
     SATURN_PAD_R,

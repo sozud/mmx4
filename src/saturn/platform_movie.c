@@ -177,7 +177,7 @@ static void movie_timer(void)
     saturn_movie_timer_flag = 1;
 }
 
-static void movie_line_scroll(u16 width)
+void movie_line_scroll(u16 width)
 {
     volatile u32* table = VDP2_LINE_SCROLL_TABLE;
     u16 count;
@@ -210,7 +210,7 @@ static void movie_line_scroll(u16 width)
     }
 }
 
-static void movie_set_window(s16 x, s16 y)
+void movie_set_window(s16 x, s16 y)
 {
     u16 right = saturn_movie_width + x;
     s32 bottom = saturn_movie_top + y + saturn_movie_height;
@@ -247,7 +247,7 @@ static void movie_set_window(s16 x, s16 y)
     _builtin_set_cr(_builtin_get_cr() & SR_IMASK_CLEAR);
 }
 
-static void movie_video_setup(void)
+void movie_video_setup(void)
 {
     struct MovieCycles cycles;
     cycles = movie_cycles;
@@ -292,7 +292,7 @@ static void movie_clear_vram(void)
     while (DMA_ScuResult() == DMA_BUSY) { }
 }
 
-static void movie_restore_screen(void)
+void movie_restore_screen(void)
 {
     s32 i;
     CPK_DestroyGfsMovie(saturn_movie_handle);

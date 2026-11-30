@@ -243,7 +243,7 @@ static u32 test_falling_pillar_init(u32 row)
     memset(&engine_obj, 0, sizeof(engine_obj));
     engine_obj.stage = 0;
     engine_obj.substage = 1;
-    pillar_init_archive[8] = 64;
+    pillar_init_archive[DEMO_ALT(8, 7)] = 64;
     TEST_MENU_FRAMES = (u8*)pillar_init_archive;
     obj.active = 1;
     obj.id = 3;

@@ -1045,7 +1045,58 @@ static u32 test_train_soldier_step_states(u32 row)
     return state_run(train_soldier_step_states_cases[row], row, &train_soldier_step_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define TS_WAIT(dx) (void (*)(void))(train_soldier_wait_for_player), PP_VOID, PO_REL(dx, 0, 0, 0)
+static const struct ProtoPoke proto_soldier_base[] = { PO(id, 49), PO(unk2, 6), PO(state, 2) };
+static const struct ProtoObjectRow proto_soldier_rows[] = {
+    { TS_WAIT(0x40), { PO(unk6, 1), PO(ext.main_49.index, 0) } },
+    { TS_WAIT(-0x40), { PO(unk6, 1), PO(ext.main_49.index, 0) } },
+};
+#undef TS_WAIT
+static const u32 proto_soldier_expected[][8] = {
+#include "main_49_train_soldier_wait_proto_expected.inc"
+};
+static void proto_soldier_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    proto_object_place(self, (u32)proto_soldier_rows[row].arg);
+    SP_CUR_MAIN_OBJ = self;
+}
+static u32 proto_soldier(u32 row)
+{
+    return proto_object_case_at(1, row, proto_soldier_rows, proto_soldier_expected, proto_soldier_base,
+        COUNT(proto_soldier_base), NULL, proto_soldier_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+static const struct ProtoObjectRow proto_soldier_init_rows[] = {
+    { (void (*)(void))func_80068548, PP_VOID, PO_REL(0, 0, 0, 0), { PO(state, 0), PO(unk2, 7) } },
+};
+static const u32 proto_soldier_init_expected[][8] = {
+#include "main_49_train_soldier_init_proto_expected.inc"
+};
+static void proto_soldier_init_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    proto_object_place(self, (u32)proto_soldier_init_rows[row].arg);
+    SP_CUR_MAIN_OBJ = self;
+}
+static u32 proto_soldier_init(u32 row)
+{
+    return proto_object_case_at(2, row, proto_soldier_init_rows, proto_soldier_init_expected, proto_soldier_base,
+        COUNT(proto_soldier_base), NULL, proto_soldier_init_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_SOLDIER_CASES (COUNT(proto_soldier_rows) + COUNT(proto_soldier_init_rows))
+#else
+#define PROTO_SOLDIER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_soldier_wait", 0, 0, COUNT(proto_soldier_rows), proto_soldier },
+    { "proto_train_soldier_init", 0, 0, COUNT(proto_soldier_init_rows), proto_soldier_init },
+#endif
     { "train_soldier_step_states", 0, 0, COUNT(train_soldier_step_states_cases), test_train_soldier_step_states },
     { "train_soldier_aim_flags", NULL, train_soldier_aim_flags_cases_expected, COUNT(train_soldier_aim_flags_cases_expected), aim_case },
     { "train_soldier_check_jump", NULL, train_soldier_check_jump_cases_expected, COUNT(train_soldier_check_jump_cases_expected), train_soldier_check_jump_cases_row },
@@ -1055,4 +1106,4 @@ const struct CTestGroup c_test_groups[] = {
     { "temporary_and_permanent_backref_rules_including_mode9", NULL, NULL, 10, despawn },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(train_soldier_step_states_cases) + COUNT(train_soldier_aim_flags_cases_expected) + COUNT(train_soldier_check_jump_cases_expected) + COUNT(train_soldier_states_cases) + COUNT(train_soldier_wait_facing_cases) + 30 + 10;
+const u32 c_test_count = PROTO_SOLDIER_CASES + COUNT(train_soldier_step_states_cases) + COUNT(train_soldier_aim_flags_cases_expected) + COUNT(train_soldier_check_jump_cases_expected) + COUNT(train_soldier_states_cases) + COUNT(train_soldier_wait_facing_cases) + 30 + 10;

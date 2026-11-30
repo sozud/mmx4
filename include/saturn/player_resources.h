@@ -27,8 +27,13 @@ extern u16 saturn_pad_held, saturn_pad_previous, saturn_pad_pressed;
 #define PLAYER_EFFECT_TEXTURE_BASE 0x1000
 #define PLAYER_PALETTE_BASE 0
 #define PLAYER_AFTERIMAGE_DRAW_FLAGS 0x40
+#ifdef VERSION_SATURN_PROTO
+#define SATURN_STAGE_GRAPHICS_BASE 0x25C20000u
+#else
+#define SATURN_STAGE_GRAPHICS_BASE 0x25C24000u
+#endif
 #define PLAYER_STAGE_TEXTURE(index) \
-    (((saturn_stage_graphics_offsets_pointer[index] & ~127u) + 0x25C24000u) >> 3)
+    (((saturn_stage_graphics_offsets_pointer[index] & ~127u) + SATURN_STAGE_GRAPHICS_BASE) >> 3)
 #define PLAYER_STAGE_PALETTE() ((u8)func_8002938C(0x84) * 4 + 0x18)
 #define PLAYER_PAD_HELD saturn_pad_held
 #define PLAYER_PAD_PREVIOUS saturn_pad_previous

@@ -1313,7 +1313,289 @@ static u32 jr_run(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800799BC_demo(struct MainObj* self);
+void func_80070514(struct MainObj* self);
+void func_80071740(struct MainObj* self);
+void func_8007A38C_demo(struct MainObj* self);
+void func_8007A48C_demo(struct MainObj* self);
+void func_8007A94C_demo(struct MainObj* self);
+void jet_stingray_ambush_drop(struct MainObj* self);
+void jet_stingray_ambush_exit(struct MainObj* self);
+void jet_stingray_ambush_return(struct MainObj* self);
+void jet_stingray_ambush_rise(struct MainObj* self);
+void jet_stingray_dash_return(struct MainObj* self);
+void jet_stingray_dash_start(struct MainObj* self);
+void jet_stingray_land(struct MainObj* self);
+void jet_stingray_leap_return(struct MainObj* self);
+void jet_stingray_stagger_wait(struct MainObj* self);
+void jet_stingray_swim_next(struct MainObj* self);
+void jet_stingray_vortex_spawn(struct MainObj* self);
+void jet_stingray_vortex_start(struct MainObj* self);
+#define RIGHT PO(unk15, PLAYER_FACING_RIGHT)
+#define LEFT PO(unk15, 0)
+#define LEFT_OF_SCREEN PO(x_pos.i.hi, -0x100)
+#define RIGHT_OF_SCREEN PO(x_pos.i.hi, 0x7F00)
+static const struct ProtoPoke jet_stingray_base[] = {
+    PO(id, 0x38),
+    PO(x_pos.i.hi, 0x80),
+    PO(y_pos.i.hi, 0x60),
+    PP(x_pos.i.hi, 0x90),
+    PP(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_stingray_rows[] = {
+    { PP_CALL(func_80071740), { PO(unk7, 0), PO(unk5, 9), PO_STEP(2, 1, 1) } },
+    { PP_CALL(func_80071740), { PO(unk7, 0), PO(unk5, 8), PO_STEP(2, 0, 1) } },
+    { PP_CALL(func_80071740), { PO(unk7, 1), PO(unk5, 8), PO_STEP(2, 1, 1) } },
+    { PP_CALL(func_80071740), { PO(unk7, 1), PO_STEP(2, 2, 1) } },
+    { PP_CALL(func_80070514), { PO(x_pos.i.hi, 0x20), PO(y_pos.i.hi, 0x60) } },
+    { PP_CALL(func_80070514), { PO(x_pos.i.hi, 0x110), PO(y_pos.i.hi, 0x30) } },
+    { PP_CALL(jet_stingray_vortex_start), { PO(unk7, 0), PO_STEP(2, 0, 0) } },
+    { PP_CALL(jet_stingray_vortex_spawn), { PO(unk7C, 1) } },
+    { PP_CALL(func_8007A38C_demo), { PP(x_pos.i.hi, 0x10), PO(unk7C, 2) } },
+    { PP_CALL(func_8007A38C_demo), { PP(x_pos.i.hi, 0x100), PO(unk7C, 1) } },
+    { PP_CALL(func_8007A48C_demo), { PO(unk7C, 2), PO(ext.main_56.vortex_result, 2) } },
+    { PP_CALL(func_8007A48C_demo), { PO(unk7C, 3), PO(ext.main_56.vortex_result, 1) } },
+    { PP_CALL(jet_stingray_land), { PO(unk6, 0), PO(collision_flags, 8) } },
+    { PP_CALL(jet_stingray_land), { PO(unk6, 1), PO(collision_flags, 0) } },
+    { PP_CALL(jet_stingray_land), { PO(unk6, 2), PO(unk7C, 1) } },
+    { PP_CALL(jet_stingray_land), { PO(unk6, 3) } },
+    { PP_CALL(jet_stingray_dash_start), { PO(unk7, 0), PO_STEP(2, 0, 0) } },
+    { PP_CALL(func_8007A94C_demo), { PO(unk7, 0), PO(unk7C, 2) } },
+    { PP_CALL(func_8007A94C_demo), { PO(unk7, 0), PO(unk7C, 1), LEFT } },
+    { PP_CALL(func_8007A94C_demo), { PO(unk7, 0), PO(unk7C, 1), RIGHT } },
+    { PP_CALL(func_8007A94C_demo), { PO(unk7, 1), PO(on_screen, 0) } },
+    { PP_CALL(jet_stingray_dash_return), { PO(unk7C, 1), LEFT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_dash_return), { PO(unk7C, 1), RIGHT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_ambush_drop), { PO(unk7, 0), PO(unk7C, 2) } },
+    { PP_CALL(jet_stingray_ambush_drop), { PO(unk7, 0), PO(unk7C, 1) } },
+    { PP_CALL(jet_stingray_ambush_drop), { PO(unk7, 1), PO(on_screen, 1) } },
+    { PP_CALL(jet_stingray_ambush_drop), { PO(unk7, 2), PO(on_screen, 0) } },
+    { PP_CALL(jet_stingray_ambush_rise), { PO(unk7, 0), PO(unk7C, 2) } },
+    { PP_CALL(jet_stingray_ambush_rise), { PO(unk7, 0), PO(unk7C, 1) } },
+    { PP_CALL(jet_stingray_ambush_rise), { PO(unk7, 1), PO(on_screen, 1) } },
+    { PP_CALL(jet_stingray_ambush_rise), { PO(unk7, 2), PO(on_screen, 0) } },
+    { PP_CALL(jet_stingray_ambush_exit), { PO(unk7, 0), PO(on_screen, 1) } },
+    { PP_CALL(jet_stingray_ambush_exit), { PO(unk7, 1), PO(on_screen, 0) } },
+    { PP_CALL(jet_stingray_ambush_return), { PO(unk7C, 1), LEFT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_ambush_return), { PO(unk7C, 1), RIGHT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_leap_return), { PO(on_screen, 0), LEFT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_leap_return), { PO(on_screen, 0), RIGHT_OF_SCREEN } },
+    { PP_CALL(jet_stingray_stagger_wait), { PO(unk7, 0), PO_STEP(2, 0, 0) } },
+    { PP_CALL(jet_stingray_stagger_wait), { PO(unk7, 1), PO(unk7C, 1), PO_STEP(2, 0, 1) } },
+    { PP_CALL(jet_stingray_swim_next), { PO(unk7C, 2) } },
+    { PP_CALL(jet_stingray_swim_next), { PO(unk7C, 0), PO_SEED(0) } },
+    { PP_CALL(jet_stingray_swim_next), { PO(unk7C, 0), PO_SEED(1), PO(unk7E, 0x1FF) } },
+};
+static const u32 proto_stingray_expected[][8] = {
+#include "main_56_jet_stingray_proto_expected.inc"
+};
+static void proto_stingray_setup(struct MainObj* self, u32 row)
+{
+    struct VisualObj* visual = &visual_objects[COUNT(visual_objects) - 1];
+    u8* steps = (u8*)&main_objects[PO_SLOT - 1];
+    if (proto_stingray_rows[row].routine == (void (*)(void))func_8007A48C_demo) {
+        visual->active = self->unk7C == 1;
+        self->ext.main_56.object.visual = visual;
+        self->unk7C = 0;
+    }
+    if (self->unk7E >= 0x100) {
+        steps[0] = (u8)self->unk7E;
+        self->ext.main_56.pattern = steps;
+        self->unk7E = 0;
+    }
+}
+static u32 proto_stingray(u32 row)
+{
+    return proto_object_case(1, row, proto_stingray_rows, proto_stingray_expected, jet_stingray_base,
+        COUNT(jet_stingray_base), func_800799BC_demo, proto_stingray_setup);
+}
+#define PROTO_STINGRAY_CASES COUNT(proto_stingray_rows)
+#else
+#define PROTO_STINGRAY_CASES 0
+#endif
+
+#ifdef VERSION_DEMO
+void jet_stingray_intro_pose(struct MainObj*);
+void jet_stingray_intro_fill_health(struct MainObj*);
+void jet_stingray_death_finish(struct MainObj*);
+static const struct ProtoObjectRow proto_stingray_intro_rows[] = {
+    { PP_CALL(jet_stingray_intro_pose), { PO(unk6, 0), PO_STEP(2, 1, 1) } },
+    { PP_CALL(jet_stingray_intro_pose), { PO(unk6, 0), PO_STEP(2, 0, 1) } },
+    { PP_CALL(jet_stingray_intro_pose), { PO(unk6, 1), PO(unk7C, 0) } },
+    { PP_CALL(jet_stingray_intro_fill_health), { PO_STEP(2, 0, 0), PO(hp, 0x10), PO(unk7C, 1) } },
+    { PP_CALL(jet_stingray_intro_fill_health), { PO_STEP(2, 0, 0), PO(hp, 0x30) } },
+    { PP_CALL(jet_stingray_death_finish), { PO(unk7C, 0) } },
+    { PP_CALL(jet_stingray_death_finish), { PO(unk7C, 3) } },
+    { PP_CALL(jet_stingray_death_finish), { PO(unk7C, 1), PO(unk7E, 0) } },
+};
+static const u32 proto_stingray_intro_expected[][8] = {
+#include "main_56_jet_stingray_intro_proto_expected.inc"
+};
+static void proto_stingray_intro_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    void (*routine)(void) = proto_stingray_intro_rows[row].routine;
+    if (routine == (void (*)(void))jet_stingray_intro_pose) {
+        abc_object.unkC = (u8)self->unk7C;
+        self->unk7C = 0;
+    } else if (routine == (void (*)(void))jet_stingray_death_finish) {
+        struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+        memset(effect, 0, sizeof(*effect));
+        effect->active = self->unk7C & 1;
+        effect->unk7 = self->unk7C >> 1;
+        self->ext.main_56.object.effect = effect;
+        self->unk7C = 0;
+    }
+}
+static u32 proto_stingray_intro_dialogue(u32 result)
+{
+    return proto_hash(result, &abc_object, sizeof(abc_object));
+}
+static u32 proto_stingray_intro(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_stingray_intro_dialogue;
+    seen = proto_object_case_at(2, row, proto_stingray_intro_rows, proto_stingray_intro_expected, jet_stingray_base,
+        COUNT(jet_stingray_base), (void (*)(void*))func_800799BC_demo,
+        proto_stingray_intro_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_STINGRAY_INTRO_CASES COUNT(proto_stingray_intro_rows)
+
+static const struct ProtoObjectRow proto_stingray_warning_rows[] = {
+    { PP_CALL(jet_stingray_intro_warning), { PO(unk6, 0) } },
+    { PP_CALL(jet_stingray_intro_warning), { PO(unk6, 1) } },
+};
+static const u32 proto_stingray_warning_expected[][8] = {
+#include "main_56_jet_stingray_warning_proto_expected.inc"
+};
+static void proto_stingray_warning_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    (void)row;
+    if (self->unk6 == 1) {
+        memset(effect, 0, sizeof(*effect));
+        self->ext.main_56.object.effect = effect;
+    }
+}
+static u32 proto_stingray_warning(u32 row)
+{
+    return proto_object_case_at(3, row, proto_stingray_warning_rows, proto_stingray_warning_expected,
+        jet_stingray_base, COUNT(jet_stingray_base), (void (*)(void*))func_800799BC_demo,
+        proto_stingray_warning_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+#define PROTO_STINGRAY_WARNING_CASES COUNT(proto_stingray_warning_rows)
+#else
+#define PROTO_STINGRAY_INTRO_CASES 0
+#define PROTO_STINGRAY_WARNING_CASES 0
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+void func_80079B14_demo(struct MainObj* self);
+void func_8007AB20_demo(struct MainObj* self);
+void jet_stingray_leap_fall(struct MainObj* self);
+void func_8007B028_demo(struct MainObj* self);
+void func_8007B0A0_demo(struct MainObj* self);
+void jet_stingray_stagger_return(struct MainObj* self);
+#define JS_MOVING PO(x_speed, 0x10000), PO(y_speed, 0x20000)
+static const struct ProtoObjectRow proto_stingray_steps_rows[] = {
+    { PP_CALL(func_80079B14_demo), { PO(unk5, 1), PO_STEP(2, 0, 0) } },
+    { PP_CALL(func_80079B14_demo), { PO(unk5, 1), PO_STEP(2, 0, 1) } },
+    { PP_CALL(func_8007AB20_demo), { PO(unk6, 0), LEFT } },
+    { PP_CALL(func_8007AB20_demo), { PO(unk6, 0), RIGHT } },
+    { PP_CALL(jet_stingray_leap_fall), { PO(unk6, 1), PO(y_speed, 0x10000), PO(gravity, -0x4200) } },
+    { PP_CALL(func_8007B028_demo), { PO(unk6, 1), PO(unk7C, 2), PO(ext.main_56.unk89.value, 5) } },
+    { PP_CALL(func_8007B028_demo), { PO(unk6, 1), PO(unk7C, 1), PO(ext.main_56.unk89.value, 5) } },
+    { PP_CALL(func_8007B0A0_demo), { PO(unk6, 2), PO_STEP(2, 0, 0), JS_MOVING } },
+    { PP_CALL(func_8007B0A0_demo), { PO(unk6, 2), PO_STEP(2, 0, 1), JS_MOVING } },
+    { PP_CALL(jet_stingray_stagger_return), { PO(state, 2), PO(unk6, 3), PO(unk7, 1), PO(on_screen, 0), JS_MOVING } },
+};
+#undef JS_MOVING
+static const u32 proto_stingray_steps_expected[][8] = {
+#include "main_56_jet_stingray_steps_proto_expected.inc"
+};
+static u32 proto_stingray_steps(u32 row)
+{
+    return proto_object_case_at(4, row, proto_stingray_steps_rows, proto_stingray_steps_expected, jet_stingray_base,
+        COUNT(jet_stingray_base), (void (*)(void*))func_800799BC_demo, NULL,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+
+void jet_stingray_death_explode(struct MainObj* self);
+void func_80071D30(struct MainObj* self);
+s32 jet_stingray_at_target(struct MainObj* self, s32 arg1, s32 arg2);
+static s32 proto_stingray_at_target(struct MainObj* self)
+{
+    return jet_stingray_at_target(self, 0x40, 0x40);
+}
+#define JS_AT_TARGET 0x400
+static const struct ProtoObjectRow proto_stingray_more_rows[] = {
+    { PP_CHECK(proto_stingray_at_target), { PO(unk7E, JS_AT_TARGET) } },
+    { PP_CALL(func_8007A38C_demo), { PO(unk6, 1), PO(unk7C, 0x10), PP(y_pos.i.hi, 0x50) } },
+    { PP_CALL(func_80071740), { PO(unk7, 1), PO(unk5, 9), PO_STEP(2, 1, 1) } },
+    { PP_CALL(func_80071D30), { PO(state, 1), PO(unk5, 2), PO(hp, 1) }, PO_HIT },
+    { PP_CALL(jet_stingray_death_explode), { PO(unk7C, 1), PO(unk7E, 0), PO(ext.main_56.unk89.value, 0x20) } },
+    { PP_CALL(jet_stingray_dash_start), { PO(unk7, 1), PO_STEP(2, 0, 0), PO(unk6, 1), PO(unk7C, 0) } },
+};
+static const u32 proto_stingray_more_expected[][8] = {
+#include "main_56_jet_stingray_more_proto_expected.inc"
+};
+static void proto_stingray_more_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    memset(shot_objects, 0, sizeof(shot_objects));
+    memset(effect_objects, 0, sizeof(effect_objects));
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    if (self->unk7E == JS_AT_TARGET) {
+        self->x_pos.val = background_objects[self->bg_offset].x_pos.val + FIXED(0x40);
+        self->y_pos.val = background_objects[self->bg_offset].y_pos.val + FIXED(0x40) - FIXED(1);
+        self->unk7E = 0;
+    }
+}
+#undef JS_AT_TARGET
+static u32 proto_stingray_more(u32 row)
+{
+    return proto_object_case_at(5, row, proto_stingray_more_rows, proto_stingray_more_expected, jet_stingray_base,
+        COUNT(jet_stingray_base), (void (*)(void*))func_800799BC_demo,
+        proto_stingray_more_setup, &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT,
+        PO_MORE);
+}
+void func_8007B29C_demo(struct MainObj* self);
+static const struct ProtoObjectRow proto_stingray_exec_rows[] = {
+    { PP_CALL(func_8007B29C_demo), { PO(state, 2), PO(unk5, 0), PO(unk7C, 0), PO(unk7E, 0) } },
+};
+static const u32 proto_stingray_exec_expected[][8] = {
+#include "main_56_jet_stingray_exec_proto_expected.inc"
+};
+static u32 proto_stingray_exec(u32 row)
+{
+    return proto_object_case_at(6, row, proto_stingray_exec_rows, proto_stingray_exec_expected, jet_stingray_base,
+        COUNT(jet_stingray_base), (void (*)(void*))func_800799BC_demo, NULL,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_STINGRAY_STEPS_CASES \
+    (COUNT(proto_stingray_steps_rows) + COUNT(proto_stingray_more_rows) + COUNT(proto_stingray_exec_rows))
+#else
+#define PROTO_STINGRAY_STEPS_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_jet_stingray", 0, 0, PROTO_STINGRAY_CASES, proto_stingray },
+    { "proto_jet_stingray_intro", 0, 0, PROTO_STINGRAY_INTRO_CASES, proto_stingray_intro },
+    { "proto_jet_stingray_warning", 0, 0, PROTO_STINGRAY_WARNING_CASES, proto_stingray_warning },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jet_stingray_steps", 0, 0, COUNT(proto_stingray_steps_rows), proto_stingray_steps },
+    { "proto_jet_stingray_more", 0, 0, COUNT(proto_stingray_more_rows), proto_stingray_more },
+    { "proto_jet_stingray_exec", 0, 0, COUNT(proto_stingray_exec_rows), proto_stingray_exec },
+#endif
     { "jet_stingray_states", 0, 0, COUNT(jet_stingray_states_cases), test_jet_stingray_states },
     { "stingray_damage_dispatch", NULL, stingray_damage_dispatch_cases_expected, COUNT(stingray_damage_dispatch_cases_expected), stingray_damage_dispatch_cases_row },
     { "stingray_vortex_visual_pool", NULL, stingray_vortex_visual_pool_cases_expected, COUNT(stingray_vortex_visual_pool_cases_expected), vortex_case },
@@ -1334,4 +1616,4 @@ const struct CTestGroup c_test_groups[] = {
     { "jet_stingray_state_steps", NULL, NULL, COUNT(jr_cases), jr_run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(jet_stingray_states_cases) + COUNT(stingray_damage_dispatch_cases_expected) + COUNT(stingray_vortex_visual_pool_cases_expected) + 1 + 2 + 2 + COUNT(pool_full_cases) + COUNT(jet_stingray_ambush_drop_start_cases) + COUNT(jet_stingray_ambush_rise_start_cases) + WARNING_WAIT_CASES + 24 + SPLASH_VORTEX_CASES + COUNT(jr_cases);
+const u32 c_test_count = PROTO_STINGRAY_CASES + PROTO_STINGRAY_INTRO_CASES + PROTO_STINGRAY_WARNING_CASES + PROTO_STINGRAY_STEPS_CASES + COUNT(jet_stingray_states_cases) + COUNT(stingray_damage_dispatch_cases_expected) + COUNT(stingray_vortex_visual_pool_cases_expected) + 1 + 2 + 2 + COUNT(pool_full_cases) + COUNT(jet_stingray_ambush_drop_start_cases) + COUNT(jet_stingray_ambush_rise_start_cases) + WARNING_WAIT_CASES + 24 + SPLASH_VORTEX_CASES + COUNT(jr_cases);

@@ -428,8 +428,151 @@ static u32 test_clone_vanish_transitions(u32 row)
 #else
 #define CLONE_GROUP_CASES 0
 #endif
+
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+#include "main/player_special.h"
+void soul_body_clone_update(void);
+enum { SB_OFF = 0x100,
+    SB_BELOW = 0x200,
+    SB_LEFT = 0x400,
+    SB_RIGHT = 0x800,
+    SB_ABOVE = 0x1000,
+    SB_VANISH = 0x2000 };
+#define SB_RUN(arg) (void (*)(void)) soul_body_clone_update, PP_NONE, (arg)
+#define SB PP(weapon, 3)
+static const struct ProtoPlayerRow proto_clone_rows[] = {
+    { SB_RUN(100), { SB, PP(input_locked, 1) } },
+    { SB_RUN(1), { SB } },
+    { SB_RUN(30), { SB } },
+    { SB_RUN(100 | SB_LEFT), { SB } },
+    { SB_RUN(100 | SB_RIGHT), { SB } },
+    { SB_RUN(100 | SB_ABOVE), { SB } },
+};
+static const u32 proto_clone_expected[][8] = {
+#include "weapon_03_soul_body_proto_expected.inc"
+};
+static u32 proto_clone_extra(u32 result)
+{
+    return proto_hash(result, &g_Entity, sizeof(g_Entity));
+}
+static void proto_clone_setup(u32 row)
+{
+    u32 arg = (u32)proto_clone_rows[row].arg;
+    const struct BackgroundObj* bg = &background_objects[g_Player.bg_offset];
+    g_Entity = g_Player;
+    g_Entity.active = !(arg & SB_OFF);
+    g_Entity.clone_timer = arg & 0xFF;
+    if (arg & SB_VANISH)
+        g_Entity.unk5 = PLAYER_SOUL_BODY_VANISH;
+    if (arg & SB_BELOW)
+        g_Entity.y_pos.i.hi = bg->y_pos.i.hi + 330;
+    if (arg & SB_LEFT)
+        g_Entity.x_pos.i.hi = bg->x_pos.i.hi - 8;
+    if (arg & SB_RIGHT)
+        g_Entity.x_pos.i.hi = bg->x_pos.i.hi + 330;
+    if (arg & SB_ABOVE)
+        g_Entity.y_pos.i.hi = bg->y_pos.i.hi - 8;
+}
+static u32 proto_clone(u32 row)
+{
+    proto_player_extra = proto_clone_extra;
+    return proto_player_case(1, row, proto_clone_rows, proto_clone_expected, proto_clone_setup);
+}
+#define PROTO_CLONE_CASES COUNT(proto_clone_rows)
+#else
+#define PROTO_CLONE_CASES 0
+#endif
+#ifdef VERSION_SATURN_PROTO
+void player_soul_body_clone_vanish(struct PlayerObj*);
+static void proto_clone_vanish_call(void)
+{
+    player_soul_body_clone_vanish(&g_Entity);
+}
+static const struct ProtoPlayerRow proto_clone_vanish_rows[] = {
+    { (void (*)(void))proto_clone_vanish_call, PP_NONE, 0, { PP(weapon, 3) } },
+};
+static const u32 proto_clone_vanish_expected[][8] = {
+#include "weapon_03_soul_body_vanish_proto_expected.inc"
+};
+static void proto_clone_vanish_setup(u32 row)
+{
+    g_Player.controlling_clone = 1;
+    g_Entity = g_Player;
+    g_Entity.active = 1;
+    g_Entity.on_screen = 1;
+    g_Entity.animation_step.packed = 2u << 24 | (u32)proto_clone_vanish_rows[row].arg << 8;
+}
+static u32 proto_clone_vanish(u32 row)
+{
+    proto_player_extra = proto_clone_extra;
+    return proto_player_case(2, row, proto_clone_vanish_rows, proto_clone_vanish_expected, proto_clone_vanish_setup);
+}
+#define PROTO_CLONE_VANISH_CASES COUNT(proto_clone_vanish_rows)
+
+#include "support/proto_object_fixture.h"
+extern u32 saturn_frame_counter;
+void soul_body_main(struct WeaponObj*);
+#define SB_W(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoPoke proto_soul_main_base[] = {
+    SB_W(id, 3),
+    SB_W(state, 1),
+    SB_W(on_screen, 1),
+};
+static const struct ProtoObjectRow proto_soul_main_rows[] = {
+    { PP_CALL(soul_body_main), { SB_W(unk5, 0), SB_W(ext.weapon_3.offset, 0x10), SB_W(unk50, 0x1234), SB_W(ext.weapon_3.unk91, 3), PP(unk15, 0) } },
+};
+#undef SB_W
+static const u32 proto_soul_main_expected[][8] = {
+#include "weapon_03_soul_body_main_proto_expected.inc"
+};
+static void proto_soul_main_setup(void* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    saturn_frame_counter = 0;
+}
+static u32 proto_soul_main(u32 row)
+{
+    return proto_object_case_at(3, row, proto_soul_main_rows, proto_soul_main_expected, proto_soul_main_base,
+        COUNT(proto_soul_main_base), NULL, proto_soul_main_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), 0);
+}
+#define PROTO_SOUL_MAIN_CASES COUNT(proto_soul_main_rows)
+
+void soul_body_init(struct WeaponObj*);
+#define SB_W(field, value) PS(struct WeaponObj, field, value)
+static const struct ProtoPoke proto_soul_init_base[] = { SB_W(id, 3), SB_W(state, 0) };
+static const struct ProtoObjectRow proto_soul_init_rows[] = {
+    { PP_CALL(soul_body_init), { SB_W(unk5, 2), SB_W(ext.weapon_3.offset, 0x10), SB_W(ext.weapon_3.unk91, 3), SB_W(x_pos.i.hi, 0x10), SB_W(y_pos.i.hi, 0x10), PP(unk15, 0) } },
+};
+#undef SB_W
+static const u32 proto_soul_init_expected[][8] = {
+#include "weapon_03_soul_body_init_proto_expected.inc"
+};
+static u32 proto_soul_init(u32 row)
+{
+    return proto_object_case_at(4, row, proto_soul_init_rows, proto_soul_init_expected, proto_soul_init_base,
+        COUNT(proto_soul_init_base), NULL, NULL, &weapon_objects[COUNT(weapon_objects) - 1],
+        sizeof(struct WeaponObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_SOUL_INIT_CASES COUNT(proto_soul_init_rows)
+#else
+#define PROTO_CLONE_VANISH_CASES 0
+#define PROTO_SOUL_MAIN_CASES 0
+#define PROTO_SOUL_INIT_CASES 0
+#endif
 static u32 soul_paths(u32 index);
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_soul_clone", 0, 0, PROTO_CLONE_CASES, proto_clone },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_soul_clone_vanish", 0, 0, PROTO_CLONE_VANISH_CASES, proto_clone_vanish },
+    { "proto_soul_body_main", 0, 0, PROTO_SOUL_MAIN_CASES, proto_soul_main },
+    { "proto_soul_body_init", 0, 0, PROTO_SOUL_INIT_CASES, proto_soul_init },
+#endif
     { "soul_paths", 0, 0, 7, soul_paths },
 #ifndef MMX4_SATURN
     { "clone_cancel_guards", 0, 0, 6, test_clone_cancel_guards },
@@ -441,7 +584,7 @@ const struct CTestGroup c_test_groups[] = {
     { "soul_clone_context", NULL, soul_clone_context_cases_expected, COUNT(soul_clone_context_cases_expected), soul_clone_context_cases_row },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = CLONE_GROUP_CASES + COUNT(soul_body_cancellation_dispatch_cases_expected) + COUNT(soul_clone_context_cases_expected) + 7;
+const u32 c_test_count = PROTO_CLONE_CASES + PROTO_CLONE_VANISH_CASES + PROTO_SOUL_MAIN_CASES + PROTO_SOUL_INIT_CASES + CLONE_GROUP_CASES + COUNT(soul_body_cancellation_dispatch_cases_expected) + COUNT(soul_clone_context_cases_expected) + 7;
 
 #include "weapon_resources.h"
 void soul_body_main(struct WeaponObj*);

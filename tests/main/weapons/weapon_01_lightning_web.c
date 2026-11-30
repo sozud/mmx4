@@ -397,8 +397,112 @@ static u32 run(u32 row)
     return c_test_observe(0, row, &hash, &expected[row], 1);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void lightning_web_init(struct WeaponObj*);
+void lightning_web_charged_hold(struct WeaponObj*);
+void lightning_web_charged_fade(struct WeaponObj*);
+#define LW(field, value) PS(struct WeaponObj, field, value)
+#define LW_HOLD LW(animation_step.packed, 2u << 24 | 1u << 8)
+static const struct ProtoPoke proto_web_base[] = { LW(id, 1), PP(unk15, 0) };
+static const struct ProtoObjectRow proto_web_rows[] = {
+    { PP_CALL(lightning_web_init), { PP(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(lightning_web_charged_hold), { LW(id, 10), LW(state, 2), LW(unk5, 2), LW_HOLD, LW(ext.weapon_10.timer, 0) } },
+    { PP_CALL(lightning_web_charged_hold), { LW(id, 10), LW(state, 2), LW(unk5, 2), LW_HOLD, LW(ext.weapon_10.timer, 5) } },
+    { PP_CALL(lightning_web_charged_fade), { LW(id, 10), LW(state, 2), LW(unk5, 3), LW_HOLD, LW(ext.weapon_10.timer, 0) } },
+    { PP_CALL(lightning_web_charged_fade), { LW(id, 10), LW(state, 2), LW(unk5, 3), LW_HOLD, LW(ext.weapon_10.timer, 5) } },
+};
+static const u32 proto_web_expected[][8] = {
+#include "weapon_01_lightning_web_proto_expected.inc"
+};
+static void proto_web_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    (void)row;
+    self->animation_table = D_8011C070;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->unk50 = (const u8*)lightning_web_charged_net_box;
+}
+static u32 proto_web(u32 row)
+{
+    return proto_object_case_at(1, row, proto_web_rows, proto_web_expected, proto_web_base, COUNT(proto_web_base), NULL,
+        proto_web_setup, &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_WEB_CASES COUNT(proto_web_rows)
+
+void lightning_web_fly(struct WeaponObj*);
+void lightning_web_main(struct WeaponObj*);
+extern struct Unk_unk68 lightning_web_terrain_box[];
+static const struct ProtoObjectRow proto_web_flight_rows[] = {
+    { PP_CALL(lightning_web_fly), { LW(ext.weapon_1.timer, 1) } },
+    { (void (*)(void))lightning_web_main, PP_VOID, 0x400, { LW(state, 2) } },
+    { PP_CALL(lightning_web_update),
+        { LW(state, 4), LW(unk5, 1), LW_HOLD, LW(unk75, 1), LW(unk72, 0), LW(unk76, 0), PP(weapon, 1), PP(input_locked, 0),
+            PP(unk71, 0) } },
+};
+static const u32 proto_web_flight_expected[][8] = {
+#include "weapon_01_lightning_web_flight_proto_expected.inc"
+};
+static void proto_web_flight_setup(void* object, u32 row)
+{
+    struct WeaponObj* self = object;
+    const struct Unk_unk68* net;
+    const struct Unk_unk68* player;
+    self->x_pos.val += proto_web_flight_rows[row].arg << 16;
+    if (proto_web_flight_rows[row].routine != (void (*)(void))lightning_web_update)
+        return;
+    self->unk68 = lightning_web_terrain_box;
+    net = self->unk68;
+    player = g_Player.unk68;
+    self->x_pos.val = g_Player.x_pos.val + ((s32)player->unk0 - net->unk0) * 0x10000;
+    self->y_pos.val = g_Player.y_pos.val + ((s32)player->unk1 - net->unk1 - net->unk3 - player->unk3) * 0x10000;
+}
+static u32 proto_web_flight(u32 row)
+{
+    return proto_object_case_at(2, row, proto_web_flight_rows, proto_web_flight_expected, proto_web_base,
+        COUNT(proto_web_base), (void (*)(void*))lightning_web_init, proto_web_flight_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_WEB_FLIGHT_CASES COUNT(proto_web_flight_rows)
+
+void lightning_web_charged_main(struct WeaponObj*);
+void lightning_web_charged_part_main(struct WeaponObj*);
+static const struct ProtoObjectRow proto_web_charged_rows[] = {
+    { PP_CALL(lightning_web_charged_main),
+        { LW(id, 10), LW(state, 2), LW(unk2, 2), LW(unk5, 2), LW_HOLD, LW(ext.weapon_10.timer, 5) } },
+    { PP_CALL(lightning_web_charged_part_main),
+        { LW(id, 10), LW(state, 2), LW(unk2, 2), LW(unk5, 2), LW_HOLD, LW(ext.weapon_10.timer, 5),
+            LW(x_vel.val, 0x10000), LW(y_vel.val, -0x10000) } },
+};
+static const u32 proto_web_charged_expected[][8] = {
+#include "weapon_01_lightning_web_charged_main_proto_expected.inc"
+};
+static u32 proto_web_charged(u32 row)
+{
+    return proto_object_case_at(3, row, proto_web_charged_rows, proto_web_charged_expected, proto_web_base,
+        COUNT(proto_web_base), NULL, proto_web_setup,
+        &weapon_objects[COUNT(weapon_objects) - 1], sizeof(struct WeaponObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_WEB_CHARGED_CASES COUNT(proto_web_charged_rows)
+#undef LW_HOLD
+#undef LW
+#else
+#define PROTO_WEB_CASES 0
+#define PROTO_WEB_FLIGHT_CASES 0
+#define PROTO_WEB_CHARGED_CASES 0
+#endif
+
 static u32 web_paths(u32 index);
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_lightning_web", 0, 0, PROTO_WEB_CASES, proto_web },
+    { "proto_lightning_web_flight", 0, 0, PROTO_WEB_FLIGHT_CASES, proto_web_flight },
+    { "proto_lightning_web_charged_main", 0, 0, PROTO_WEB_CHARGED_CASES, proto_web_charged },
+#endif
     { "web_paths", 0, 0, 21, web_paths },
     { "lightning_web_charged_init_states", 0, 0, COUNT(lightning_web_charged_init_states_cases), test_lightning_web_charged_init_states },
     { "lightning_web_part_animation_reset", NULL, lightning_web_part_animation_reset_cases_expected, COUNT(lightning_web_part_animation_reset_cases_expected), part_case },
@@ -412,7 +516,7 @@ const struct CTestGroup c_test_groups[] = {
     { "charged_part_entry_angles", NULL, NULL, 10, run },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(lightning_web_charged_init_states_cases) + COUNT(lightning_web_part_animation_reset_cases_expected) + 2 + 2 + 2 + 2 + COUNT(lightning_web_charged_dispatch_cases) + COUNT(charged_vanish_ending_cases) + 60 + 10 + 21;
+const u32 c_test_count = PROTO_WEB_CASES + PROTO_WEB_FLIGHT_CASES + PROTO_WEB_CHARGED_CASES + COUNT(lightning_web_charged_init_states_cases) + COUNT(lightning_web_part_animation_reset_cases_expected) + 2 + 2 + 2 + 2 + COUNT(lightning_web_charged_dispatch_cases) + COUNT(charged_vanish_ending_cases) + 60 + 10 + 21;
 
 #include "support/player_gfx_archive.h"
 void lightning_web_init(struct WeaponObj*);

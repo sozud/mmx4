@@ -1210,7 +1210,39 @@ static u32 df2_run(u32 row)
     return state_run(df2_cases[row], row, &df2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define DF_SQUEEZE(count) PO_STEP(2, 1, 1), PO(unk7E, 5), PO(ext.main_10.struggle, 0), PO(ext.main_10.timer, count)
+static const struct ProtoPoke proto_squeeze_base[] = { PO(id, 10) };
+static const struct ProtoObjectRow proto_squeeze_rows[] = {
+    { PP_CALL(dragonfly_carry_squeeze), { DF_SQUEEZE(5) } },
+};
+#undef DF_SQUEEZE
+static const u32 proto_squeeze_expected[][8] = {
+#include "main_10_dragonfly_squeeze_proto_expected.inc"
+};
+static void proto_squeeze_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_squeeze(u32 row)
+{
+    return proto_object_case_at(2, row, proto_squeeze_rows, proto_squeeze_expected, proto_squeeze_base,
+        COUNT(proto_squeeze_base), (void (*)(void*))dragonfly_init, proto_squeeze_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_SQUEEZE_CASES COUNT(proto_squeeze_rows)
+#else
+#define PROTO_SQUEEZE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_dragonfly_squeeze", 0, 0, PROTO_SQUEEZE_CASES, proto_squeeze },
+#endif
     { "dragonfly_branch_steps", 0, 0, COUNT(df2_cases), df2_run },
     { "dragonfly_misc", 0, 0, COUNT(dragonfly_misc_cases), test_dragonfly_misc },
     { "dragonfly_carry_cardinal_motion", NULL, dragonfly_carry_cardinal_motion_cases_expected, COUNT(dragonfly_carry_cardinal_motion_cases_expected), carry_case },
@@ -1226,4 +1258,4 @@ const struct CTestGroup c_test_groups[] = {
     { "dragonfly_close_boundaries", 0, 0, 38, test_close },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(df2_cases) + COUNT(dragonfly_misc_cases) + COUNT(dragonfly_carry_cardinal_motion_cases_expected) + 2 + 3 + 2 + 3 + 1 + 4 + 45 + 90 + 30 + 38;
+const u32 c_test_count = PROTO_SQUEEZE_CASES + COUNT(df2_cases) + COUNT(dragonfly_misc_cases) + COUNT(dragonfly_carry_cardinal_motion_cases_expected) + 2 + 3 + 2 + 3 + 1 + 4 + 45 + 90 + 30 + 38;

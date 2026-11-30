@@ -69,11 +69,114 @@ static const u32 freeze_blast_finish_cases_expected[] = { 0x100u, 0x10001u };
 #define FREEZE_FINISH_CASES 0
 #endif
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void func_800B91E0(struct EffectObj*);
+extern u16 g_FilterAmountG;
+#define FB(field, value) PS(struct EffectObj, field, value)
+#define FB_FLASH(red) (void (*)(void))(func_800B91E0), PP_VOID, (red)
+static const struct ProtoPoke proto_flash_base[] = { FB(id, 17), FB(state, 1), FB(unk2, 0) };
+static const struct ProtoObjectRow proto_flash_rows[] = {
+    { FB_FLASH(30), { FB(ext.effect_17.phase, 0), FB(ext.effect_17.timer, 2) } },
+    { FB_FLASH(0), { FB(ext.effect_17.phase, 0), FB(ext.effect_17.timer, 2) } },
+    { FB_FLASH(0), { FB(ext.effect_17.phase, 0), FB(ext.effect_17.timer, 1) } },
+};
+#undef FB
+#undef FB_FLASH
+static const u32 proto_flash_expected[][8] = {
+#include "effect_17_freeze_blast_flash_proto_expected.inc"
+};
+static void proto_flash_setup(void* object, u32 row)
+{
+    (void)object;
+    g_FilterAmountR = (u16)proto_flash_rows[row].arg;
+    g_FilterAmountG = 0;
+    g_FilterAmountB = 0;
+    need_palette_load = 0;
+}
+static u32 proto_flash_filters(u32 result)
+{
+    result = proto_hash(result, &g_FilterAmountR, sizeof(g_FilterAmountR));
+    result = proto_hash(result, &g_FilterAmountG, sizeof(g_FilterAmountG));
+    result = proto_hash(result, &g_FilterAmountB, sizeof(g_FilterAmountB));
+    return proto_hash(result, &need_palette_load, sizeof(need_palette_load));
+}
+static u32 proto_flash(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_flash_filters;
+    seen = proto_object_case_at(1, row, proto_flash_rows, proto_flash_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, proto_flash_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_FLASH_CASES COUNT(proto_flash_rows)
+
+#ifdef VERSION_SATURN_PROTO
+void func_800B9354(struct EffectObj*);
+static const struct ProtoObjectRow proto_tiles_rows[] = {
+    { (void (*)(void))func_800B9354, PP_VOID, 0, { PS(struct EffectObj, unk2, 1) } },
+};
+static const u32 proto_tiles_expected[][8] = {
+#include "effect_17_freeze_blast_tiles_proto_expected.inc"
+};
+static u32 proto_tiles_layout(u32 result)
+{
+    u32 size = layout_size * 3u;
+    return proto_hash(result, D_80141BE8, size < 0x1000 ? size : 0x1000);
+}
+static u32 proto_freeze_tiles(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_tiles_layout;
+    seen = proto_object_case_at(2, row, proto_tiles_rows, proto_tiles_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, NULL, &effect_objects[COUNT(effect_objects) - 1],
+        sizeof(struct EffectObj), COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_TILES_CASES COUNT(proto_tiles_rows)
+
+void func_8009E058_demo(struct EffectObj*);
+static const struct ProtoObjectRow proto_end_rows[] = {
+    { (void (*)(void))func_8009E058_demo, PP_VOID, 0,
+        { PS(struct EffectObj, state, 2), PS(struct EffectObj, unk2, 0), PP_ENG(unk10, 1), PP_ENG(unk11, 2),
+            PP_ENG(unk12, 3), PP_ENG(unk13, 4), PO_SEED(1) } },
+};
+static const u32 proto_end_expected[][8] = {
+#include "effect_17_freeze_blast_end_proto_expected.inc"
+};
+static u32 proto_freeze_end(u32 row)
+{
+    return proto_object_case_at(3, row, proto_end_rows, proto_end_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, NULL, &effect_objects[COUNT(effect_objects) - 1],
+        sizeof(struct EffectObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_END_CASES COUNT(proto_end_rows)
+#else
+#define PROTO_TILES_CASES 0
+#define PROTO_END_CASES 0
+#endif
+#else
+#define PROTO_FLASH_CASES 0
+#define PROTO_TILES_CASES 0
+#define PROTO_END_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_freeze_blast_flash", 0, 0, PROTO_FLASH_CASES, proto_flash },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_freeze_blast_tiles", 0, 0, PROTO_TILES_CASES, proto_freeze_tiles },
+    { "proto_freeze_blast_end", 0, 0, PROTO_END_CASES, proto_freeze_end },
+#endif
 #ifndef VERSION_DEMO
     { "freeze_blast_finish", freeze_blast_finish_cases, freeze_blast_finish_cases_expected, COUNT(freeze_blast_finish_cases), 0 },
 #endif
     { "first_group_into_four_free_slots", NULL, NULL, 1, spawn },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + FREEZE_FINISH_CASES;
+const u32 c_test_count = PROTO_FLASH_CASES + PROTO_TILES_CASES + PROTO_END_CASES + 1 + FREEZE_FINISH_CASES;

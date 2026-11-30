@@ -108,9 +108,33 @@ static const CTestCase title_facet_steps_cases[] = {
 };
 static const u32 title_facet_steps_cases_expected[] = { 0x3C01u, 0x0502u, 0x0102u, 0x0003u, 0x0B130003u, 0x0003u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void title_facet_finish(struct QuadObj*);
+static const struct ProtoPoke proto_facet_base[] = { PS(struct QuadObj, id, 0x0C), PS(struct QuadObj, state, 2) };
+static const struct ProtoObjectRow proto_facet_rows[] = {
+    { PP_CALL(title_facet_finish), { PS(struct QuadObj, unk2, 0), PS(struct QuadObj, ext.unk_ext.unk38, 1) } },
+};
+static const u32 proto_facet_expected[][8] = {
+#include "quad_12_title_facet_finish_proto_expected.inc"
+};
+static u32 proto_facet(u32 row)
+{
+    return proto_object_case_at(1, row, proto_facet_rows, proto_facet_expected, proto_facet_base,
+        COUNT(proto_facet_base), NULL, NULL, &g_QuadObjects[COUNT(g_QuadObjects) - 1],
+        sizeof(struct QuadObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FACET_CASES COUNT(proto_facet_rows)
+#else
+#define PROTO_FACET_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_title_facet_finish", 0, 0, PROTO_FACET_CASES, proto_facet },
+#endif
     { "title_facet_init_states", 0, 0, COUNT(title_facet_init_states_cases), test_title_facet_init_states },
     { "title_facet_steps", title_facet_steps_cases, title_facet_steps_cases_expected, COUNT(title_facet_steps_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(title_facet_init_states_cases) + COUNT(title_facet_steps_cases);
+const u32 c_test_count = PROTO_FACET_CASES + COUNT(title_facet_init_states_cases) + COUNT(title_facet_steps_cases);

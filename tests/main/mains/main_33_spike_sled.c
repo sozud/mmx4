@@ -1329,7 +1329,66 @@ static u32 test_spike_sled_tiles(u32 row)
     return state_run(spike_sled_tiles_cases[row], row, &spike_sled_tiles_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_sled_defeat_base[] = {
+    PO(id, 33),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_sled_defeat_rows[] = {
+    { PP_CALL(func_8005D4E0), { PO(unk5, 0), PO(unk7C, 1), PO(ext.main_33.unk80, 1) } },
+};
+static const u32 proto_sled_defeat_expected[][8] = {
+#include "main_33_spike_sled_defeat_proto_expected.inc"
+};
+static u32 proto_sled_defeat(u32 row)
+{
+    return proto_object_case(1, row, proto_sled_defeat_rows, proto_sled_defeat_expected, proto_sled_defeat_base,
+        COUNT(proto_sled_defeat_base), NULL, NULL);
+}
+#ifdef VERSION_SATURN_PROTO
+void spike_sled_init(struct MainObj* self);
+void spike_sled_run(struct MainObj* self);
+void spike_sled_patrol_drive(struct MainObj* self);
+void func_8005E298(struct MainObj* self);
+static const struct ProtoObjectRow proto_sled_steps_rows[] = {
+    { PP_CALL(spike_sled_run), { PO(ext.main_33.intro_active, 0), PO(hp, 1), PO(unk5, 2), PO(unk6, 0) }, PO_HIT },
+    { PP_CALL(spike_sled_patrol_drive),
+        { PO(unk15, PLAYER_FACING_RIGHT), PO(unk5, 2), PO(unk6, 1), PO(x_pos.i.hi, 0x1330), PO(x_speed, 0) } },
+    { PP_CALL(func_8005E298), { PO(unk5, 5), PO(unk6, 2), PO(unk7E, 1), PO(ext.main_33.variant, 2) } },
+};
+static const u32 proto_sled_steps_expected[][8] = {
+#include "main_33_spike_sled_steps_proto_expected.inc"
+};
+static void proto_sled_steps_setup(struct MainObj* self, u32 row)
+{
+    (void)self;
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+}
+static u32 proto_sled_steps(u32 row)
+{
+    return proto_object_case_at(2, row, proto_sled_steps_rows, proto_sled_steps_expected, proto_sled_defeat_base,
+        COUNT(proto_sled_defeat_base), (void (*)(void*))spike_sled_init,
+        (void (*)(void*, u32))proto_sled_steps_setup, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_SLED_DEFEAT_CASES (COUNT(proto_sled_defeat_rows) + COUNT(proto_sled_steps_rows))
+#else
+#define PROTO_SLED_DEFEAT_CASES COUNT(proto_sled_defeat_rows)
+#endif
+#else
+#define PROTO_SLED_DEFEAT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_spike_sled_defeat", 0, 0, COUNT(proto_sled_defeat_rows), proto_sled_defeat },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_spike_sled_steps", 0, 0, COUNT(proto_sled_steps_rows), proto_sled_steps },
+#endif
     { "spike_sled_states", 0, 0, COUNT(spike_sled_states_cases), test_spike_sled_states },
     { "spike_sled_intro_turn_animation", NULL, spike_sled_intro_turn_animation_cases_expected, COUNT(spike_sled_intro_turn_animation_cases_expected), turn_case },
     { "spike_sled_patrol_context", NULL, spike_sled_patrol_context_cases_expected, COUNT(spike_sled_patrol_context_cases_expected), spike_sled_patrol_context_cases_row },
@@ -1342,4 +1401,4 @@ const struct CTestGroup c_test_groups[] = {
     { "spike_sled_tiles", 0, 0, COUNT(spike_sled_tiles_cases), test_spike_sled_tiles },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(spike_sled_states_cases) + COUNT(spike_sled_intro_turn_animation_cases_expected) + COUNT(spike_sled_patrol_context_cases_expected) + COUNT(spike_sled_selection_cases_expected) + 3 + 2 + 3 + 1 + 1 + COUNT(spike_sled_tiles_cases);
+const u32 c_test_count = PROTO_SLED_DEFEAT_CASES + COUNT(spike_sled_states_cases) + COUNT(spike_sled_intro_turn_animation_cases_expected) + COUNT(spike_sled_patrol_context_cases_expected) + COUNT(spike_sled_selection_cases_expected) + 3 + 2 + 3 + 1 + 1 + COUNT(spike_sled_tiles_cases);

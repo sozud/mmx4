@@ -321,7 +321,11 @@ void func_8006D3DC(struct MainObj* arg0);
 void func_8006DD44(struct MainObj* arg0);
 void func_8006E450(struct MainObj* arg0);
 extern struct Unk_unk68 D_8010020C;
+#ifdef VERSION_SATURN_PROTO
+extern u8 slash_beast_pattern_steps[8][4];
+#else
 extern u8 slash_beast_pattern_steps[9][4];
+#endif
 static void main54_spawn_shot(struct MainObj* arg0, s8 subtype)
 {
     struct ShotObj* shot = find_free_shot_obj();
@@ -427,7 +431,7 @@ void func_8006BD1C(struct MainObj* arg0)
     if (flash == 0) {
         if (hit < 0) {
             func_8006E920(arg0, TILE_ATTR_VALUE(0x38));
-            g_Player.spike_immune = 1;
+            SPIKE_IMMUNE_SET(g_Player, 1);
             arg0->state = 2;
             arg0->unk5 = 0;
             return;
@@ -738,26 +742,31 @@ void func_8006C6AC(struct MainObj* arg0)
         slash_beast_pick_pattern(arg0);
     switch (*arg0->ext.main_54.pattern) {
     case 0:
+#ifndef VERSION_DEMO
         if ((get_random() & 7) == 0) {
             main54_face_anim(arg0, 8);
             next = 2;
             goto set_state;
         }
+#endif
         main54_face_anim(arg0, 0xB);
         arg0->unk7C = 0x3C;
         arg0->unk6 = 1;
         return;
     case 1:
+#ifndef VERSION_DEMO
         if ((get_random() & 7) == 0) {
             main54_face_anim(arg0, 8);
             next = 2;
-        } else if (main54_player_dx(arg0) < 0x70) {
+        } else
+#endif
+            if (main54_player_dx(arg0) < 0x70) {
             if (M54_81(arg0) != 0) {
                 set_animation(arg0, 0x26);
                 next = 0xB;
             } else {
                 main54_face_anim(arg0, 0xC);
-                arg0->unk7C = 0x24;
+                arg0->unk7C = DEMO_ALT(0x24, 0x30);
                 arg0->unk7E = 2;
                 next = 6;
             }
@@ -768,13 +777,17 @@ void func_8006C6AC(struct MainObj* arg0)
         }
         break;
     case 2:
+#ifdef VERSION_DEMO
+        if (main54_player_dx(arg0) < 0x70) {
+#else
         if (main54_player_dx(arg0) < 0x70 && (get_random() & 7) != 0) {
+#endif
             if (M54_81(arg0) != 0) {
                 set_animation(arg0, 0x26);
                 next = 0xB;
             } else {
                 main54_face_anim(arg0, 0xC);
-                arg0->unk7C = 0x24;
+                arg0->unk7C = DEMO_ALT(0x24, 0x30);
                 arg0->unk7E = 2;
                 next = 6;
             }
@@ -789,7 +802,7 @@ void func_8006C6AC(struct MainObj* arg0)
         break;
     case 4:
         main54_face_anim(arg0, 0xC);
-        arg0->unk7C = 0x24;
+        arg0->unk7C = DEMO_ALT(0x24, 0x30);
         arg0->unk7E = 2;
         next = 6;
         break;
@@ -1278,7 +1291,9 @@ void func_8006D3DC(struct MainObj* arg0)
         animate_object(ANIMATED_OBJECT(arg0));
         return;
     }
+#ifndef VERSION_SATURN_PROTO
     arg0->x_accel = 0;
+#endif
     if (M54_84(arg0) == 0) {
         set_animation(arg0, 2);
         target = arg0->x_pos.val;
@@ -1414,7 +1429,7 @@ void slash_beast_grab_check(struct MainObj* self)
     self->unk16 = 1;
     self->unk7C = 0x30;
 #ifdef VERSION_DEMO
-    func_8001540C(2, 0x83, self);
+    func_8001540C(2, SATURN_SOUND(0x83, 0x54), self);
 #endif
     self->unk6 = 1;
 }
@@ -1776,7 +1791,7 @@ void slash_beast_intro_fill_health(struct MainObj* self)
         }
 
         if (--self->unk7E == 0) {
-            func_8001540C(0, DEMO_ALT(SATURN_SOUND(0xE, 0x14), 0xF), 0);
+            func_8001540C(0, DEMO_ALT(SATURN_SOUND(0xE, 0x14), SATURN_SOUND(0xF, 0x14)), 0);
             self->unk7E = 3;
         }
 
@@ -1951,7 +1966,7 @@ void slash_beast_high_leap_recover(struct MainObj* self)
 }
 
 // slash_beast_set_floor_palette
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
 void func_8006E920(struct MainObj* arg0, u32 value)
 {
     s32 start = 0;
@@ -2004,9 +2019,15 @@ void func_8006E920(struct MainObj* arg0, u32 value)
         end = 4;
     }
     for (i = start; i < end; i++) {
+#ifdef MMX4_SATURN
+        attrs = SATURN_TILE_ATTRS;
+        attrs[D_801005B8[i]] &= 0xFFFFFF;
+        attrs[D_801005B8[i]] |= value;
+#else
         attrs = SP_BG_TILE_ATTRS;
         attrs[D_801005B8[i]] &= ~0xFF;
         attrs[D_801005B8[i]] |= value;
+#endif
     }
 }
 #else
@@ -2145,27 +2166,40 @@ struct Unk_unk68 D_80100248 = { -15, -71, 48, 96 };
 
 struct Unk_unk68 D_8010024C = { 0, 0, 28, 26 };
 
-u8 slash_beast_pattern_steps[1][4] = {
+#ifdef VERSION_SATURN_PROTO
+u8 slash_beast_pattern_steps[8][4] = {
     { 0, 1, 1, 0xFF },
+    { 0, 7, 2, 0xFF },
+    { 0, 3, 4, 0xFF },
+    { 0, 7, 2, 0xFF },
+    { 5, 3, 4, 6 },
+    { 0xFF, 0, 7, 2 },
+    { 2, 0xFF, 5, 6 },
+    { 6, 0xFF, 0xFF, 0xFF },
 };
+#else
+u8 slash_beast_pattern_steps[9][4] = {
+    { 0, 1, 1, 0xFF },
+    { 0, 7, 2, 0xFF },
+    { 0, 3, 4, 0xFF },
+    { 0, 7, 2, 0xFF },
+    { 5, 3, 4, 6 },
+    { 0xFF, 0, 0, 0 },
+    { 0, 7, 2, 2 },
+    { 0xFF, 0, 0, 0 },
+    { 5, 6, 6, 0xFF },
+};
+#endif
 
-u8 D_800D3A90_demo[4] = { 0, 7, 2, 0xFF };
+u8* D_800D3AB0_demo[4] = { slash_beast_pattern_steps[0], slash_beast_pattern_steps[1], NULL, NULL };
 
-u8 D_800D3A94_demo[4] = { 0, 3, 4, 0xFF };
+u8* D_800D3AC0_demo[4] = { slash_beast_pattern_steps[2], slash_beast_pattern_steps[3], NULL, NULL };
 
-u8 D_800D3A98_demo[4] = { 0, 7, 2, 0xFF };
-
-u8 D_800D3A9C_demo[8] = { 5, 3, 4, 6, 0xFF, 0, 0, 0 };
-
-u8 D_800D3AA4_demo[8] = { 0, 7, 2, 2, 0xFF, 0, 0, 0 };
-
-u8 D_800D3AAC_demo[4] = { 5, 6, 6, 0xFF };
-
-u8* D_800D3AB0_demo[4] = { slash_beast_pattern_steps, D_800D3A90_demo, NULL, NULL };
-
-u8* D_800D3AC0_demo[4] = { D_800D3A94_demo, D_800D3A98_demo, NULL, NULL };
-
-u8* D_800D3AD0_demo[4] = { D_800D3A9C_demo, D_800D3AA4_demo, D_800D3AAC_demo, NULL };
+#ifdef VERSION_SATURN_PROTO
+u8* D_800D3AD0_demo[4] = { slash_beast_pattern_steps[4], &slash_beast_pattern_steps[5][1], &slash_beast_pattern_steps[6][2], NULL };
+#else
+u8* D_800D3AD0_demo[4] = { slash_beast_pattern_steps[4], slash_beast_pattern_steps[6], slash_beast_pattern_steps[8], NULL };
+#endif
 
 u8** slash_beast_patterns[3] = { D_800D3AB0_demo, D_800D3AC0_demo, D_800D3AD0_demo };
 
@@ -2181,140 +2215,68 @@ union AnimationStep D_800D3AF8_demo[1] = { { 1,
     0,
     0x00 } };
 
-union AnimationStep D_800D3AFC_demo[6] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x01 }, { 4, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1,
-                                              1,
-                                              0,
-                                              0x00 } };
+union AnimationStep D_800D3AFC_demo[6] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x01 }, { 4, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
-union AnimationStep D_800D3B14_demo[12] = { { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 2, 1, 0x05 }, { 2,
-                                               1,
-                                               -1,
-                                               0x06 } };
+union AnimationStep D_800D3B14_demo[12] = { { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 0, 1, 0x03 }, { 2, 0, 1, 0x04 }, { 2, 2, 1, 0x05 }, { 2, 1, -1, 0x06 } };
 
-union AnimationStep D_800D3B44_demo[6] = { { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 12, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1,
-                                              1,
-                                              0,
-                                              0x00 } };
+union AnimationStep D_800D3B44_demo[6] = { { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 12, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
-union AnimationStep D_800D3B5C_demo[2] = { { 2, 0, 1, 0x07 }, { 2,
-                                              1,
-                                              -1,
-                                              0x08 } };
+union AnimationStep D_800D3B5C_demo[2] = { { 2, 0, 1, 0x07 }, { 2, 1, -1, 0x08 } };
 
-union AnimationStep D_800D3B64_demo[2] = { { 19, 0, 1, 0x09 }, { 1,
-                                              1,
-                                              0,
-                                              0x09 } };
+union AnimationStep D_800D3B64_demo[2] = { { 19, 0, 1, 0x09 }, { 1, 1, 0, 0x09 } };
 
-union AnimationStep D_800D3B6C_demo[6] = { { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 28, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1,
-                                              1,
-                                              0,
-                                              0x00 } };
+union AnimationStep D_800D3B6C_demo[6] = { { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 28, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
 union AnimationStep D_800D3B84_demo[1] = { { 1,
     1,
     0,
     0x0A } };
 
-union AnimationStep D_800D3B88_demo[6] = { { 2, 0, 1, 0x01 }, { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 2, 2, 1, 0x1F }, { 23, 0, 1, 0x20 }, { 1,
-                                              1,
-                                              0,
-                                              0x20 } };
+union AnimationStep D_800D3B88_demo[6] = { { 2, 0, 1, 0x01 }, { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 2, 2, 1, 0x1F }, { 23, 0, 1, 0x20 }, { 1, 1, 0, 0x20 } };
 
-union AnimationStep D_800D3BA0_demo[16] = { { 2, 0, 1, 0x1F }, { 2, 0, 1, 0x21 }, { 2, 4, 1, 0x22 }, { 2, 0, 1, 0x23 }, { 1, 2, 1, 0x24 }, { 1, 3, 1, 0x25 }, { 1, 5, 1, 0x26 }, { 1, 0, 1, 0x27 }, { 2, 0, 1, 0x28 }, { 10, 0, 1, 0x27 }, { 2, 0, 1, 0x28 }, { 2, 0, 1, 0x29 }, { 2, 6, 1, 0x2A }, { 2, 7, 1, 0x2C }, { 1, 0, 1, 0x2B }, { 1,
-                                               1,
-                                               0,
-                                               0x2B } };
+union AnimationStep D_800D3BA0_demo[16] = { { 2, 0, 1, 0x1F }, { 2, 0, 1, 0x21 }, { 2, 4, 1, 0x22 }, { 2, 0, 1, 0x23 }, { 1, 2, 1, 0x24 }, { 1, 3, 1, 0x25 }, { 1, 5, 1, 0x26 }, { 1, 0, 1, 0x27 }, { 2, 0, 1, 0x28 }, { 10, 0, 1, 0x27 }, { 2, 0, 1, 0x28 }, { 2, 0, 1, 0x29 }, { 2, 6, 1, 0x2A }, { 2, 7, 1, 0x2C }, { 1, 0, 1, 0x2B }, { 1, 1, 0, 0x2B } };
 
-union AnimationStep D_800D3BE0_demo[5] = { { 2, 0, 1, 0x01 }, { 30, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1,
-                                              1,
-                                              0,
-                                              0x00 } };
+union AnimationStep D_800D3BE0_demo[5] = { { 2, 0, 1, 0x01 }, { 30, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
-union AnimationStep D_800D3BF4_demo[8] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x1A }, { 1, 2, 1, 0x1B }, { 7, 0, 1, 0x1B }, { 2, 0, 1, 0x1A }, { 2, 0, 1, 0x00 }, { 1, 0, 1, 0x17 }, { 1,
-                                              1,
-                                              -1,
-                                              0x18 } };
+union AnimationStep D_800D3BF4_demo[8] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x1A }, { 1, 2, 1, 0x1B }, { 7, 0, 1, 0x1B }, { 2, 0, 1, 0x1A }, { 2, 0, 1, 0x00 }, { 1, 0, 1, 0x17 }, { 1, 1, -1, 0x18 } };
 
-union AnimationStep D_800D3C14_demo[5] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x0B }, { 1, 0, 1, 0x0D }, { 1,
-                                              1,
-                                              -2,
-                                              0x0C } };
+union AnimationStep D_800D3C14_demo[5] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x0B }, { 1, 0, 1, 0x0D }, { 1, 1, -2, 0x0C } };
 
-union AnimationStep D_800D3C28_demo[3] = { { 1, 0, 1, 0x02 }, { 1, 0, 1, 0x0E }, { 1,
-                                              1,
-                                              0,
-                                              0x09 } };
+union AnimationStep D_800D3C28_demo[3] = { { 1, 0, 1, 0x02 }, { 1, 0, 1, 0x0E }, { 1, 1, 0, 0x09 } };
 
-union AnimationStep D_800D3C34_demo[3] = { { 1, 0, 1, 0x0F }, { 1, 0, 1, 0x10 }, { 1,
-                                              1,
-                                              -2,
-                                              0x11 } };
+union AnimationStep D_800D3C34_demo[3] = { { 1, 0, 1, 0x0F }, { 1, 0, 1, 0x10 }, { 1, 1, -2, 0x11 } };
 
-union AnimationStep D_800D3C40_demo[7] = { { 2, 0, 1, 0x12 }, { 2, 2, 1, 0x13 }, { 2, 0, 1, 0x14 }, { 20, 0, 1, 0x15 }, { 2, 0, 1, 0x14 }, { 1, 0, 1, 0x13 }, { 1,
-                                              1,
-                                              0,
-                                              0x13 } };
+union AnimationStep D_800D3C40_demo[7] = { { 2, 0, 1, 0x12 }, { 2, 2, 1, 0x13 }, { 2, 0, 1, 0x14 }, { 20, 0, 1, 0x15 }, { 2, 0, 1, 0x14 }, { 1, 0, 1, 0x13 }, { 1, 1, 0, 0x13 } };
 
-union AnimationStep D_800D3C5C_demo[2] = { { 1, 0, 1, 0x16 }, { 1,
-                                              1,
-                                              0,
-                                              0x0A } };
+union AnimationStep D_800D3C5C_demo[2] = { { 1, 0, 1, 0x16 }, { 1, 1, 0, 0x0A } };
 
-union AnimationStep D_800D3C64_demo[2] = { { 2, 0, 1, 0x33 }, { 2,
-                                              1,
-                                              -1,
-                                              0x34 } };
+union AnimationStep D_800D3C64_demo[2] = { { 2, 0, 1, 0x33 }, { 2, 1, -1, 0x34 } };
 
-union AnimationStep D_800D3C6C_demo[12] = { { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 24, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1,
-                                               1,
-                                               0,
-                                               0x00 } };
+union AnimationStep D_800D3C6C_demo[12] = { { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 24, 0, 1, 0x36 }, { 2, 0, 1, 0x35 }, { 2, 0, 1, 0x36 }, { 2, 0, 1, 0x02 }, { 2, 0, 1, 0x01 }, { 1, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
 union AnimationStep D_800D3C9C_demo[1] = { { 1,
     1,
     0,
     0x37 } };
 
-union AnimationStep D_800D3CA0_demo[4] = { { 1, 0, 1, 0x30 }, { 1, 0, 1, 0x31 }, { 1, 0, 1, 0x32 }, { 1,
-                                              1,
-                                              -3,
-                                              0x1B } };
+union AnimationStep D_800D3CA0_demo[4] = { { 1, 0, 1, 0x30 }, { 1, 0, 1, 0x31 }, { 1, 0, 1, 0x32 }, { 1, 1, -3, 0x1B } };
 
-union AnimationStep D_800D3CB0_demo[3] = { { 1, 0, 1, 0x2D }, { 1, 0, 1, 0x2E }, { 1,
-                                              1,
-                                              -2,
-                                              0x2F } };
+union AnimationStep D_800D3CB0_demo[3] = { { 1, 0, 1, 0x2D }, { 1, 0, 1, 0x2E }, { 1, 1, -2, 0x2F } };
 
-union AnimationStep D_800D3CBC_demo[2] = { { 2, 0, 1, 0x03 }, { 2,
-                                              1,
-                                              -1,
-                                              0x04 } };
+union AnimationStep D_800D3CBC_demo[2] = { { 2, 0, 1, 0x03 }, { 2, 1, -1, 0x04 } };
 
-union AnimationStep D_800D3CC4_demo[6] = { { 2, 0, 1, 0x05 }, { 2, 0, 1, 0x06 }, { 2, 0, 1, 0x05 }, { 2, 0, 1, 0x06 }, { 2, 0, 1, 0x1C }, { 2,
-                                              1,
-                                              -1,
-                                              0x1D } };
+union AnimationStep D_800D3CC4_demo[6] = { { 2, 0, 1, 0x05 }, { 2, 0, 1, 0x06 }, { 2, 0, 1, 0x05 }, { 2, 0, 1, 0x06 }, { 2, 0, 1, 0x1C }, { 2, 1, -1, 0x1D } };
 
 union AnimationStep D_800D3CDC_demo[1] = { { 1,
     1,
     0,
     0x19 } };
 
-union AnimationStep D_800D3CE0_demo[7] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x1A }, { 20, 0, 1, 0x1B }, { 2, 0, 1, 0x1A }, { 2, 0, 1, 0x00 }, { 1, 0, 1, 0x17 }, { 1,
-                                              1,
-                                              -1,
-                                              0x18 } };
+union AnimationStep D_800D3CE0_demo[7] = { { 2, 0, 1, 0x00 }, { 2, 0, 1, 0x1A }, { 20, 0, 1, 0x1B }, { 2, 0, 1, 0x1A }, { 2, 0, 1, 0x00 }, { 1, 0, 1, 0x17 }, { 1, 1, -1, 0x18 } };
 
-union AnimationStep D_800D3CFC_demo[2] = { { 1, 0, 1, 0x38 }, { 1,
-                                              1,
-                                              -1,
-                                              0x39 } };
+union AnimationStep D_800D3CFC_demo[2] = { { 1, 0, 1, 0x38 }, { 1, 1, -1, 0x39 } };
 
-union AnimationStep D_800D3D04_demo[2] = { { 1, 0, 1, 0x3A }, { 1,
-                                              1,
-                                              -1,
-                                              0x3B } };
+union AnimationStep D_800D3D04_demo[2] = { { 1, 0, 1, 0x3A }, { 1, 1, -1, 0x3B } };
 
 union AnimationStep D_800D3D0C_demo[1] = { { 1,
     1,
@@ -2361,15 +2323,9 @@ union AnimationStep D_800D3D2C_demo[1] = { { 1,
     0,
     0x7C } };
 
-union AnimationStep D_800D3D30_demo[2] = { { 2, 0, 1, 0x05 }, { 2,
-                                              1,
-                                              -1,
-                                              0x06 } };
+union AnimationStep D_800D3D30_demo[2] = { { 2, 0, 1, 0x05 }, { 2, 1, -1, 0x06 } };
 
-union AnimationStep D_800D3D38_demo[6] = { { 3, 0, 1, 0x00 }, { 3, 0, 1, 0x01 }, { 6, 0, 1, 0x02 }, { 3, 0, 1, 0x01 }, { 2, 0, 1, 0x00 }, { 1,
-                                              1,
-                                              0,
-                                              0x00 } };
+union AnimationStep D_800D3D38_demo[6] = { { 3, 0, 1, 0x00 }, { 3, 0, 1, 0x01 }, { 6, 0, 1, 0x02 }, { 3, 0, 1, 0x01 }, { 2, 0, 1, 0x00 }, { 1, 1, 0, 0x00 } };
 
 union AnimationStep* D_800D3D50_demo[39] = { D_800D3AF8_demo, D_800D3AFC_demo, D_800D3B14_demo, D_800D3B44_demo, D_800D3B5C_demo, D_800D3B64_demo, D_800D3B6C_demo, D_800D3B84_demo, D_800D3B88_demo, D_800D3BA0_demo, D_800D3BE0_demo, D_800D3BF4_demo, D_800D3C14_demo, D_800D3C28_demo, D_800D3C34_demo, D_800D3C40_demo, D_800D3C5C_demo, D_800D3C64_demo, D_800D3C6C_demo, D_800D3C9C_demo, D_800D3CA0_demo, D_800D3CB0_demo, D_800D3CBC_demo, D_800D3CC4_demo, D_800D3CDC_demo, D_800D3CE0_demo, D_800D3CFC_demo, D_800D3D04_demo, D_800D3D0C_demo, D_800D3D10_demo, D_800D3D14_demo, D_800D3D18_demo, D_800D3D1C_demo, D_800D3D20_demo, D_800D3D24_demo, D_800D3D28_demo, D_800D3D2C_demo, D_800D3D30_demo, D_800D3D38_demo };
 

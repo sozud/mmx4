@@ -69,9 +69,74 @@ static u32 piece_grow(void)
 static const CTestCase web_piece_quad_grow_cases[] = { piece_grow };
 static const u32 web_piece_quad_grow_cases_expected[] = { 0x140u };
 
+#ifdef VERSION_SATURN_PROTO
+static u32 proto_piece_mirrored(u32 row)
+{
+    static const u32 expected[][3] = {
+#include "quad_05_web_piece_mirrored_proto_expected.inc"
+    };
+    struct QuadObj obj, before;
+    u32 seen[3], i, hash = 0;
+    memset(&obj, 0, sizeof(obj));
+    memset(background_objects, 0, sizeof(background_objects));
+    obj.active = 0xC1;
+    obj.id = 5;
+    obj.state = 1;
+    obj.bg_offset = 0;
+    obj.x_pos.i.hi = -8;
+    obj.y_pos.i.hi = -8;
+    obj.vertices[0].x.i.hi = 0x200;
+    obj.vertices[0].y.i.hi = 0x10;
+    obj.vertices[1].x.i.hi = 0x1F0;
+    obj.vertices[3].y.i.hi = 0;
+    before = obj;
+    seen[0] = (u32)web_piece_quad_is_visible(&obj);
+    for (i = 0; i < sizeof(obj); i++)
+        hash = hash * 31 + (((u8*)&obj)[i] ^ ((u8*)&before)[i]);
+    seen[1] = hash;
+    seen[2] = (u16)obj.vertices[1].x.i.hi | (u32)(u16)obj.vertices[3].y.i.hi << 16;
+    return c_test_observe(0, row, seen, expected[row], 3);
+}
+#define PROTO_PIECE_MIRRORED_CASES 1
+
+#include "support/proto_object_fixture.h"
+void web_piece_quad_init(struct QuadObj*);
+#define WQ(field, value) PS(struct QuadObj, field, value)
+static const struct ProtoPoke proto_piece_quad_base[] = { WQ(id, 5), WQ(state, 0) };
+static const struct ProtoObjectRow proto_piece_quad_exec_rows[] = {
+    { PP_CALL(web_piece_quad_init), { WQ(bg_offset, 1), WQ(ext.quad_5.scale, 0x300), WQ(ext.quad_5.index, 2), WQ(ext.quad_5.update_timer, 3) } },
+};
+#undef WQ
+static const u32 proto_piece_quad_exec_expected[][8] = {
+#include "quad_05_web_piece_quad_exec_proto_expected.inc"
+};
+static void proto_piece_quad_exec_setup(void* object, u32 row)
+{
+    struct QuadObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_piece_quad_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_piece_quad_exec_rows, proto_piece_quad_exec_expected,
+        proto_piece_quad_base, COUNT(proto_piece_quad_base), NULL, proto_piece_quad_exec_setup,
+        &g_QuadObjects[COUNT(g_QuadObjects) - 1], sizeof(struct QuadObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_PIECE_QUAD_EXEC_CASES COUNT(proto_piece_quad_exec_rows)
+#else
+#define PROTO_PIECE_MIRRORED_CASES 0
+#define PROTO_PIECE_QUAD_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_piece_mirrored", 0, 0, PROTO_PIECE_MIRRORED_CASES, proto_piece_mirrored },
+    { "proto_web_piece_quad_exec", 0, 0, PROTO_PIECE_QUAD_EXEC_CASES, proto_piece_quad_exec },
+#endif
     { "web_piece_quad_grow", web_piece_quad_grow_cases, web_piece_quad_grow_cases_expected, COUNT(web_piece_quad_grow_cases), 0 },
     { "web_piece_quad_visibility_context", NULL, web_piece_quad_visibility_context_cases_expected, COUNT(web_piece_quad_visibility_context_cases_expected), web_piece_quad_visibility_context_cases_row },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(web_piece_quad_visibility_context_cases_expected) + COUNT(web_piece_quad_grow_cases);
+const u32 c_test_count = PROTO_PIECE_MIRRORED_CASES + PROTO_PIECE_QUAD_EXEC_CASES + COUNT(web_piece_quad_visibility_context_cases_expected) + COUNT(web_piece_quad_grow_cases);

@@ -160,9 +160,44 @@ static const u32 rising_platform_states_expected[] = {
 };
 static u32 test_rising_platform_states(u32 row) { return object_run(rising_platform_states_cases[row], row, &rising_platform_states_expected[row * 10]); }
 #undef rp
+
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void rising_platform_update(struct ItemObj*);
+#define RP(field, value) PS(struct ItemObj, field, value)
+static const struct ProtoPoke proto_platform_base[] = { RP(id, 7), RP(state, 0) };
+static const struct ProtoObjectRow proto_platform_exec_rows[] = {
+    { PP_CALL(rising_platform_update), { RP(x_vel.val, 0x10000), RP(y_vel.val, -0x10000), RP(unk76, 1), RP(unk15, PLAYER_FACING_RIGHT) } },
+};
+#undef RP
+static const u32 proto_platform_exec_expected[][8] = {
+#include "item_07_rising_platform_exec_proto_expected.inc"
+};
+static void proto_platform_exec_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_platform_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_platform_exec_rows, proto_platform_exec_expected,
+        proto_platform_base, COUNT(proto_platform_base), NULL, proto_platform_exec_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_PLATFORM_CASES COUNT(proto_platform_exec_rows)
+#else
+#define PROTO_PLATFORM_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_rising_platform_exec", 0, 0, PROTO_PLATFORM_CASES, proto_platform_exec },
+#endif
     { "original_frost_shaft_first_rising_platform_full_Item_pool", NULL, NULL, 1, grow },
     { "rising_platform_states", 0, 0, COUNT(rising_platform_states_cases), test_rising_platform_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 1 + COUNT(rising_platform_states_cases);
+const u32 c_test_count = PROTO_PLATFORM_CASES + 1 + COUNT(rising_platform_states_cases);

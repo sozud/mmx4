@@ -428,7 +428,11 @@ void player_spawn(void)
     player->is_clone = 0;
     player->armor_parts = engine->armor_parts;
     player->arm_type = engine->arm_type;
+#ifdef VERSION_SATURN_PROTO
+    player->boss_flags = 0x64;
+#else
     player->boss_flags = 0x24;
+#endif
 
     if (engine->unk1E == 0) {
         i = 0;
@@ -1166,6 +1170,11 @@ void player_copy_palette(struct PlayerObj* self, s32 source, s32 dest)
 }
 #endif
 
+#ifdef VERSION_SATURN_PROTO
+#define PLAYER_PALETTE_LOAD() (need_palette_load = 1)
+#else
+#define PLAYER_PALETTE_LOAD() (need_palette_load |= 1)
+#endif
 #ifdef VERSION_DEMO
 void player_reset_palette(struct PlayerObj* self)
 {
@@ -1183,7 +1192,7 @@ void player_reset_palette(struct PlayerObj* self)
         for (a2 = 0; a2 < 0x20; a2++) {
             *dst++ = *src++;
         }
-        need_palette_load |= 1;
+        PLAYER_PALETTE_LOAD();
     } else {
         player_set_palette(self, 0);
     }
@@ -1237,7 +1246,7 @@ void player_set_palette(struct PlayerObj* self, s32 palette)
     for (i = 0; i < 0x20; i++) {
         *dst++ = *src++;
     }
-    need_palette_load |= 1;
+    PLAYER_PALETTE_LOAD();
 }
 #else
 void player_set_palette(struct PlayerObj* self, s32 palette)
@@ -1512,7 +1521,7 @@ void player_start_script_action(s8 action, s8 facing)
     g_Player.script_action = action;
     g_Player.script_facing = facing;
 #ifndef VERSION_DEMO
-    g_Player.spike_immune = 1;
+    SPIKE_IMMUNE_SET(g_Player, 1);
     engine_obj.gameplay_locked = 1;
 #endif
 }
@@ -1521,7 +1530,7 @@ void player_end_script_action(void)
 {
     g_Player.script_state = 0;
 #ifndef VERSION_DEMO
-    g_Player.spike_immune = 0;
+    SPIKE_IMMUNE_SET(g_Player, 0);
     engine_obj.gameplay_locked = 0;
 #endif
 }
@@ -1751,6 +1760,9 @@ s32 player_check_air_move(struct PlayerObj* self)
     if (0) {
         func_8001540C(2, 0xAE, self);
     }
+#ifdef VERSION_SATURN_PROTO
+    return 0;
+#endif
 }
 #endif
 
@@ -1771,7 +1783,11 @@ void player_update_charge(struct PlayerObj* self)
         return;
     if (func_80042D60_demo(self) != 0) {
         if (self->stock_charge == 0) {
+#ifdef MMX4_SATURN
+            func_8001540C(6, 0, NULL);
+#else
             stop_sound(1, 7);
+#endif
             if (self->shot_palette_timer != 0) {
                 player_set_palette(self, 0x32);
             } else {
@@ -1812,8 +1828,8 @@ s32 func_80042D60_demo(struct PlayerObj* self)
     if (self->pressed_input & 0x20) {
         return 1;
     }
-    if ((self->input.history & 0x100010) != 0x100000) {
-        return (self->input.history & 0x200020) == 0x200000;
+    if ((self->input.history & INPUT_HISTORY(0x10, 0x10)) != INPUT_HISTORY(0, 0x10)) {
+        return (self->input.history & INPUT_HISTORY(0x20, 0x20)) == INPUT_HISTORY(0, 0x20);
     }
     return 1;
 }
@@ -1914,7 +1930,11 @@ void func_80042F08_demo(struct PlayerObj* self)
 void player_reset_weapon(struct PlayerObj* self)
 {
     if (self->unk2 == 0) {
+#ifdef MMX4_SATURN
+        func_8001540C(6, 0, NULL);
+#else
         stop_sound(1, 7);
+#endif
         player_reset_palette(self);
         player_clear_flash(self);
         self->charge_state[0] = PLAYER_CHARGE_NONE;

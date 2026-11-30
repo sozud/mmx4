@@ -257,7 +257,11 @@ void teleporter_spawn_glow(struct ItemObj* arg0)
         slot->active = 0x41;
         slot->id = 0xB;
         slot->unk2 = 2;
+#ifdef VERSION_SATURN_PROTO
+        slot->unk16 = 0;
+#else
         slot->unk16 = 0x10;
+#endif
         slot->bg_offset = g_Player.bg_offset;
         slot->unk15 = arg0->unk15;
         slot->unk40 = arg0->unk40;
@@ -286,7 +290,7 @@ void teleporter_wait_flash(struct ItemObj* arg0)
 #ifdef MMX4_GAMECUBE
         stop_sound(5, 0);
 #endif
-        func_8001540C(5, 1, NULL);
+        func_8001540C(5, PROTO_SOUND(1, 0x2A), NULL);
         arg0->unk6++;
     }
 }

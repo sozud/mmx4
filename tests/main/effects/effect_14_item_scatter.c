@@ -39,8 +39,42 @@ static u32 test_item_scatter_spawn(u32 row)
     return c_test_observe(0, row, observed_values, c->expected, 6);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void item_scatter_update(struct EffectObj*);
+#define IS(field, value) PS(struct EffectObj, field, value)
+static const struct ProtoPoke proto_scatter_base[] = { IS(id, 14) };
+static const struct ProtoObjectRow proto_scatter_exec_rows[] = {
+    { PP_CALL(item_scatter_update), { IS(state, 0), IS(ext.effect_14.unk14, 3), IS(ext.effect_14.unk16, 5) } },
+};
+#undef IS
+static const u32 proto_scatter_exec_expected[][8] = {
+#include "effect_14_item_scatter_exec_proto_expected.inc"
+};
+static void proto_scatter_exec_setup(void* object, u32 row)
+{
+    struct EffectObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_scatter_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_scatter_exec_rows, proto_scatter_exec_expected, proto_scatter_base,
+        COUNT(proto_scatter_base), NULL, proto_scatter_exec_setup,
+        &effect_objects[COUNT(effect_objects) - 1], sizeof(struct EffectObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_SCATTER_CASES COUNT(proto_scatter_exec_rows)
+#else
+#define PROTO_SCATTER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_item_scatter_exec", 0, 0, PROTO_SCATTER_CASES, proto_scatter_exec },
+#endif
     { "item_scatter_spawn", 0, 0, 3, test_item_scatter_spawn },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 3;
+const u32 c_test_count = PROTO_SCATTER_CASES + 3;

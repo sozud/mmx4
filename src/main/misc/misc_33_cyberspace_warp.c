@@ -26,9 +26,9 @@ void cyberspace_warp_wait_blink(struct MiscObj*);
 void cyberspace_warp_despawn(struct MiscObj* self)
 {
     if (self->unk7 == main_bss_state.transition.selection) {
-        self->unk42 = 0x7805;
+        self->unk42 = OBJECT_CLUT(0x7805);
     } else {
-        self->unk42 = 0x7804;
+        self->unk42 = OBJECT_CLUT(0x7804);
     }
     is_on_screen(BASE_OBJECT(self));
 }

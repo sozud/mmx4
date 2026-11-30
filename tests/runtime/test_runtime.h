@@ -49,6 +49,11 @@ void c_test_zero_words(u32* dest, u32 count);
 #define C_TEST_VISIBLE(layer) 1
 #endif
 #define C_TEST_STEP(word) C_TEST_PSX_WORD(word)
+#ifdef VERSION_SATURN_PROTO
+#define C_TEST_SPIKE_IMMUNE_ON 0
+#else
+#define C_TEST_SPIKE_IMMUNE_ON 1
+#endif
 #define C_TEST_PSX_FACING(value) ((u8)(value)&PLAYER_FACING_RIGHT ? ((u8)(value) & ~PLAYER_FACING_RIGHT) | 0x40 : (u8)(value))
 #define C_TEST_LE_WORD(pointer) ((u32)((const u8*)(pointer))[0] | (u32)((const u8*)(pointer))[1] << 8 | (u32)((const u8*)(pointer))[2] << 16 | (u32)((const u8*)(pointer))[3] << 24)
 #define FILL_ACTIVE(pool, count, value)           \

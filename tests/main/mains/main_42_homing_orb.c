@@ -166,9 +166,39 @@ static u32 test_homing_orb_states(u32 row)
     return state_run(homing_orb_states_cases[row], row, &homing_orb_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+void homing_orb_wait(struct MainObj* self);
+void homing_orb_main(struct MainObj* self);
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_orb_base[] = { PO(id, 0x2A), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180) };
+static const struct ProtoObjectRow proto_orb_rows[] = {
+    { PP_CALL(homing_orb_wait), { PO(unk7C, 1) } },
+    { PP_CALL(homing_orb_lunge),
+        { PO(unk5, 3), PO(unk7C, 0x2E), PO(x_accel, 0x100), PO(gravity, 0x80), PO(x_speed, 0x10000) } },
+    { PP_CALL(homing_orb_lunge), { PO(unk5, 3), PO(unk7C, 2), PO(ext.main_42.background_relative, 2) } },
+    { PP_CALL(homing_orb_main), { PO(unk7C, 0x30), PO(x_pos.i.hi, 0x2000) } },
+};
+static const u32 proto_orb_expected[][8] = {
+#include "main_42_homing_orb_proto_expected.inc"
+};
+static u32 proto_orb(u32 row)
+{
+    return proto_object_case_at(1, row, proto_orb_rows, proto_orb_expected, proto_orb_base, COUNT(proto_orb_base),
+        (void (*)(void*))func_80062D9C, NULL, &main_objects[PO_SLOT], sizeof(struct MainObj),
+        PO_SLOT, PO_MORE);
+}
+#define PROTO_ORB_CASES COUNT(proto_orb_rows)
+#else
+#define PROTO_ORB_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_homing_orb", 0, 0, PROTO_ORB_CASES, proto_orb },
+#endif
     { "homing_orb_states", 0, 0, COUNT(homing_orb_states_cases), test_homing_orb_states },
     { "homing_orb_lunge_pool", NULL, homing_orb_lunge_pool_cases_expected, COUNT(homing_orb_lunge_pool_cases_expected), lunge_case },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(homing_orb_states_cases) + COUNT(homing_orb_lunge_pool_cases_expected);
+const u32 c_test_count = PROTO_ORB_CASES + COUNT(homing_orb_states_cases) + COUNT(homing_orb_lunge_pool_cases_expected);

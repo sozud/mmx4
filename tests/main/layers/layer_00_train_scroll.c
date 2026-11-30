@@ -306,7 +306,63 @@ static const CTestCase train_scroll_paths_cases[] = {
 };
 static const u32 train_scroll_paths_cases_expected[] = { 0x1u, 0x10101u, 0x14000102u, 0x2u, 0x10102u, 0x102u, 0x8C638A23u, 0x5CF84668u, 0xA9E963C8u, 0x14000005u, 0x14030104u, 0x78u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void train_scroll_section_0(struct LayerObj*);
+void train_scroll_section_1(struct LayerObj*);
+void train_scroll_section_2(struct LayerObj*);
+void train_scroll_section_3(struct LayerObj*);
+void train_scroll_section_4(struct LayerObj*);
+void train_scroll_open_tiles(struct LayerObj*);
+#define TSL(field, value) PS(struct LayerObj, field, value)
+#define TSL_RUN(routine) (void (*)(void))(routine), PP_VOID
+static const struct ProtoPoke proto_train_scroll_base[] = { TSL(state, 1) };
+static const struct ProtoObjectRow proto_train_scroll_rows[] = {
+    { TSL_RUN(train_scroll_section_0), 0, { TSL(unk5, 0), TSL(unk6, 0) } },
+    { TSL_RUN(train_scroll_section_0), 0, { TSL(unk5, 0), TSL(unk6, 1) } },
+    { TSL_RUN(train_scroll_section_1), 0x8D0, { TSL(unk5, 1), TSL(bg_offset, 1), TSL(unk7, 3) } },
+    { TSL_RUN(train_scroll_section_2), 0xD38, { TSL(unk5, 2), TSL(bg_offset, 2), TSL(unk7, 3) } },
+    { TSL_RUN(train_scroll_section_3), 0x100, { TSL(unk5, 3), TSL(bg_offset, 3), TSL(unk6, 1), TSL(unk7, 0) } },
+    { TSL_RUN(train_scroll_section_4), 0x1A50, { TSL(unk5, 4), TSL(bg_offset, 4), TSL(unk7, 3) } },
+    { TSL_RUN(train_scroll_open_tiles), 0x100, { TSL(unk5, 4), TSL(bg_offset, 5), TSL(unk6, 1), TSL(unk7, 2) } },
+};
+#undef TSL_RUN
+#undef TSL
+static const u32 proto_train_scroll_expected[][8] = {
+#include "layer_00_train_scroll_sections_proto_expected.inc"
+};
+static void proto_train_scroll_setup(void* object, u32 row)
+{
+    (void)object;
+    g_Player.x_pos.i.hi = (s16)proto_train_scroll_rows[row].arg;
+    background_objects[0].x_pos.i.hi = 0x900;
+    background_objects[0].unk24 = 0x123;
+    background_objects[0].unk26 = 0x900;
+}
+static u32 proto_train_scroll_extra(u32 result)
+{
+    return proto_hash(result, &background_objects[0], sizeof(background_objects[0]));
+}
+static u32 proto_train_scroll(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_train_scroll_extra;
+    seen = proto_object_case_at(1, row, proto_train_scroll_rows, proto_train_scroll_expected, proto_train_scroll_base,
+        COUNT(proto_train_scroll_base), NULL, proto_train_scroll_setup,
+        &layer_objects[COUNT(layer_objects) - 1], sizeof(struct LayerObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_TRAIN_SCROLL_CASES COUNT(proto_train_scroll_rows)
+#else
+#define PROTO_TRAIN_SCROLL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_scroll_sections", 0, 0, PROTO_TRAIN_SCROLL_CASES, proto_train_scroll },
+#endif
     { "train_scroll_event_context", train_scroll_event_context_cases, train_scroll_event_context_cases_expected, COUNT(train_scroll_event_context_cases), 0 },
     { "train_scroll_update_section", 0, 0, 1, test_train_scroll_update_section },
     { "train_scroll_sections", train_scroll_sections_cases, train_scroll_sections_cases_expected, COUNT(train_scroll_sections_cases), 0 },
@@ -314,4 +370,4 @@ const struct CTestGroup c_test_groups[] = {
     { "train_scroll_paths", train_scroll_paths_cases, train_scroll_paths_cases_expected, COUNT(train_scroll_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(train_scroll_event_context_cases) + 1 + COUNT(train_scroll_sections_cases) + 2 + COUNT(train_scroll_paths_cases);
+const u32 c_test_count = PROTO_TRAIN_SCROLL_CASES + COUNT(train_scroll_event_context_cases) + 1 + COUNT(train_scroll_sections_cases) + 2 + COUNT(train_scroll_paths_cases);

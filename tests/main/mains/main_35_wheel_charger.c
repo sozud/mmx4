@@ -638,7 +638,31 @@ static u32 test_wheel_charger_states(u32 row)
     return state_run(wheel_charger_states_cases[row], row, &wheel_charger_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_charger_base[] = { PO(id, 0x23), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_charger_rows[] = {
+    { PP_CALL(func_8005ECA8), { PO(unk2, 1) } },
+    { PP_CALL(func_8005ECA8), { PO(unk2, 3) } },
+    { PP_CALL(wheel_charger_wait_for_player), { PO(state, 1), PO(unk5, 4), PP(x_pos.i.hi, 0x1C0) } },
+};
+static const u32 proto_charger_expected[][8] = {
+#include "main_35_wheel_charger_proto_expected.inc"
+};
+static u32 proto_charger(u32 row)
+{
+    return proto_object_case(1, row, proto_charger_rows, proto_charger_expected, proto_charger_base,
+        COUNT(proto_charger_base), NULL, NULL);
+}
+#define PROTO_CHARGER_CASES COUNT(proto_charger_rows)
+#else
+#define PROTO_CHARGER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_wheel_charger", 0, 0, PROTO_CHARGER_CASES, proto_charger },
+#endif
     { "wheel_charger_crash_expiry_pool", NULL, wheel_charger_crash_expiry_pool_cases_expected, COUNT(wheel_charger_crash_expiry_pool_cases_expected), wheel_charger_crash_expiry_pool_crash_case },
     { "wheel_charger_crash_pulse_pool", NULL, wheel_charger_crash_pulse_pool_cases_expected, COUNT(wheel_charger_crash_pulse_pool_cases_expected), wheel_charger_crash_pulse_pool_crash_case },
     { "wheel_charger_landing_wall_context", NULL, wheel_charger_landing_wall_context_cases_expected, COUNT(wheel_charger_landing_wall_context_cases_expected), wheel_case },
@@ -650,4 +674,4 @@ const struct CTestGroup c_test_groups[] = {
     { "wheel_charger_states", 0, 0, COUNT(wheel_charger_states_cases), test_wheel_charger_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(wheel_charger_crash_expiry_pool_cases_expected) + COUNT(wheel_charger_crash_pulse_pool_cases_expected) + COUNT(wheel_charger_landing_wall_context_cases_expected) + 2 + 3 + 2 + 2 + 1 + COUNT(wheel_charger_states_cases);
+const u32 c_test_count = PROTO_CHARGER_CASES + COUNT(wheel_charger_crash_expiry_pool_cases_expected) + COUNT(wheel_charger_crash_pulse_pool_cases_expected) + COUNT(wheel_charger_landing_wall_context_cases_expected) + 2 + 3 + 2 + 2 + 1 + COUNT(wheel_charger_states_cases);

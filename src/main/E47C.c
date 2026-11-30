@@ -22,6 +22,10 @@
 #include "saturn/menu.h"
 #endif
 
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
+#define TITLE_JP
+#endif
+
 extern u16 D_800F21DC[];
 extern u8 D_800F21F8[];
 
@@ -58,7 +62,7 @@ extern s32 D_8013A4F4_demo;
 #endif
 void func_800153D4(u8 arg0);
 
-#ifdef VERSION_JP
+#ifdef TITLE_JP
 #ifdef VERSION_DEMO
 u8 D_800F21F8[8] = { 0x10, 0x11, 0x14, 0x17, 0x18, 0x19, 0x00, 0x00 };
 #else
@@ -536,7 +540,7 @@ void func_8001DCCC(struct GameInfo* arg0)
     background_objects[1].unk3 = 1;
     background_objects[2].unk3 = 0;
 #endif
-#ifdef VERSION_JP
+#ifdef TITLE_JP
     func_8001DC7C(0xB, 0);
     func_8001DC7C(0xB, 1);
     func_8001DC7C(0xB, 5);
@@ -553,7 +557,7 @@ void func_8001DCCC(struct GameInfo* arg0)
 
 void func_8001DDB0(struct GameInfo* arg0)
 {
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
     if (arg0->unk4 == 0 && saturn_title_skip == 0) {
         func_8001663C(0x50, 0);
     }
@@ -571,7 +575,7 @@ void func_8001DDB0(struct GameInfo* arg0)
 #endif
     if (DEMO_ALT(D_80173C84 == 2, 1)) {
         arg0->unkD = 1;
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         D_80139690 = OBJECT_HEADER(func_8001DC7C(0xB, 2));
         func_8001DC7C(0xB, 3);
         func_8001DC7C(0xB, 4);
@@ -588,7 +592,7 @@ void func_8001DDB0(struct GameInfo* arg0)
 void func_8001DE20(struct GameInfo* arg0)
 {
     if (--arg0->unk4 == 0) {
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         arg0->unkA = 1;
         arg0->unk4 = DEMO_ALT(0x46, 0x28);
 #else
@@ -600,7 +604,7 @@ void func_8001DE20(struct GameInfo* arg0)
 
 extern s16 D_800F2204[];
 
-#ifdef VERSION_JP
+#ifdef TITLE_JP
 void func_8001DF24_jp(struct GameInfo* arg0)
 {
     if (--arg0->unk4 == 0) {
@@ -620,7 +624,7 @@ void func_8001DE54(struct GameInfo* arg0)
     s16* var_a1;
     s32* var_a0;
     struct MiscObj* misc;
-#ifdef VERSION_JP
+#ifdef TITLE_JP
     struct MiscObj* first;
 #else
     struct MiscUnk50_2* saved_reg_s2;
@@ -631,7 +635,7 @@ void func_8001DE54(struct GameInfo* arg0)
     background_objects[1].unk4C = 1;
 #endif
     if (D_80139690->state == 2) {
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         first = find_free_misc_obj();
         if (first != NULL) {
 #ifdef VERSION_DEMO
@@ -649,7 +653,7 @@ void func_8001DE54(struct GameInfo* arg0)
             misc->active = 1;
             misc->id = 0x1D;
             misc->unk2 = 0x20;
-#ifdef VERSION_JP
+#ifdef TITLE_JP
             misc->ext.unk.unk50 = (struct MiscUnk50_2*)first;
 #else
             misc->ext.unk.unk50 = saved_reg_s2;
@@ -676,7 +680,7 @@ void func_8001DE54(struct GameInfo* arg0)
 void func_8001DF48(struct GameInfo* arg0)
 {
     if (D_80139690->id == 0x13) {
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         ZeroObjectState(OBJECT_HEADER(((struct MiscObj*)D_80139690)->ext.pointer.unk50));
 #endif
 #ifdef VERSION_EU
@@ -707,11 +711,11 @@ void func_8001DF7C(struct GameInfo* arg0)
         arg0->unk4 = 0xA;
 #endif
     }
-#if defined(VERSION_JP) && !defined(VERSION_DEMO)
+#if defined(TITLE_JP) && !defined(VERSION_DEMO)
     background_objects[0].x_pos.i.hi += 6;
 #endif
 }
-#ifdef VERSION_JP
+#ifdef TITLE_JP
 void func_8001E194_jp(struct GameInfo* arg0)
 {
     if (--arg0->unk4 == 0) {
@@ -721,7 +725,7 @@ void func_8001E194_jp(struct GameInfo* arg0)
 #endif
 void func_8001E000(struct GameInfo* arg0)
 {
-#ifndef VERSION_JP
+#ifndef TITLE_JP
     if (arg0->unk4 != 0) {
         arg0->unk4--;
         return;
@@ -761,7 +765,7 @@ void func_8001E000(struct GameInfo* arg0)
         arg0->unkA = 0;
         arg0->mode++;
     }
-#if defined(VERSION_JP) && !defined(VERSION_DEMO)
+#if defined(TITLE_JP) && !defined(VERSION_DEMO)
     background_objects[0].x_pos.i.hi += 11;
 #endif
 }
@@ -824,7 +828,7 @@ void func_8001E130(struct GameInfo* game)
             effect->unk2 = 0x10;
         }
 #else
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         effect = find_free_misc_obj();
         if (effect != NULL) {
             effect->active = 1;
@@ -865,20 +869,20 @@ void func_8001E130(struct GameInfo* game)
 void func_8001E3FC(struct GameInfo* arg0)
 {
     if (D_80139690->active == 0) {
-#ifdef VERSION_JP
+#ifdef TITLE_JP
         arg0->unk4 = 6;
 #else
         arg0->unk4 = 0x10;
         arg0->unk6 = 0;
 #endif
         arg0->mode++;
-#ifndef VERSION_JP
+#ifndef TITLE_JP
         SP_PALETTE[0x306 / 2] = 0x8000;
         need_palette_load |= 1;
 #endif
     }
 }
-#ifndef VERSION_JP
+#ifndef TITLE_JP
 void func_8001E458(struct GameInfo* arg0)
 {
     s16 temp_a1;
@@ -897,7 +901,7 @@ void func_8001E458(struct GameInfo* arg0)
     }
 }
 #endif
-#ifndef VERSION_JP
+#ifndef TITLE_JP
 void func_8001E4F0(struct GameInfo* arg0)
 {
     if (--arg0->unk4 == 0) {
@@ -929,7 +933,7 @@ void func_8001E54C(struct GameInfo* /* D_80173C70 */ arg0)
             obj->unk2 = 0xD;
         }
         for (var_s0 = DEMO_ALT(0, 1);
-#ifdef VERSION_JP
+#ifdef TITLE_JP
              var_s0 < DEMO_ALT(5, 6);
 #elif defined(MMX4_WIN32)
              var_s0 < 8;
@@ -987,7 +991,36 @@ void func_8001E6BC(struct GameInfo* arg0)
     }
 }
 
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && defined(VERSION_SATURN_PROTO)
+void func_8001E708(struct GameInfo* arg0)
+{
+    struct BaseObj* obj;
+
+    if ((saturn_pad_pressed & SATURN_PAD_START) && arg0->unkD == 1) {
+        arg0->mode = 0xC;
+        g_FilterAmountR = g_FilterAmountG = g_FilterAmountB = 0;
+        D_8013E188[0] = 0;
+        saturn_display_mode = 0;
+        reset_objects();
+        obj = (struct BaseObj*)find_free_misc_obj();
+        if (obj != NULL) {
+            obj->active = 1;
+            obj->id = 0x13;
+            obj->unk2 = 0x10;
+        }
+        background_objects[1].x_pos.i.hi = 0;
+        background_objects[1].unk4C = 1;
+        arg0->unk4 = 2;
+    }
+    D_800F2294[arg0->mode](arg0);
+    saturn_sprite_reset_queues();
+    update_effect_objects();
+    update_misc_objects();
+    update_quad_objects();
+    func_8002A484();
+    func_80023D68();
+}
+#elif defined(MMX4_SATURN)
 void func_8001E708(struct GameInfo* arg0)
 {
     D_800F2294[arg0->mode](arg0);
@@ -1111,7 +1144,7 @@ u8 func_8001E850(u8* arg0, u8 arg1)
             misc->unk2 = arg0[0];
             arg0++;
             misc->unk7 = counter++;
-#ifdef VERSION_JP
+#if defined(VERSION_JP) || defined(VERSION_SATURN_PROTO)
             misc->y_pos.i.hi = arg0[0];
 #else
             misc->y_pos.i.hi = arg0[0];
@@ -1138,6 +1171,7 @@ void func_8001E954(struct GameInfo* arg0)
 void fn_4_DABD0(s32 mode);
 #endif
 
+#ifndef VERSION_SATURN_PROTO
 void func_8001E980(u8 arg0)
 {
     s32 i;
@@ -1198,12 +1232,17 @@ static void saturn_menu_restore_backgrounds(struct GameInfo* arg0)
     arg0->unk2 = 0;
     arg0->unk3 = 0;
 }
+#endif
 
 void func_8001E9E0(struct GameInfo* arg0)
 {
     struct MiscObj* obj;
 
+#ifdef VERSION_SATURN_PROTO
+    func_8001D134();
+#else
     reset_objects();
+#endif
     obj = find_free_misc_obj();
     if (obj != 0) {
         obj->active = 1;
@@ -1212,11 +1251,17 @@ void func_8001E9E0(struct GameInfo* arg0)
         obj->y_pos.i.hi = 0x80;
     }
     main_bss_state.transition.selection = 0;
+#ifdef VERSION_SATURN_PROTO
+    arg0->unk8 = func_8001E850(D_800F22F0) & 0xFF;
+#else
     arg0->unk8 = func_8001E850(D_800F22F0, 0) & 0xFF;
+#endif
     saturn_stage_commit_video();
     saturn_display_mode = 0;
+#ifndef VERSION_SATURN_PROTO
     func_8001E980(0);
     saturn_title_upload_window();
+#endif
     func_800129A4(8);
     arg0->mode++;
 }
@@ -1224,27 +1269,54 @@ void func_8001E9E0(struct GameInfo* arg0)
 void func_8001EA90(struct GameInfo* arg0)
 {
     if (main_bss_state.transition.active == 0) {
+#ifdef VERSION_SATURN_PROTO
+        if (saturn_pad_pressed & SATURN_PAD_START) {
+#else
         if (saturn_pad_pressed & SATURN_PAD_BACK) {
+#endif
             func_800129F0(8);
             main_bss_state.transition.selection = 2;
             arg0->mode++;
             return;
         }
         if ((saturn_pad_pressed & SATURN_PAD_CONFIRM) && main_bss_state.transition.selection != 1) {
+#ifndef VERSION_SATURN_PROTO
             func_8001540C(0, SATURN_SE_CONFIRM, 0);
+#endif
             func_800129F0(8);
             arg0->mode++;
             return;
         }
         func_800204CC((s8*)&main_bss_state.transition.selection, arg0->unk8);
+#ifdef VERSION_SATURN_PROTO
+        if ((saturn_pad_pressed & (SATURN_PAD_LEFT | SATURN_PAD_RIGHT)) && main_bss_state.transition.selection == 1) {
+            saturn_sound_output ^= 0x80;
+        }
+#else
         if ((saturn_pad_pressed & SATURN_PAD_TOGGLE) && main_bss_state.transition.selection == 1) {
             func_8001540C(0, SATURN_SE_TOGGLE, 0);
             saturn_sound_output ^= 0x80;
             saturn_sound_set_output(saturn_sound_output);
         }
+#endif
     }
 }
 
+#ifdef VERSION_SATURN_PROTO
+void func_8001EBA0(struct GameInfo* info)
+{
+    if (main_bss_state.transition.active != 0) {
+        return;
+    }
+    saturn_display_mode = 6;
+    background_objects[2].x_pos.i.hi = 0;
+    background_objects[2].unk4C = 1;
+    info->unk0 = 6;
+    info->mode = 0;
+    info->unk2 = 0;
+    info->unk3 = 0;
+}
+#else
 void func_8001EBA0(struct GameInfo* info)
 {
     if (main_bss_state.transition.active != 0) {
@@ -1260,6 +1332,7 @@ void func_8001EBA0(struct GameInfo* info)
     func_8001E980(1);
     saturn_menu_restore_backgrounds(info);
 }
+#endif
 
 void func_8001EC34(struct GameInfo* arg0)
 {
@@ -1270,6 +1343,21 @@ void func_8001EC34(struct GameInfo* arg0)
     func_80023D68();
 }
 
+#ifdef VERSION_SATURN_PROTO
+void func_8001EC90(struct GameInfo* arg0)
+{
+    func_8001D134();
+    if (saturn_backup_cart_status != SATURN_BACKUP_UNAVAILABLE) {
+        arg0->unk8 = func_8001E850(D_800F22D0) & 0xFF;
+    } else {
+        arg0->unk8 = func_8001E850(D_800F22E0) & 0xFF;
+    }
+    saturn_stage_commit_video();
+    saturn_display_mode = 0;
+    func_800129A4(8);
+    arg0->mode++;
+}
+#else
 void func_8001EC90(struct GameInfo* arg0)
 {
     reset_objects();
@@ -1286,7 +1374,9 @@ void func_8001EC90(struct GameInfo* arg0)
     saturn_title_upload_window();
     func_800129A4(8);
 }
+#endif
 
+#ifndef VERSION_SATURN_PROTO
 void func_8001ED44(struct GameInfo* arg0)
 {
     if (main_bss_state.transition.active == 0) {
@@ -1390,6 +1480,7 @@ void func_8001F0BC(struct GameInfo* arg0)
     func_8002A484();
     func_80023D68();
 }
+#endif
 #else
 #ifndef VERSION_DEMO
 void func_8001E980(u8 arg0)

@@ -10,12 +10,21 @@
 
 void tile_scanner_init(struct EffectObj*);
 
+#ifdef VERSION_SATURN_PROTO
+void (*tile_scanner_state_funcs[3])(struct EffectObj*) = {
+    tile_scanner_init,
+    func_800B64BC,
+    func_800B6660,
+};
+__asm__(".global _tile_scanner_fill_funcs\n\t.set _tile_scanner_fill_funcs, _tile_scanner_state_funcs + 8");
+#else
 void (*tile_scanner_state_funcs[2])(struct EffectObj*) = {
     tile_scanner_init,
     func_800B64BC,
 };
 
 void (*tile_scanner_fill_funcs[1])(struct EffectObj*) = { func_800B6660 };
+#endif
 
 // tile_scanner_update
 
@@ -56,7 +65,7 @@ static int effect_05_tile_slides(u8 tile)
 }
 #endif
 
-#if defined(MMX4_PC) || defined(MMX4_SATURN)
+#if defined(MMX4_PC) || (defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO))
 void func_800B60BC(struct EffectObj* arg0)
 {
     struct Effect5Ext* ext = &arg0->ext.effect_5;
@@ -243,7 +252,11 @@ record:
     arg0->ext.effect_5.unk1C = g_Player.unk5;
 facing:
     if (g_Player.x_pos.val != g_Player.unk18.val)
+#ifdef MMX4_SATURN
+        arg0->ext.effect_5.unk1E = g_Player.x_pos.val >= g_Player.unk18.val ? PLAYER_FACING_RIGHT : 0;
+#else
         arg0->ext.effect_5.unk1E = (g_Player.x_pos.val >= g_Player.unk18.val) << 6;
+#endif
 }
 #endif
 

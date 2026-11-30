@@ -20,6 +20,9 @@ void destructible_core_destroyed(struct ItemObj*);
 void destructible_core_finish(struct ItemObj*);
 void destructible_core_flash_palette(struct ItemObj*);
 #include "weapon_resources.h"
+#ifdef MMX4_SATURN
+#include "saturn/game_low.h"
+#endif
 
 struct Item04Data destructible_core_data[4] = {
     { 0x0CC0, 0x0168, { 0x0CB0, 0x0CC0, 0x0CB0, 0, 0 }, 0, 0 },
@@ -201,11 +204,19 @@ void destructible_core_flash_palette(struct ItemObj* arg0)
 
 #ifdef MMX4_SATURN
     destination = (s32*)SP_PALETTE + 0x3B8;
+#ifdef VERSION_SATURN_PROTO
+    if (arg0->tail_ext.unk1.unk88 != 0) {
+        source = (s32*)((u8*)SATURN_PALETTE_ANIMATION_SOURCE + 0x9A0);
+    } else {
+        source = (s32*)((u8*)SATURN_PALETTE_ANIMATION_SOURCE + 0xA80);
+    }
+#else
     if (arg0->tail_ext.unk1.unk88 != 0) {
         source = (s32*)0x060A59E0;
     } else {
         source = (s32*)0x060A5AC0;
     }
+#endif
 #else
     destination = SP_PALETTE_WORDS + 0x3B8;
     if (arg0->tail_ext.unk1.unk88 != 0) {

@@ -32,6 +32,17 @@ void saturn_archive_queue_push(const char* path, u32 suppress_indicator);
 extern volatile u8 saturn_archive_queue_busy;
 char stage_music_archive_name[] = "ST0_1_1.ARC";
 
+#ifdef VERSION_SATURN_PROTO
+void stage_music_init(struct EffectObj* self)
+{
+    self->state = 1;
+    self->unk5 = 0;
+    self->ext.effect_4.timer = 0x64;
+    saturn_music_request(0x10, 0, 2, 0);
+    saturn_music_request(0x18, 0, 0, 0);
+    D_80141BD0 = 1;
+}
+#else
 void stage_music_init(struct EffectObj* self)
 {
     self->state = 1;
@@ -45,6 +56,7 @@ void stage_music_init(struct EffectObj* self)
     saturn_music_request(STAGE_MUSIC_SOUND_KIND, 7, 0, 0);
     D_80141BD0 = 1;
 }
+#endif
 #else
 void stage_music_init(struct EffectObj* self)
 {
@@ -67,7 +79,51 @@ void stage_music_init(struct EffectObj* self)
 }
 #endif
 
-#ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+void saturn_music_play(s32 track, s32 arg);
+extern s16 saturn_music_fading;
+
+void func_8009AC6C_demo(struct EffectObj* self)
+{
+    s32 stage;
+
+    switch (self->unk5) {
+    case 0:
+        if (saturn_music_fading == 0) {
+            saturn_music_stop();
+            if (D_80171EA8 == 0) {
+                self->unk5++;
+            } else {
+                self->unk5 = 3;
+            }
+        }
+        break;
+    case 1:
+        D_80171EA8 = 1;
+        D_80141BD0 = 1;
+        stage = engine_obj.stage;
+        stage_music_archive_name[STAGE_ARCHIVE_STAGE_DIGIT] = (char)((stage >= 10 ? stage + 7 : stage) + '0');
+        saturn_archive_queue_push(stage_music_archive_name, 1);
+        self->unk5++;
+        break;
+    case 2:
+        if (!saturn_archive_queue_busy) {
+            self->unk5++;
+        }
+        break;
+    case 3:
+        saturn_music_play(engine_obj.stage == 0 ? 0x12 : 0x13, 0);
+        D_80141BD0 = 0;
+        self->unk5++;
+        break;
+    case 4:
+        saturn_music_request(14, 0, 0, 0);
+        self->state = 2;
+        self->unk5 = 0;
+        break;
+    }
+}
+#elif defined(VERSION_DEMO)
 extern u8 stage_music_tracks[16];
 s32 func_80015A50(s32, s32, s32);
 void func_8002DB00_demo(void);

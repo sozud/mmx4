@@ -261,7 +261,7 @@ void func_80086124(struct MainObj* arg0)
             arg0->unk5 = 1;
         arg0->unk6 = 0;
         arg0->unk42 &= 0x7FFF;
-        g_Player.spike_immune = 1;
+        SPIKE_IMMUNE_SET(g_Player, 1);
         is_on_screen(BASE_OBJECT(arg0));
         return;
     } else if (collision != 0 && collision != 0x7F) {

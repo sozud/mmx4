@@ -2089,7 +2089,62 @@ static u32 test_eregion_pounce(u32 row)
     return state_run(eregion_pounce_cases[row], row, &eregion_pounce_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_80047D04(struct MainObj* arg0);
+void func_80047E58(struct MainObj* arg0);
+static const struct ProtoPoke proto_eregion_base[] = { PO(id, 8) };
+static const struct ProtoObjectRow proto_eregion_run_rows[] = {
+    { PP_CALL(func_80047E58), { PO(unk5, 0), PO(hp, 0x20), PO(ext.main_8.unk88, 0), PP_ENG(cur_character, 0) } },
+    { PP_CALL(func_80047E58), { PO(unk5, 0), PO(hp, 0x20), PO(ext.main_8.unk88, 1), PP_ENG(cur_character, 1) } },
+};
+static const u32 proto_eregion_run_expected[][8] = {
+#include "main_08_eregion_run_proto_expected.inc"
+};
+static void proto_eregion_run_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    self->ext.main_8.unk80 = self->attack_box;
+    self->ext.main_8.unk84 = NULL;
+}
+static u32 proto_eregion_run(u32 row)
+{
+    return proto_object_case_at(1, row, proto_eregion_run_rows, proto_eregion_run_expected, proto_eregion_base,
+        COUNT(proto_eregion_base), (void (*)(void*))func_80047D04, proto_eregion_run_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+void eregion_death_wait_explosion(struct MainObj* self);
+static const struct ProtoObjectRow proto_eregion_death_rows[] = {
+    { PP_CALL(eregion_death_wait_explosion), { PO(state, 2), PP_ENG(unkF, 0) } },
+};
+static const u32 proto_eregion_death_expected[][8] = {
+#include "main_08_eregion_death_proto_expected.inc"
+};
+static void proto_eregion_death_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    (void)row;
+    memset(effect, 0, sizeof(*effect));
+    self->ext.main_9.effect = (void*)effect;
+}
+static u32 proto_eregion_death(u32 row)
+{
+    return proto_object_case_at(2, row, proto_eregion_death_rows, proto_eregion_death_expected, proto_eregion_base,
+        COUNT(proto_eregion_base), (void (*)(void*))func_80047D04, proto_eregion_death_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_EREGION_RUN_CASES (COUNT(proto_eregion_run_rows) + COUNT(proto_eregion_death_rows))
+#else
+#define PROTO_EREGION_RUN_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_eregion_run", 0, 0, COUNT(proto_eregion_run_rows), proto_eregion_run },
+    { "proto_eregion_death", 0, 0, COUNT(proto_eregion_death_rows), proto_eregion_death },
+#endif
     { "eregion_pounce", 0, 0, COUNT(eregion_pounce_cases), test_eregion_pounce },
     { "eregion_states", 0, 0, COUNT(eregion_states_cases), test_eregion_states },
     { "eregion_choice_context", NULL, eregion_choice_context_cases_expected, COUNT(eregion_choice_context_cases_expected), eregion_choice_context_cases_row },
@@ -2105,4 +2160,4 @@ const struct CTestGroup c_test_groups[] = {
     { "pool_full", pool_full_cases, pool_full_cases_expected, COUNT(pool_full_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(eregion_pounce_cases) + COUNT(eregion_states_cases) + COUNT(eregion_choice_context_cases_expected) + COUNT(eregion_intro_two_visual_pool_cases_expected) + COUNT(eregion_intro_visual_pool_cases_expected) + COUNT(eregion_recoil_frames_cases_expected) + COUNT(eregion_recovery_animation_cases_expected) + COUNT(eregion_wing_slash_pools_cases_expected) + 1 + 1 + 2 + 1 + COUNT(pool_full_cases);
+const u32 c_test_count = PROTO_EREGION_RUN_CASES + COUNT(eregion_pounce_cases) + COUNT(eregion_states_cases) + COUNT(eregion_choice_context_cases_expected) + COUNT(eregion_intro_two_visual_pool_cases_expected) + COUNT(eregion_intro_visual_pool_cases_expected) + COUNT(eregion_recoil_frames_cases_expected) + COUNT(eregion_recovery_animation_cases_expected) + COUNT(eregion_wing_slash_pools_cases_expected) + 1 + 1 + 2 + 1 + COUNT(pool_full_cases);

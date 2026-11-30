@@ -808,7 +808,66 @@ static u32 test_slope_skier_states(u32 row)
     return state_run(slope_skier_states_cases[row], row, &slope_skier_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void func_800564B4(struct MainObj*);
+#define SK_INIT(dx) (void (*)(void))(func_800564B4), PP_VOID, (dx)
+static const struct ProtoPoke proto_skier_base[] = { PO(id, 23) };
+static const struct ProtoObjectRow proto_skier_rows[] = {
+    { SK_INIT(0x20), { PO(unk2, 0), PO(unk15, PLAYER_FACING_RIGHT) } },
+    { SK_INIT(-0x20), { PO(unk2, 0), PO(unk15, 0) } },
+    { SK_INIT(0), { PO(unk2, 1), PO(unk15, PLAYER_FACING_RIGHT) } },
+    { SK_INIT(0), { PO(unk2, 3), PO(unk15, PLAYER_FACING_RIGHT) } },
+};
+#undef SK_INIT
+static const u32 proto_skier_expected[][8] = {
+#include "main_23_slope_skier_init_proto_expected.inc"
+};
+static void proto_skier_setup(struct MainObj* self, u32 row)
+{
+    self->x_pos.val = g_Player.x_pos.val + proto_skier_rows[row].arg * 0x10000;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_skier(u32 row)
+{
+    return proto_object_case(1, row, proto_skier_rows, proto_skier_expected, proto_skier_base,
+        COUNT(proto_skier_base), NULL, proto_skier_setup);
+}
+#define PROTO_SKIER_CASES COUNT(proto_skier_rows)
+
+void slope_skier_jump(struct MainObj*);
+void slope_skier_update(struct MainObj*);
+static const struct ProtoObjectRow proto_skier_exec_rows[] = {
+    { PP_CALL(slope_skier_jump), { PO(unk5, 4), PO(unk6, 0), PO(unk15, PLAYER_FACING_RIGHT), PO(ext.main_23.unk80, 0) } },
+    { PP_CALL(slope_skier_update), { PO(state, 2) } },
+};
+static const u32 proto_skier_exec_expected[][8] = {
+#include "main_23_slope_skier_exec_proto_expected.inc"
+};
+static void proto_skier_exec_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->unk18 = self->x_pos;
+    self->unk1C = self->y_pos;
+}
+static u32 proto_skier_exec(u32 row)
+{
+    return proto_object_case(2, row, proto_skier_exec_rows, proto_skier_exec_expected, proto_skier_base,
+        COUNT(proto_skier_base), func_800564B4, proto_skier_exec_setup);
+}
+#define PROTO_SKIER_EXEC_CASES COUNT(proto_skier_exec_rows)
+#else
+#define PROTO_SKIER_CASES 0
+#define PROTO_SKIER_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_slope_skier_init", 0, 0, PROTO_SKIER_CASES, proto_skier },
+    { "proto_slope_skier_exec", 0, 0, PROTO_SKIER_EXEC_CASES, proto_skier_exec },
+#endif
     { "slope_skier_states", 0, 0, COUNT(slope_skier_states_cases), test_slope_skier_states },
     { "slope_skier_steps", NULL, slope_skier_steps_cases_expected, COUNT(slope_skier_steps_cases_expected), slope_skier_steps_run },
     { "func_80056054_1", 0, 0, 1, test_func_80056054_1 },
@@ -816,4 +875,4 @@ const struct CTestGroup c_test_groups[] = {
     { "slope_skier_signed_init_defaults", slope_skier_signed_init_defaults_cases, slope_skier_signed_init_defaults_cases_expected, COUNT(slope_skier_signed_init_defaults_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(slope_skier_states_cases) + COUNT(slope_skier_steps_cases_expected) + 1 + 1 + COUNT(slope_skier_signed_init_defaults_cases);
+const u32 c_test_count = PROTO_SKIER_CASES + PROTO_SKIER_EXEC_CASES + COUNT(slope_skier_states_cases) + COUNT(slope_skier_steps_cases_expected) + 1 + 1 + COUNT(slope_skier_signed_init_defaults_cases);

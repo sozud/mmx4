@@ -307,8 +307,64 @@ static u32 departure(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void train_tunnel_main(struct LayerObj*);
+void train_tunnel_brake(struct LayerObj*);
+void train_tunnel_accelerate(struct LayerObj*);
+void train_tunnel_start_braking(struct LayerObj*);
+#define TTL(field, value) PS(struct LayerObj, field, value)
+#define TTL_RUN(routine) (void (*)(void))(routine), PP_VOID
+static const struct ProtoPoke proto_tunnel_base[] = { TTL(id, 2), TTL(state, 1) };
+static const struct ProtoObjectRow proto_tunnel_rows[] = {
+    { TTL_RUN(train_tunnel_main), 0x100, { TTL(unk17, 1), TTL(unk16, 5), TTL(unk18.val, 0x20000) } },
+    { TTL_RUN(train_tunnel_main), 0x100, { TTL(unk17, 2), TTL(unk16, 5), TTL(unk18.val, 0x10000) } },
+    { TTL_RUN(train_tunnel_section_1), 0x100, { TTL(unk5, 1), TTL(unk6, 0), TTL(bg_offset, 1), TTL(unk7, 3) } },
+    { TTL_RUN(train_tunnel_wait_stop_point), 0x16B0, { TTL(unk5, 1), TTL(bg_offset, 1), TTL(unk7, 0) } },
+    { TTL_RUN(train_tunnel_brake), 0x1700, { TTL(unk5, 1), TTL(unk6, 2), TTL(unk7, 0), TTL(unk17, 2) } },
+    { TTL_RUN(train_tunnel_start_departure), 0x1700, { TTL(unk5, 2), TTL(bg_offset, 2), PP_ENG(checkpoint, 2) } },
+    { TTL_RUN(train_tunnel_accelerate), 0x1DE0,
+        { TTL(unk5, 2), TTL(unk6, 1), TTL(unk18.val, 0x20000), PP(script_state, -1) } },
+    { TTL_RUN(train_tunnel_start_braking), 0x1700, { TTL(unk5, 1), TTL(unk6, 1), TTL(unk7, 3) } },
+};
+#undef TTL_RUN
+#undef TTL
+static const u32 proto_tunnel_expected[][8] = {
+#include "layer_02_train_tunnel_steps_proto_expected.inc"
+};
+static void proto_tunnel_setup(void* object, u32 row)
+{
+    (void)object;
+    g_Player.x_pos.i.hi = (s16)proto_tunnel_rows[row].arg;
+    background_objects[0].x_pos.i.hi = 0x900;
+    background_objects[0].unk24 = 0x123;
+    background_objects[0].unk26 = 0x900;
+}
+static u32 proto_tunnel_extra(u32 result)
+{
+    return proto_hash(result, &background_objects[0], sizeof(background_objects[0]));
+}
+static u32 proto_tunnel(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_tunnel_extra;
+    seen = proto_object_case_at(2, row, proto_tunnel_rows, proto_tunnel_expected, proto_tunnel_base,
+        COUNT(proto_tunnel_base), NULL, proto_tunnel_setup,
+        &layer_objects[COUNT(layer_objects) - 1], sizeof(struct LayerObj),
+        COUNT(main_objects), PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_TUNNEL_CASES COUNT(proto_tunnel_rows)
+#else
+#define PROTO_TUNNEL_CASES 0
+#endif
+
 static u32 tunnel_paths(u32 index);
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_train_tunnel_steps", 0, 0, PROTO_TUNNEL_CASES, proto_tunnel },
+#endif
     { "tunnel_paths", 0, 0, 16, tunnel_paths },
     { "train_tunnel_accelerate", 0, 0, 2, test_train_tunnel_accelerate },
     { "train_tunnel_player_at_lock", 0, 0, 1, test_train_tunnel_player_at_lock },
@@ -320,7 +376,7 @@ const struct CTestGroup c_test_groups[] = {
     { "normal_and_checkpoint_three_departure_script_effects", NULL, NULL, 8, departure },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 2 + 1 + 1 + COUNT(train_tunnel_sections_cases) + 12 + 12 + 14 + 8 + 16;
+const u32 c_test_count = PROTO_TUNNEL_CASES + 2 + 1 + 1 + COUNT(train_tunnel_sections_cases) + 12 + 12 + 14 + 8 + 16;
 
 void train_tunnel_main(struct LayerObj*);
 void train_tunnel_section_0(struct LayerObj*);

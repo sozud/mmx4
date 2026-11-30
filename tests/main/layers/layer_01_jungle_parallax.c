@@ -62,8 +62,35 @@ static const CTestCase jungle_parallax_sections_cases[] = {
 };
 static const u32 jungle_parallax_sections_cases_expected[] = { 0x5000100u, 0x4800880u, 0x2010101u, 0x10003u, 0x5020102u, 0x4A8FDB8u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void jungle_parallax_update_section(struct LayerObj*);
+#define JP(field, value) PS(struct LayerObj, field, value)
+static const struct ProtoPoke proto_jungle_base[] = { JP(id, 1), JP(state, 1) };
+static const struct ProtoObjectRow proto_jungle_rows[] = {
+    { PP_CALL(jungle_parallax_update_section),
+        { JP(unk5, 0), JP(unk6, 1), JP(unk15, 0), JP(bg_offset, 0), PP(x_pos.i.hi, 0x450), PP(y_pos.i.hi, 0x200) } },
+};
+#undef JP
+static const u32 proto_jungle_expected[][8] = {
+#include "layer_01_jungle_parallax_section_proto_expected.inc"
+};
+static u32 proto_jungle(u32 row)
+{
+    return proto_object_case_at(1, row, proto_jungle_rows, proto_jungle_expected, proto_jungle_base,
+        COUNT(proto_jungle_base), NULL, NULL, &layer_objects[COUNT(layer_objects) - 1],
+        sizeof(struct LayerObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_JUNGLE_CASES COUNT(proto_jungle_rows)
+#else
+#define PROTO_JUNGLE_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jungle_section", 0, 0, PROTO_JUNGLE_CASES, proto_jungle },
+#endif
     { "jungle_parallax_sections", jungle_parallax_sections_cases, jungle_parallax_sections_cases_expected, COUNT(jungle_parallax_sections_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(jungle_parallax_sections_cases);
+const u32 c_test_count = PROTO_JUNGLE_CASES + COUNT(jungle_parallax_sections_cases);

@@ -665,11 +665,45 @@ static u32 test_stage_block_tiles(u32 row)
     return object_run(stage_block_tiles_cases[row], row, &stage_block_tiles_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_block_base[] = { PS(struct ItemObj, id, 1), PS(struct ItemObj, unk2, 4) };
+static const struct ProtoObjectRow proto_block_rows[] = {
+    { (void (*)(void))func_800BEFCC, PP_VOID, 5, { 0 } },
+    { (void (*)(void))func_800BEFCC, PP_VOID, 1, { 0 } },
+};
+static const u32 proto_block_expected[][8] = {
+#include "item_01_stage_block_proto_expected.inc"
+};
+static void proto_block_setup(void* object, u32 row)
+{
+    struct ItemObj* self = object;
+    func_800BEBFC(self);
+    self->unk5 = 1;
+    self->ext.timer = proto_block_rows[row].arg;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos.val = (stage_block_entries[4].right - (row ? 0x40 : 0)) << 16;
+}
+static u32 proto_block(u32 row)
+{
+    return proto_object_case_at(1, row, proto_block_rows, proto_block_expected, proto_block_base,
+        COUNT(proto_block_base), NULL, proto_block_setup,
+        &item_objects[COUNT(item_objects) - 1], sizeof(struct ItemObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_BLOCK_CASES COUNT(proto_block_rows)
+#else
+#define PROTO_BLOCK_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_block", 0, 0, PROTO_BLOCK_CASES, proto_block },
+#endif
     { "stage_block_states", 0, 0, COUNT(stage_block_states_cases), test_stage_block_states },
     { "func_800BF638", 0, 0, 2, test_func_800BF638 },
     { "actual_block_fall_capacity_and_variant3", NULL, NULL, 2, landing },
     { "stage_block_tiles", 0, 0, COUNT(stage_block_tiles_cases), test_stage_block_tiles },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(stage_block_states_cases) + 2 + 2 + COUNT(stage_block_tiles_cases);
+const u32 c_test_count = PROTO_BLOCK_CASES + COUNT(stage_block_states_cases) + 2 + 2 + COUNT(stage_block_tiles_cases);

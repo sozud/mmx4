@@ -642,9 +642,80 @@ static u32 opening_guard(u32 row)
     return 1;
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#include "main/shots/eregion_fireball_data.h"
+void func_8008A82C_demo(struct ShotObj*);
+void func_8008A994_demo(struct ShotObj*);
+extern union AnimationStep* D_800FAD68[];
+extern u8 eregion_fireball_hit_box[4];
+extern u8 eregion_fireball_terrain_box[4];
+enum { FB_ON_SCREEN,
+    FB_ON_PLAYER,
+    FB_FAR };
+#define FB(field, value) PS(struct ShotObj, field, value)
+#define FB_CALL(at) (void (*)(void))(func_8008A82C_demo), PP_VOID, (at)
+#define FB_BURST(at) (void (*)(void))(func_8008A994_demo), PP_VOID, (at)
+static const struct ProtoPoke proto_fireball_base[] = {
+    FB(id, 3),
+    FB(state, 1),
+    FB(unk60, 3),
+    FB(unk5C, 1),
+    FB(animation_step.packed, 0x08000100),
+    PO_OWN(active, 1),
+    PO_OWN(id, 8),
+    PO_OWN(x_pos.i.hi, 0x100),
+    PO_OWN(y_pos.i.hi, 0x80),
+};
+static const struct ProtoObjectRow proto_fireball_rows[] = {
+    { FB_CALL(FB_ON_SCREEN), { FB(unk2, 1), FB(unk70, 8) } },
+    { FB_CALL(FB_ON_PLAYER), { FB(unk2, 0) } },
+    { FB_CALL(FB_FAR), { FB(unk2, 2), PO_OWN(unk15, PLAYER_FACING_RIGHT) } },
+    { FB_BURST(FB_ON_SCREEN), { FB(state, 3), FB(unk5, 0) } },
+    { FB_BURST(FB_ON_SCREEN), { FB(state, 3), FB(unk5, 1), FB(animation_step.packed, 0x0800FF00) } },
+    { FB_BURST(FB_FAR), { FB(state, 3), FB(unk5, 1) } },
+};
+#undef FB_CALL
+#undef FB_BURST
+static const u32 proto_fireball_expected[][8] = {
+#include "shot_02_eregion_fireball_proto_expected.inc"
+};
+static void proto_fireball_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    s8* hurt = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    u32 at = (u32)proto_fireball_rows[row].arg;
+    self->unk7C = (struct WeaponObj*)&main_objects[PO_SLOT];
+    self->unk50.data = eregion_fireball_hit_box;
+    self->unk68 = (struct Unk_unk68*)eregion_fireball_terrain_box;
+    hurt[0] = hurt[1] = -16;
+    hurt[2] = hurt[3] = 32;
+    g_Player.unk54 = (struct Unk_unk68*)hurt;
+    if (self->state == 3)
+        self->animation_table = (const u8* const*)D_800FAD68;
+    self->x_pos.i.hi = at == FB_ON_SCREEN ? background_objects[0].x_pos.i.hi + 0x40
+                                          : g_Player.x_pos.i.hi + (at == FB_FAR ? 0x200 : 0);
+    self->y_pos.i.hi = at == FB_ON_SCREEN ? background_objects[0].y_pos.i.hi + 0x40 : g_Player.y_pos.i.hi;
+}
+static u32 proto_fireball(u32 row)
+{
+    return proto_object_case_at(1, row, proto_fireball_rows, proto_fireball_expected, proto_fireball_base,
+        COUNT(proto_fireball_base), NULL, proto_fireball_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#undef FB
+#define PROTO_FIREBALL_CASES COUNT(proto_fireball_rows)
+#else
+#define PROTO_FIREBALL_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_eregion_fireball", 0, 0, PROTO_FIREBALL_CASES, proto_fireball },
+#endif
     { "gunner_shot_fly", 0, 0, COUNT(gunner_shot_fly_cases), test_gunner_shot_fly },
     { "opening_cleanup_boundary_and_other_scenes", NULL, NULL, COUNT(scenes) * 6, opening_guard },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(gunner_shot_fly_cases) + COUNT(scenes) * 6;
+const u32 c_test_count = PROTO_FIREBALL_CASES + COUNT(gunner_shot_fly_cases) + COUNT(scenes) * 6;

@@ -680,7 +680,81 @@ static u32 test_latcher_states(u32 row)
     return state_run(latcher_states_cases[row], row, &latcher_states_expected[row * 10]);
 }
 
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+#define LATCHER_HIT(...) PP_CALL(latcher_check_hit), { PO(collision_data, 0), __VA_ARGS__ }, PO_HIT
+static void proto_latcher_init(struct MainObj* self);
+static const struct ProtoPoke proto_latcher_base[] = {
+    PO(id, 36),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+};
+static const struct ProtoObjectRow proto_latcher_rows[] = {
+    { LATCHER_HIT(PO(hp, 1)) },
+    { LATCHER_HIT(PP(x_pos.i.hi, 0x80)) },
+    { LATCHER_HIT(PO(x_speed, 0)) },
+    { PP_CALL(proto_latcher_init), { PO(unk2, 1) } },
+    { PP_CALL(proto_latcher_init), { PO(unk2, 2) } },
+    { PP_CALL(proto_latcher_init), { PO(unk2, 3) } },
+};
+#undef LATCHER_HIT
+static const u32 proto_latcher_expected[][8] = {
+#include "main_36_latcher_hit_proto_expected.inc"
+};
+static void proto_latcher_init(struct MainObj* self)
+{
+    SP_CUR_MAIN_OBJ = self;
+    func_8005F558(self);
+}
+static u32 proto_latcher(u32 row)
+{
+    return proto_object_case(1, row, proto_latcher_rows, proto_latcher_expected, proto_latcher_base,
+        COUNT(proto_latcher_base), proto_latcher_init, NULL);
+}
+#ifdef VERSION_SATURN_PROTO
+void latcher_grab_drain(struct MainObj* self);
+static const struct ProtoObjectRow proto_latcher_drain_rows[] = {
+    { PP_CALL(latcher_grab_drain), { PO(ext.main_36.unk8A, 0x41), PO(ext.main_36.unk8C, 1), PP(hp, 0x10) } },
+};
+static const u32 proto_latcher_drain_expected[][8] = {
+#include "main_36_latcher_drain_proto_expected.inc"
+};
+static struct MainObj* proto_latcher_saved_current;
+static void proto_latcher_drain_init(struct MainObj* self)
+{
+    proto_latcher_saved_current = SP_CUR_MAIN_OBJ;
+    proto_latcher_init(self);
+}
+static void proto_latcher_drain_after(void* self)
+{
+    (void)self;
+    SP_CUR_MAIN_OBJ = proto_latcher_saved_current;
+}
+static u32 proto_latcher_drain(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_latcher_drain_after;
+    seen = proto_object_case(2, row, proto_latcher_drain_rows, proto_latcher_drain_expected, proto_latcher_base,
+        COUNT(proto_latcher_base), proto_latcher_drain_init, NULL);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_LATCHER_CASES (COUNT(proto_latcher_rows) + COUNT(proto_latcher_drain_rows))
+#else
+#define PROTO_LATCHER_CASES COUNT(proto_latcher_rows)
+#endif
+#else
+#define PROTO_LATCHER_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_latcher_hit", 0, 0, COUNT(proto_latcher_rows), proto_latcher },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_latcher_drain", 0, 0, COUNT(proto_latcher_drain_rows), proto_latcher_drain },
+#endif
     { "latcher_drain_release_animation", NULL, latcher_drain_release_animation_cases_expected, COUNT(latcher_drain_release_animation_cases_expected), release_case },
     { "latcher_weapon_responses", NULL, latcher_weapon_responses_cases_expected, COUNT(latcher_weapon_responses_cases_expected), hit_case },
     { "func_8005F558", 0, 0, 5, test_func_8005F558 },
@@ -692,4 +766,4 @@ const struct CTestGroup c_test_groups[] = {
     { "latcher_states", 0, 0, COUNT(latcher_states_cases), test_latcher_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(latcher_drain_release_animation_cases_expected) + COUNT(latcher_weapon_responses_cases_expected) + 5 + 2 + 1 + 1 + 4 + 3 + COUNT(latcher_states_cases);
+const u32 c_test_count = PROTO_LATCHER_CASES + COUNT(latcher_drain_release_animation_cases_expected) + COUNT(latcher_weapon_responses_cases_expected) + 5 + 2 + 1 + 1 + 4 + 3 + COUNT(latcher_states_cases);

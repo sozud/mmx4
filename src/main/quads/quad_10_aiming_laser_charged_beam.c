@@ -193,7 +193,7 @@ void func_800D6DC4(struct QuadObj* self, struct PlayerObj* player, struct Player
     func_8002B9F0(&ext->x_step, &ext->y_step, (direction + 1) & 0x1F);
     self->vertices[3].x.val = ext->x_step * ext->progress;
     self->vertices[3].y.val = ext->y_step * ext->progress;
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
     if (self->on_screen != 0) {
         saturn_queue_frozen_quad(self);
     }

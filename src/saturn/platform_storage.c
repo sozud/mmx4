@@ -169,6 +169,17 @@ volatile u8 saturn_transfer_join;
 
 volatile u8 saturn_transfer_join_secondary;
 
+#ifdef VERSION_SATURN_PROTO
+#define STORAGE_ALIAS(name, target, offset) \
+    __asm__(".global _" #name "\n\t.set _" #name ", _" #target " + " #offset)
+u32 saturn_transfer_primary[0x8C4 / 4];
+u32 saturn_transfer_secondary[0x8C4 / 4];
+STORAGE_ALIAS(saturn_transfer_profiles, saturn_transfer_primary, 0x3C0);
+STORAGE_ALIAS(saturn_transfer_command_count, saturn_transfer_primary, 0x8C0);
+STORAGE_ALIAS(saturn_transfer_profile_count, saturn_transfer_primary, 0x8C1);
+STORAGE_ALIAS(saturn_transfer_command_count_secondary, saturn_transfer_secondary, 0x8C0);
+STORAGE_ALIAS(saturn_transfer_profile_count_secondary, saturn_transfer_secondary, 0x8C1);
+#else
 u32 saturn_transfer_primary[240];
 
 u32 saturn_transfer_profiles[320];
@@ -182,6 +193,7 @@ u32 saturn_transfer_secondary[240];
 u8 saturn_transfer_command_count_secondary;
 
 u8 saturn_transfer_profile_count_secondary;
+#endif
 
 volatile u8* saturn_sound_driver_header;
 
@@ -492,9 +504,14 @@ u16 saturn_vdp1_frame_started;
 
 volatile u32 saturn_gfx_staging_cursor;
 
+#ifdef VERSION_SATURN_PROTO
+u16 saturn_vdp2_shadow[144];
+STORAGE_ALIAS(saturn_background_redraw_word, saturn_vdp2_shadow, 0x9A);
+#else
 u16 saturn_vdp2_shadow[77];
 
 u16 saturn_background_redraw_word;
+#endif
 
 u16 saturn_vdp2_shadow_copy[144];
 
@@ -558,6 +575,14 @@ u8 saturn_sound_effect_request_write;
 
 s8 saturn_sound_last_group;
 
+#ifdef VERSION_SATURN_PROTO
+u8 saturn_stream_state[0x68] __attribute__((aligned(4)));
+STORAGE_ALIAS(saturn_stream_status, saturn_stream_state, 0x21);
+STORAGE_ALIAS(saturn_stream_track, saturn_stream_state, 0x26);
+STORAGE_ALIAS(D_80173C84, saturn_stream_state, 0x28);
+STORAGE_ALIAS(saturn_stream_pitch, saturn_stream_state, 0x2A);
+STORAGE_ALIAS(saturn_stream_stereo, saturn_stream_state, 0x60);
+#else
 u8 saturn_stream_state[33];
 
 u8 saturn_stream_status;
@@ -569,6 +594,7 @@ u16 D_80173C84;
 u16 saturn_stream_pitch;
 
 u16 saturn_stream_stereo;
+#endif
 
 u8 saturn_stm_work[204];
 
@@ -643,3 +669,74 @@ u8* saturn_rtc_time;
 u8 saturn_smpc_output[12];
 
 u8 saturn_smpc_status;
+
+#ifdef VERSION_SATURN_PROTO
+
+#define SATURN_ALIAS(name, target, offset) \
+    __asm__(".global _" #name "\n\t.set _" #name ", _" #target " + " #offset)
+
+volatile u16 saturn_runtime_header_words[2048] __attribute__((aligned(16)));
+SATURN_ALIAS(saturn_current_main_object, saturn_runtime_header_words, 0x00);
+SATURN_ALIAS(saturn_current_shot_object, saturn_runtime_header_words, 0x04);
+SATURN_ALIAS(saturn_current_weapon_object, saturn_runtime_header_words, 0x04);
+SATURN_ALIAS(saturn_current_visual_object, saturn_runtime_header_words, 0x08);
+SATURN_ALIAS(saturn_current_effect_object, saturn_runtime_header_words, 0x10);
+SATURN_ALIAS(saturn_current_layer_object, saturn_runtime_header_words, 0x14);
+SATURN_ALIAS(saturn_current_item_object, saturn_runtime_header_words, 0x18);
+SATURN_ALIAS(saturn_current_misc_object, saturn_runtime_header_words, 0x1C);
+SATURN_ALIAS(saturn_current_unk_object, saturn_runtime_header_words, 0x1C);
+SATURN_ALIAS(saturn_current_quad_object, saturn_runtime_header_words, 0x20);
+SATURN_ALIAS(saturn_stage_screens, saturn_runtime_header_words, 0x24);
+SATURN_ALIAS(saturn_stage_work_pointer_0, saturn_runtime_header_words, 0x24);
+SATURN_ALIAS(saturn_stage_screen_tiles, saturn_runtime_header_words, 0x28);
+SATURN_ALIAS(saturn_stage_work_pointer_1, saturn_runtime_header_words, 0x28);
+SATURN_ALIAS(saturn_stage_tile_cells, saturn_runtime_header_words, 0x2C);
+SATURN_ALIAS(saturn_stage_work_pointer_2, saturn_runtime_header_words, 0x2C);
+SATURN_ALIAS(saturn_player_resource_section0, saturn_runtime_header_words, 0x30);
+SATURN_ALIAS(saturn_stage_background_tiles, saturn_runtime_header_words, 0x30);
+SATURN_ALIAS(saturn_player_resource_section1, saturn_runtime_header_words, 0x38);
+SATURN_ALIAS(saturn_stage_background_attrs, saturn_runtime_header_words, 0x38);
+SATURN_ALIAS(saturn_stage_frame_banks, saturn_runtime_header_words, 0x3C);
+SATURN_ALIAS(saturn_stage_background_workspace, saturn_runtime_header_words, 0x3C);
+SATURN_ALIAS(saturn_player_palette_source, saturn_runtime_header_words, 0x40);
+SATURN_ALIAS(saturn_stage_background_layout, saturn_runtime_header_words, 0x40);
+SATURN_ALIAS(saturn_player_palette_destination, saturn_runtime_header_words, 0x44);
+SATURN_ALIAS(saturn_stage_work_pointer_3, saturn_runtime_header_words, 0x48);
+SATURN_ALIAS(saturn_vdp1_local_x, saturn_runtime_header_words, 0x60);
+SATURN_ALIAS(saturn_vdp1_local_y, saturn_runtime_header_words, 0x62);
+SATURN_ALIAS(saturn_scroll_positions, saturn_runtime_header_words, 0x70);
+
+u8 saturn_text_cells[0x2000] __attribute__((aligned(16)));
+u8 saturn_debug_text[0x2000] __attribute__((aligned(16)));
+
+#ifdef VERSION_SATURN_PROTO
+u8 saturn_text_grid[40 * 30 * 3];
+#endif
+
+u8 saturn_gfx_staging[0x3000] __attribute__((aligned(16)));
+
+union SaturnWorkArea saturn_work_area __attribute__((aligned(16)));
+#define WORK_AREA_OFFSET(member) __builtin_offsetof(union SaturnWorkArea, member)
+_Static_assert(WORK_AREA_OFFSET(stage.work_1) == 0x1000, "work_1");
+_Static_assert(WORK_AREA_OFFSET(stage.work_2) == 0x21000, "work_2");
+_Static_assert(WORK_AREA_OFFSET(stage.graphics_offsets) == 0x29000, "graphics_offsets");
+_Static_assert(WORK_AREA_OFFSET(stage.weapon_get_palettes) == 0x29040, "weapon_get_palettes");
+_Static_assert(WORK_AREA_OFFSET(stage.player_sprite_frames) == 0x2B040, "player_sprite_frames");
+_Static_assert(WORK_AREA_OFFSET(stage.background_work) == 0x35040, "background_work");
+_Static_assert(WORK_AREA_OFFSET(stage.background_header) == 0x3F040, "background_header");
+_Static_assert(WORK_AREA_OFFSET(movie.ring) == 0x41CC, "movie ring");
+_Static_assert(WORK_AREA_OFFSET(movie.decode) == 0x389CC, "movie decode");
+_Static_assert(sizeof(union SaturnWorkArea) == 0x7E9CC, "work area");
+SATURN_ALIAS(saturn_stage_work_0, saturn_work_area, 0);
+SATURN_ALIAS(saturn_background_layout, saturn_work_area, 0);
+SATURN_ALIAS(D_80141BE8, saturn_work_area, 0);
+SATURN_ALIAS(saturn_stage_work_1, saturn_work_area, 0x1000);
+SATURN_ALIAS(saturn_stage_screen_tile_buffer, saturn_work_area, 0x1000);
+SATURN_ALIAS(saturn_stage_work_2, saturn_work_area, 0x21000);
+SATURN_ALIAS(saturn_stage_graphics_offsets, saturn_work_area, 0x29000);
+SATURN_ALIAS(saturn_weapon_get_palettes, saturn_work_area, 0x29040);
+SATURN_ALIAS(saturn_player_sprite_frames, saturn_work_area, 0x2B040);
+SATURN_ALIAS(saturn_stage_background_work, saturn_work_area, 0x35040);
+SATURN_ALIAS(saturn_stage_background_header, saturn_work_area, 0x3F040);
+SATURN_ALIAS(D_80169498, saturn_work_area, 0x3F040);
+#endif

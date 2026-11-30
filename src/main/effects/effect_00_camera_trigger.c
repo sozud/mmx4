@@ -19,7 +19,7 @@ struct Effect00BackgroundUpdate {
     u16 value;
 };
 
-#ifndef VERSION_DEMO
+#if !defined(VERSION_DEMO) || defined(VERSION_SATURN_PROTO)
 void camera_trigger_update(struct EffectObj* self)
 {
     camera_trigger_state_funcs[self->state](self);

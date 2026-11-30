@@ -942,7 +942,64 @@ static u32 ps2_run(u32 row)
     return state_run(ps2_cases[row], row, &ps2_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_pod_base[] = { PO(id, 0x1D), PO(x_pos.i.hi, 0x100), PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_pod_rows[] = {
+    { PP_CALL(pod_spawner_update), { PO(state, 0), PO(unk2, 0) } },
+    { PP_CALL(func_8005B2C8), { PO(state, 1), PO(unk2, -0x80), PO(unk5, 0) } },
+};
+static const u32 proto_pod_expected[][8] = {
+#include "main_29_pod_spawner_proto_expected.inc"
+};
+static struct MainObj* proto_pod_saved_current;
+static void proto_pod_setup(struct MainObj* self, u32 row)
+{
+    struct MainObj* source = &main_objects[PO_SLOT - 1];
+    u32 i;
+    proto_pod_saved_current = SP_CUR_MAIN_OBJ;
+    SP_CUR_MAIN_OBJ = self;
+    self->bg_offset = g_Player.bg_offset;
+    memset(&main_objects[PO_SLOT - 3], 0, sizeof(struct MainObj) * 3);
+    if (row == 0)
+        return;
+    source->active = 1;
+    source->id = 0x1D;
+    source->x_pos.i.hi = 0x120;
+    source->y_pos.i.hi = 0x90;
+    self->ext.main_29.source = source;
+    memset(&main_objects[PO_SLOT - 5], 0, sizeof(struct MainObj) * 2);
+    for (i = 0; i < 4; i++) {
+        struct MainObj* pod = &main_objects[PO_SLOT - 2 - i];
+        pod->active = 1;
+        pod->id = 0x1C;
+        pod->state = 1;
+        self->ext.main_29.slots.children[i] = pod;
+    }
+}
+static void proto_pod_after(void* self)
+{
+    (void)self;
+    SP_CUR_MAIN_OBJ = proto_pod_saved_current;
+}
+static u32 proto_pod(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_pod_after;
+    seen = proto_object_case(1, row, proto_pod_rows, proto_pod_expected, proto_pod_base, COUNT(proto_pod_base), NULL,
+        proto_pod_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_POD_CASES COUNT(proto_pod_rows)
+#else
+#define PROTO_POD_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_pod_spawner", 0, 0, PROTO_POD_CASES, proto_pod },
+#endif
     { "pod_spawner_branch_steps", 0, 0, COUNT(ps2_cases), ps2_run },
     { "pod_spawner_states", 0, 0, COUNT(pod_spawner_states_cases), test_pod_spawner_states },
     { "pod_spawner_children_context", NULL, pod_spawner_children_context_cases_expected, COUNT(pod_spawner_children_context_cases_expected), pod_spawner_children_context_cases_row },
@@ -955,4 +1012,4 @@ const struct CTestGroup c_test_groups[] = {
     { "null_inactive_live_records_and_final_drop_with_full_pool", NULL, NULL, 32, teardown },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(ps2_cases) + COUNT(pod_spawner_states_cases) + COUNT(pod_spawner_children_context_cases_expected) + COUNT(pod_spawner_linked_cleanup_cases_expected) + COUNT(pod_spawner_quadrant_context_cases_expected) + COUNT(pod_spawner_spawn_cases_expected) + COUNT(pod_spawner_subtype_quadrants_cases_expected) + 2 + 3 + 32;
+const u32 c_test_count = PROTO_POD_CASES + COUNT(ps2_cases) + COUNT(pod_spawner_states_cases) + COUNT(pod_spawner_children_context_cases_expected) + COUNT(pod_spawner_linked_cleanup_cases_expected) + COUNT(pod_spawner_quadrant_context_cases_expected) + COUNT(pod_spawner_spawn_cases_expected) + COUNT(pod_spawner_subtype_quadrants_cases_expected) + 2 + 3 + 32;

@@ -16,6 +16,37 @@ extern u8 small_effect_animations[];
 extern struct Visual03Bounds small_effect_bounds[];
 #include "weapon_resources.h"
 
+#ifdef VERSION_SATURN_PROTO
+u8 small_effect_animations[] = {
+    0x00,
+    0x01,
+    0x05,
+    0x09,
+    0x0A,
+    0x17,
+    0x0D,
+    0x0E,
+    0x11,
+    0x12,
+    0x0F,
+    0x10,
+};
+
+struct Visual03Bounds small_effect_bounds[12] = {
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+    { 0x20, 0x20 },
+};
+#else
 u8 small_effect_animations[] = {
     0x00,
     0x01,
@@ -55,6 +86,7 @@ struct Visual03Bounds small_effect_bounds[DEMO_ALT(14, 13)] = {
     { 0x20, 0x20 },
     { 0x20, 0x20 },
 };
+#endif
 
 void small_effect_update(struct VisualObj* arg0)
 {

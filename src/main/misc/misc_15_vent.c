@@ -49,7 +49,9 @@ void func_800CA86C(struct MiscObj* self)
 
 void vent_animate(struct MiscObj* self)
 {
+#ifndef VERSION_SATURN_PROTO
     self->on_screen = 0;
+#endif
 #ifdef VERSION_DEMO
     if (self->unk2 != 0) {
         self->unk6++;

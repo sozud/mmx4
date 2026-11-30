@@ -285,11 +285,82 @@ static u32 spray_init(u32 row)
     return obj.x_vel.val > 0;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void ice_core_shard_hold(struct ShotObj*);
+static const struct ProtoPoke proto_shard_base[] = { PS(struct ShotObj, id, 12), PS(struct ShotObj, state, 4),
+    PS(struct ShotObj, unk2, 2) };
+static const struct ProtoObjectRow proto_shard_rows[] = {
+    { PP_CALL(ice_core_shard_hold), { PO_STEP(2, 0, 1) } },
+};
+static const u32 proto_shard_expected[][8] = {
+#include "shot_12_ice_core_shard_hold_proto_expected.inc"
+};
+static void proto_shard_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    s8* box = (s8*)&misc_objects[COUNT(misc_objects) - 1];
+    u16* flags = (u16*)&misc_objects[COUNT(misc_objects) - 2];
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    box[0] = box[1] = -16;
+    box[2] = box[3] = 32;
+    *flags = 0xFFFF;
+    self->unk7C = (struct WeaponObj*)flags;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+    self->unk50.data = (const u8*)box;
+    MAIN_OBJECT(&g_Player)->hurt_box = box;
+    MAIN_OBJECT(&g_Player)->invincibility_timer = 0;
+    g_Player.unk15 = self->unk15;
+}
+static u32 proto_shard(u32 row)
+{
+    return proto_object_case_at(1, row, proto_shard_rows, proto_shard_expected, proto_shard_base,
+        COUNT(proto_shard_base), NULL, proto_shard_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SHARD_CASES COUNT(proto_shard_rows)
+
+void func_8009BA6C(struct ShotObj*);
+static const struct ProtoObjectRow proto_shard_exec_rows[] = {
+    { PP_CALL(func_8009BA6C), { PS(struct ShotObj, state, 3), PS(struct ShotObj, x_vel.val, 0x10000), PS(struct ShotObj, y_vel.val, -0x10000), PS(struct ShotObj, unk42, 0x8001) } },
+};
+static const u32 proto_shard_exec_expected[][8] = {
+#include "shot_12_ice_core_shot_exec_proto_expected.inc"
+};
+static void proto_shard_exec_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_shard_exec(u32 row)
+{
+    return proto_object_case_at(2, row, proto_shard_exec_rows, proto_shard_exec_expected, proto_shard_base,
+        COUNT(proto_shard_base), NULL, proto_shard_exec_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+#define PROTO_SHARD_EXEC_CASES COUNT(proto_shard_exec_rows)
+#else
+#define PROTO_SHARD_CASES 0
+#define PROTO_SHARD_EXEC_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_ice_core_shard_hold", 0, 0, PROTO_SHARD_CASES, proto_shard },
+    { "proto_ice_core_shot_exec", 0, 0, PROTO_SHARD_EXEC_CASES, proto_shard_exec },
+#endif
     { "ice_core_shot_steps", 0, 0, COUNT(ic_cases), test_ic },
     { "all_ten_shipped_shards_real_facing_and_layers_saber_or_immune_contact", NULL, NULL, 60, shard },
     { "real_spray_parent_state_pointer_contact_facing_and_backgrounds", NULL, NULL, 24, spray },
     { "spray_init", 0, 0, 2, spray_init },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 60 + 24 + 2 + COUNT(ic_cases);
+const u32 c_test_count = PROTO_SHARD_CASES + PROTO_SHARD_EXEC_CASES + 60 + 24 + 2 + COUNT(ic_cases);

@@ -897,7 +897,11 @@ void (*visual_object_update_funcs[27])(struct VisualObj*) = {
 };
 
 void (*effect_object_update_funcs[38])(struct EffectObj*) = {
+#ifdef VERSION_SATURN_PROTO
+    camera_trigger_update,
+#else
     storm_owl_fx_update,
+#endif
     tile_animator_update,
     TitleScalingXUpdate,
     palette_animator_update,
@@ -1017,7 +1021,11 @@ void (*quad_object_update_funcs[14])(struct QuadObj*) = {
 };
 
 void (*layer_object_update_funcs[6])(struct LayerObj*) = {
+#ifdef VERSION_SATURN_PROTO
+    train_scroll_update,
+#else
     colonel_beam_update,
+#endif
     jungle_parallax_update,
     train_tunnel_update,
     func_800D9C84,

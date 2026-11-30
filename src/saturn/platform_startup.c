@@ -98,7 +98,9 @@ void saturn_peripheral_initialize(void)
 static void present_frame(void)
 {
     saturn_frame_request = 1;
+#ifndef VERSION_SATURN_PROTO
     saturn_frame_ready = 0;
+#endif
     wait_for_frame();
     if (saturn_vdp1_uploaded_pending) {
         saturn_vdp1_present();
@@ -107,12 +109,16 @@ static void present_frame(void)
 
 void saturn_soft_restart(void)
 {
+#ifndef VERSION_SATURN_PROTO
     u32 i;
+#endif
     saturn_reset_flag_a = 1;
     saturn_reset_flag_b = 1;
+#ifndef VERSION_SATURN_PROTO
     for (i = 0; i < 16; i++) {
         ((u16*)(saturn_save_options + 2))[i] = saturn_button_masks[i];
     }
+#endif
     saturn_stage_commit_video();
     saturn_frame_finish();
     present_frame();
@@ -122,9 +128,11 @@ void saturn_soft_restart(void)
     present_frame();
     saturn_sprite_pending = 1;
     saturn_frame_finish();
+#ifndef VERSION_SATURN_PROTO
     _builtin_set_cr((_builtin_get_cr() & SR_IMASK_CLEAR) | SR_IMASK_ALL);
     saturn_bios_change_scu_mask(SCU_MASK_ALL, SCU_MASK_RESET);
     _builtin_set_cr(_builtin_get_cr() & SR_IMASK_CLEAR);
+#endif
     saturn_entry();
 }
 

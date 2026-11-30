@@ -220,7 +220,7 @@ void saturn_draw_normal_sprite_state(volatile u8* object, const u8* bank,
     object[0x48] = object[0x47];
 }
 
-void saturn_draw_normal_sprite_body(volatile u8* object)
+void saturn_draw_normal_sprite(volatile u8* object)
 {
     u32 bank = ((u32)sprite_be16(object + 0x3C) << 16) | sprite_be16(object + 0x3E);
     saturn_draw_normal_sprite_state(object, (const u8*)(u32)bank, &sprite_state);

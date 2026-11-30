@@ -196,7 +196,61 @@ static u32 web_steps(u32 index)
     return 1;
 }
 #else
-const struct CTestGroup c_test_groups[] = {};
-const u32 c_test_group_count = 0;
-const u32 c_test_count = 0;
+#include "support/proto_object_fixture.h"
+extern u8 web_shot_hit_box[4];
+void func_8008DEA0_demo(struct ShotObj*);
+enum { WB_ON_SCREEN,
+    WB_ON_PLAYER,
+    WB_FAR };
+#define WB(field, value) PS(struct ShotObj, field, value)
+#define WB_FLY(at) (void (*)(void))(func_8008DEA0_demo), PP_VOID, (at)
+static const struct ProtoPoke proto_web_fly_base[] = {
+    WB(id, 22),
+    WB(state, 1),
+    WB(unk60, 3),
+    WB(unk5C, 1),
+    WB(animation_step.packed, 0x02000100),
+};
+static const struct ProtoObjectRow proto_web_fly_rows[] = {
+    { WB_FLY(WB_ON_SCREEN), { 0 }, PO_HIT },
+    { WB_FLY(WB_ON_PLAYER), { 0 } },
+    { WB_FLY(WB_FAR), { 0 } },
+    { WB_FLY(WB_ON_SCREEN), { 0 } },
+};
+#undef WB
+#undef WB_FLY
+static const u32 proto_web_fly_expected[][8] = {
+#include "shot_22_web_shot_fly_proto_expected.inc"
+};
+static void proto_web_fly_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    s8* hurt = (s8*)&misc_objects[COUNT(misc_objects) - 3];
+    u32 at = (u32)proto_web_fly_rows[row].arg;
+    hurt[0] = hurt[1] = -16;
+    hurt[2] = hurt[3] = 32;
+    ((struct MainObj*)&g_Player)->hurt_box = hurt;
+    ((struct MainObj*)&g_Player)->invincibility_timer = 0;
+    self->unk50.data = web_shot_hit_box;
+    self->unk54 = web_shot_hit_box;
+    if (at == WB_ON_SCREEN) {
+        g_Player.x_pos.i.hi = background_objects[0].x_pos.i.hi + 0x100;
+        g_Player.y_pos.i.hi = background_objects[0].y_pos.i.hi + 0xC0;
+    }
+    self->x_pos.i.hi = at == WB_ON_SCREEN ? background_objects[0].x_pos.i.hi + 0x40
+                                          : g_Player.x_pos.i.hi + (at == WB_FAR ? 0x200 : 0);
+    self->y_pos.i.hi = at == WB_ON_SCREEN ? background_objects[0].y_pos.i.hi + 0x40 : g_Player.y_pos.i.hi;
+}
+static u32 proto_web_fly(u32 row)
+{
+    return proto_object_case_at(1, row, proto_web_fly_rows, proto_web_fly_expected, proto_web_fly_base,
+        COUNT(proto_web_fly_base), NULL, proto_web_fly_setup,
+        &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj), COUNT(main_objects),
+        PO_MORE);
+}
+const struct CTestGroup c_test_groups[] = {
+    { "proto_web_shot_fly", 0, 0, COUNT(proto_web_fly_rows), proto_web_fly },
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = COUNT(proto_web_fly_rows);
 #endif

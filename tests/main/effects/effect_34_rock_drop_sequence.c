@@ -118,9 +118,32 @@ static const CTestCase rock_drop_sequence_paths_cases[] = {
 };
 static const u32 rock_drop_sequence_paths_cases_expected[] = { 0x00050000u, 0x00050001u, 0x02000101u, 0x00130107u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_rocks_base[] = { PS(struct EffectObj, id, 0x22), PS(struct EffectObj, state, 1) };
+static const struct ProtoObjectRow proto_rocks_rows[] = {
+    { PP_CALL(rock_drop_sequence_spawn), { PS(struct EffectObj, ext.effect_34.unk14, 8), PS(struct EffectObj, ext.effect_34.timer, 1) } },
+};
+static const u32 proto_rocks_expected[][8] = {
+#include "effect_34_rock_drop_sequence_proto_expected.inc"
+};
+static u32 proto_rocks(u32 row)
+{
+    return proto_object_case_at(1, row, proto_rocks_rows, proto_rocks_expected, proto_rocks_base,
+        COUNT(proto_rocks_base), NULL, NULL, &effect_objects[COUNT(effect_objects) - 1],
+        sizeof(struct EffectObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_ROCKS_CASES COUNT(proto_rocks_rows)
+#else
+#define PROTO_ROCKS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_rock_drop_last", 0, 0, PROTO_ROCKS_CASES, proto_rocks },
+#endif
     { "rock_sequence_real_pool", NULL, rock_sequence_real_pool_cases_expected, COUNT(rock_sequence_real_pool_cases_expected), rock_case },
     { "rock_drop_sequence_paths", rock_drop_sequence_paths_cases, rock_drop_sequence_paths_cases_expected, COUNT(rock_drop_sequence_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(rock_sequence_real_pool_cases_expected) + COUNT(rock_drop_sequence_paths_cases);
+const u32 c_test_count = PROTO_ROCKS_CASES + COUNT(rock_sequence_real_pool_cases_expected) + COUNT(rock_drop_sequence_paths_cases);

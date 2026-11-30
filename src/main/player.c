@@ -56,6 +56,9 @@ void player_update_weapon(struct PlayerObj* self);
 s32 player_zero_check_fall_slash(struct PlayerObj* self);
 s32 player_zero_check_jump_slash(struct PlayerObj* self);
 s32 player_zero_check_wall_slash(struct PlayerObj* self);
+#ifdef VERSION_DEMO
+void func_80040540_demo(struct PlayerObj* self);
+#endif
 
 void player_update(void)
 {
@@ -725,10 +728,6 @@ void player_dash_end(struct PlayerObj* self)
     }
 }
 
-#ifdef VERSION_DEMO
-void func_80040540_demo(struct PlayerObj* self);
-#endif
-
 void player_air_dash(struct PlayerObj* self)
 {
 #ifndef VERSION_DEMO
@@ -1184,6 +1183,11 @@ void player_hurt_slide(struct PlayerObj* self)
 
 void player_ride(struct PlayerObj* self)
 {
+#ifdef VERSION_SATURN_PROTO
+    if (player_check_script(self) != 0) {
+        return;
+    }
+#else
     if (engine_obj.unkF != 0) {
         player_start_stage_clear(self);
         return;
@@ -1192,6 +1196,7 @@ void player_ride(struct PlayerObj* self)
         func_80034E2C(self);
         return;
     }
+#endif
     if (self->ride_state == 0) {
         player_set_collision_bounds(self);
         player_enter_jump(self);

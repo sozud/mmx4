@@ -1007,7 +1007,61 @@ static u32 test_pool_retry(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void sentry_drone_burst_fire(struct MainObj*);
+void sentry_drone_spread_fire(struct MainObj*);
+static const struct ProtoPoke proto_sentry_base[] = {
+    PO(id, 0x30),
+    PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80),
+    PP(x_pos.i.hi, 0x180),
+    PO(unk6, 1),
+};
+void sentry_drone_burst_wait(struct MainObj*);
+void sentry_drone_burst_end(struct MainObj*);
+static const struct ProtoObjectRow proto_sentry_step_rows[] = {
+    { PP_CALL(sentry_drone_burst_wait), { PO(unk5, 4), PO_STEP(2, 1, 1) } },
+    { PP_CALL(sentry_drone_burst_fire), { PO(unk5, 4), PO(ext.main_48.collision_result, 8), PO(ext.main_48.unk82, 1) } },
+    { PP_CALL(sentry_drone_burst_end), { PO(unk5, 4), PO(unk6, 3), PO(ext.main_48.unk83, 1) } },
+    { PP_CALL(sentry_drone_spread_fire),
+        { PO(unk5, 5), PO_STEP(2, 1, 1), PO(ext.main_48.collision_result, 0x18), PO(ext.main_48.unk82, 4) } },
+};
+static const u32 proto_sentry_step_expected[][8] = {
+#include "main_48_sentry_drone_steps_proto_expected.inc"
+};
+static struct MainObj* proto_sentry_saved_current;
+static void proto_sentry_step_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    proto_sentry_saved_current = SP_CUR_MAIN_OBJ;
+    SP_CUR_MAIN_OBJ = self;
+    memset(shot_objects, 0, sizeof(shot_objects));
+    memset(misc_objects, 0, sizeof(misc_objects));
+}
+static void proto_sentry_step_after(void* self)
+{
+    (void)self;
+    SP_CUR_MAIN_OBJ = proto_sentry_saved_current;
+}
+static u32 proto_sentry_steps(u32 row)
+{
+    u32 seen;
+    proto_object_after = proto_sentry_step_after;
+    seen = proto_object_case(2, row, proto_sentry_step_rows, proto_sentry_step_expected, proto_sentry_base,
+        COUNT(proto_sentry_base), NULL, proto_sentry_step_setup);
+    proto_object_after = NULL;
+    return seen;
+}
+#define PROTO_SENTRY_CASES COUNT(proto_sentry_step_rows)
+#else
+#define PROTO_SENTRY_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_sentry_drone_steps", 0, 0, COUNT(proto_sentry_step_rows), proto_sentry_steps },
+#endif
     { "sentry_drone_misc", 0, 0, COUNT(sentry_drone_misc_cases), test_sentry_drone_misc },
     { "sentry_drone_steps", NULL, sentry_drone_steps_cases_expected, COUNT(sentry_drone_steps_cases_expected), sentry_drone_steps_run },
     { "func_800681C4", 0, 0, 1, test_func_800681C4 },
@@ -1030,4 +1084,4 @@ const struct CTestGroup c_test_groups[] = {
     { "pool_retry", 0, 0, 4, test_pool_retry },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(sentry_drone_misc_cases) + COUNT(sentry_drone_steps_cases_expected) + 1 + 1 + 2 + 66 + 192 + 6 + 32 + 64 + 3 + 3 + 9 + 2 + 42 + 100 + 6 + 4 + 96 + 4;
+const u32 c_test_count = PROTO_SENTRY_CASES + COUNT(sentry_drone_misc_cases) + COUNT(sentry_drone_steps_cases_expected) + 1 + 1 + 2 + 66 + 192 + 6 + 32 + 64 + 3 + 3 + 9 + 2 + 42 + 100 + 6 + 4 + 96 + 4;

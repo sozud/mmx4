@@ -15,12 +15,18 @@ void dragoon_flame_attached(struct MiscObj*);
 #include "weapon_resources.h"
 
 #ifdef VERSION_DEMO
+#ifdef MMX4_SATURN
+extern u8 saturn_sound_output;
+#define DEMO_SOUND_MODE saturn_sound_output
+#else
 extern s32 D_8013A4F4_demo;
+#define DEMO_SOUND_MODE D_8013A4F4_demo
+#endif
 
 void dragoon_flame_attached(struct MiscObj* self)
 {
-    if (D_8013A4F4_demo != self->ext.pointer.unk54) {
-        if (D_8013A4F4_demo != 0) {
+    if (DEMO_SOUND_MODE != self->ext.pointer.unk54) {
+        if (DEMO_SOUND_MODE != 0) {
             set_animation_frame(ANIMATED_OBJECT(self), 1, 2);
         } else {
             set_animation_frame(ANIMATED_OBJECT(self), 1, 1);

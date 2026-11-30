@@ -136,9 +136,40 @@ static const CTestCase muzzle_flash_paths_cases[] = {
     mf_start_level_3,
 };
 static const u32 muzzle_flash_paths_cases_expected[] = { 0x400100u, 0x400100u, 0xEF0041u, 0x400100u, 0xF21741u, 0xF21941u };
+
+#ifdef VERSION_DEMO
+#include "support/proto_object_fixture.h"
+void charge_muzzle_flash_init(struct VisualObj*);
+void charge_muzzle_flash_follow(struct VisualObj*);
+#define MF(field, value) PS(struct VisualObj, field, value)
+#define MF_ON MF(state, 1), PP(attacking, 1)
+static const struct ProtoPoke proto_flash_base[] = { MF(id, 2), PP(attacking, 1), PP(unk15, 0) };
+static const struct ProtoObjectRow proto_flash_rows[] = {
+    { PP_CALL(charge_muzzle_flash_init), { MF(unk2, 9), PP(unk15, PLAYER_FACING_RIGHT) } },
+    { PP_CALL(charge_muzzle_flash_init), { MF(unk2, 0x12) } },
+    { PP_CALL(charge_muzzle_flash_init), { MF(unk2, 0x13) } },
+    { PP_CALL(charge_muzzle_flash_init), { MF(unk2, 0x14) } },
+};
+static const u32 proto_flash_expected[][8] = {
+#include "visual_02_charge_muzzle_flash_proto_expected.inc"
+};
+static u32 proto_flash(u32 row)
+{
+    return proto_object_case_at(1, row, proto_flash_rows, proto_flash_expected, proto_flash_base,
+        COUNT(proto_flash_base), NULL, NULL, &visual_objects[COUNT(visual_objects) - 1],
+        sizeof(struct VisualObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FLASH_CASES COUNT(proto_flash_rows)
+#else
+#define PROTO_FLASH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_muzzle_flash", 0, 0, PROTO_FLASH_CASES, proto_flash },
+#endif
     { "canonical_charge_events_both_facings_full_and_last_weapon_slot", NULL, NULL, 12, muzzle },
     { "muzzle_flash_paths", muzzle_flash_paths_cases, muzzle_flash_paths_cases_expected, COUNT(muzzle_flash_paths_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 12 + COUNT(muzzle_flash_paths_cases);
+const u32 c_test_count = PROTO_FLASH_CASES + 12 + COUNT(muzzle_flash_paths_cases);

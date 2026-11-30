@@ -18,6 +18,8 @@
 #define PAUSE_PRESSED saturn_pad_pressed
 #define PAUSE_PAD_CONFIRM 0x0200
 #define PAUSE_PAD_CONFIRM_ALT 0x0400
+#define PAUSE_PAD_DEMO_SELECT PAUSE_PAD_CONFIRM
+#define PAUSE_PAD_DEMO_SELECT_ALT PAUSE_PAD_CONFIRM_ALT
 #define PAUSE_PAD_START 0x0800
 #define PAUSE_PAD_UP 0x1000
 #define PAUSE_PAD_DOWN 0x2000
@@ -55,6 +57,8 @@ void saturn_debug_putchar(u8 character);
 #else
 #define PAUSE_PRESSED controller_input.pressed
 #define PAUSE_PAD_CONFIRM PAD_CONFIRM
+#define PAUSE_PAD_DEMO_SELECT PADRdown
+#define PAUSE_PAD_DEMO_SELECT_ALT PADRleft
 #define PAUSE_PAD_START PADstart
 #define PAUSE_PAD_UP PADLup
 #define PAUSE_PAD_DOWN PADLdown
@@ -119,7 +123,9 @@ void func_8002FCEC(struct BarObj* arg0)
 
 void func_8002FD28(struct BarObj* arg0)
 {
+#ifndef VERSION_SATURN_PROTO
     PAUSE_STOP_SOUND();
+#endif
     PAUSE_FADE_OUT();
     PAUSE_RENDER();
     arg0->unk5 = 1;
@@ -134,6 +140,9 @@ void func_8003C964_demo(struct BarObj* self)
         PAUSE_RENDER();
         return;
     }
+#ifdef VERSION_SATURN_PROTO
+    PAUSE_ENTER();
+#endif
     PAUSE_FADE_IN();
     self->unk5 = 2;
     self->unk14 = 0;
@@ -290,7 +299,7 @@ void func_800300AC(struct BarObj* arg0)
                 arg0->unk5 = 1;
             }
         }
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
         if (saturn_pause_latch) {
             arg0->unk5 = 6;
             SHADOW16(0x20) |= 8;
@@ -337,8 +346,8 @@ void func_8003CB84_demo(struct BarObj* arg0)
         arg0->state = 2;
         arg0->unk5 = 0;
         break;
-    case PADRdown:
-    case PADRleft:
+    case PAUSE_PAD_DEMO_SELECT:
+    case PAUSE_PAD_DEMO_SELECT_ALT:
         if (arg0->unk14 < 0xAU) {
             if (arg0->unk14 < 2) {
                 g_Player.weapon = 0;
@@ -582,8 +591,8 @@ void func_800304E4(struct BarObj* arg0)
         arg0->state = 2;
         arg0->unk5 = 0;
         break;
-    case PADRdown:
-    case PADRleft:
+    case PAUSE_PAD_DEMO_SELECT:
+    case PAUSE_PAD_DEMO_SELECT_ALT:
         if (arg0->unk14 >= 10 && arg0->unk14 < 13) {
             if (arg0->unk14 != 12) {
                 arg0->unk5 = 3;
@@ -1438,7 +1447,10 @@ void func_80031014(struct BarObj* arg0)
     if (main_bss_state.transition.active != 0) {
         PAUSE_DRAW();
     } else {
-#ifdef VERSION_DEMO
+#ifdef VERSION_SATURN_PROTO
+        PAUSE_LEAVE();
+        PAUSE_FADE_IN();
+#elif defined(VERSION_DEMO)
         PAUSE_FADE_IN();
 #else
         PAUSE_LEAVE();

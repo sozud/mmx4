@@ -211,10 +211,90 @@ static u32 terrain_probe(u32 row)
     c_test_same_words(&obj, &expected, sizeof(obj));
     return 1;
 }
+
+#ifdef VERSION_DEMO
+#include "support/proto_player_fixture.h"
+s32 func_8002CF98(struct PlayerObj* entity, u8 arg1, s16 arg2, s16 arg3);
+static u32 proto_slope_case(u32 group, u32 row, u8 code, const u32* expected)
+{
+    u32 seen[8];
+    const u8* player = (const u8*)&g_Player;
+    s16 x = (s16)((g_Player.x_pos.i.hi & ~0xF) | 5);
+    D_8013B7D8 = 0;
+    D_8013B7DC = 0;
+    D_8013B804 = 0;
+    player_set_collision_bounds(&g_Player);
+    seen[5] = (u32)func_8002CF98(&g_Player, code, x, g_Player.y_pos.i.hi);
+    seen[0] = proto_hash(0, player, 0x30);
+    seen[1] = proto_hash(0, player + 0x30, 0x30);
+    seen[2] = proto_hash(0, player + 0x60, 0x30);
+    seen[3] = proto_hash(0, player + 0x90, 0x30);
+    seen[4] = proto_hash(0, player + 0xC0, sizeof(g_Player) - 0xC0);
+    seen[6] = D_8013B7D8 | (u32)D_8013B7DC << 8 | (u32)(u16)D_8013B804 << 16;
+    seen[7] = 0;
+    return c_test_observe(group, row, seen, expected, 8);
+}
+static const u8 proto_slope_far_codes[] = { 0x41 };
+static const u32 proto_slope_far_expected[][8] = {
+#include "1CF60_proto_slope_far_expected.inc"
+};
+static u32 proto_slope_far(u32 row)
+{
+    return proto_slope_case(2, row, proto_slope_far_codes[row], proto_slope_far_expected[row]);
+}
+#define PROTO_SLOPE_FAR_CASES COUNT(proto_slope_far_codes)
+#endif
+
+#ifdef VERSION_SATURN_PROTO
+static const u32 proto_slope_step_shapes[] = { SHAPED_COLUMNS_BELOW(2), SHAPED_ROWS_FROM(4) };
+static const u32 proto_slope_step_expected[][8] = {
+#include "1CF60_slope_step_proto_expected.inc"
+};
+static u32 proto_slope_step(u32 row)
+{
+    static struct PlayerObj obj;
+    const u8* bytes = (const u8*)&obj;
+    u32 seen[8];
+    memset(&obj, 0, sizeof(obj));
+    obj.x_pos.i.hi = 40;
+    obj.y_pos.i.hi = 40;
+    D_8013B7D8 = 0;
+    D_8013B7DC = 0;
+    D_8013B800 = D_8013B804 = 0;
+    D_8013B7E0 = 16;
+    D_8013B7E4 = 16;
+    D_8013B7E8 = D_8013B7EC = 0;
+    D_8013B7F0 = D_8013B7F4 = D_8013B7FC = 40;
+    D_8013B7F8 = 40;
+    shaped_terrain(9, proto_slope_step_shapes[row]);
+    func_8002CDD4(&obj);
+    seen[0] = proto_hash(0, bytes, 0x30);
+    seen[1] = proto_hash(0, bytes + 0x30, 0x30);
+    seen[2] = proto_hash(0, bytes + 0x60, 0x30);
+    seen[3] = proto_hash(0, bytes + 0x90, 0x30);
+    seen[4] = proto_hash(0, bytes + 0xC0, sizeof(obj) - 0xC0);
+    seen[5] = (u16)obj.y_pos.i.hi;
+    seen[6] = D_8013B7D8 | (u32)D_8013B7DC << 8 | (u32)(u16)D_8013B804 << 16;
+    seen[7] = 0;
+    return c_test_observe(3, row, seen, proto_slope_step_expected[row], 8);
+}
+#define PROTO_SLOPE_STEP_CASES COUNT(proto_slope_step_shapes)
+#else
+#define PROTO_SLOPE_STEP_CASES 0
+#endif
+#ifndef VERSION_DEMO
+#define PROTO_SLOPE_FAR_CASES 0
+#endif
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_DEMO
+    { "proto_slope_far", 0, 0, PROTO_SLOPE_FAR_CASES, proto_slope_far },
+#endif
+#ifdef VERSION_SATURN_PROTO
+    { "proto_slope_step", 0, 0, PROTO_SLOPE_STEP_CASES, proto_slope_step },
+#endif
     { "original_stage_tiles_one_way_and_spiked_barriers_four_directions_pixel_edges", NULL, NULL, 48, barrier },
     { "tile_codes", NULL, NULL, COUNT(codes), tile_code },
     { "terrain_probes", NULL, NULL, 4, terrain_probe },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 48 + COUNT(codes) + 4;
+const u32 c_test_count = PROTO_SLOPE_FAR_CASES + PROTO_SLOPE_STEP_CASES + 48 + COUNT(codes) + 4;

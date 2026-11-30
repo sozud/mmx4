@@ -300,9 +300,34 @@ static u32 test_destructible_core_states(u32 row)
     return object_run(destructible_core_states_cases[row], row, &destructible_core_states_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+static u32 proto_core_finish(u32 row)
+{
+    static const u32 expected[][4] = {
+#include "item_04_destructible_core_finish_proto_expected.inc"
+    };
+    const s32* source = (const s32*)0x060999E0;
+    u32 seen[4];
+    state_extra = 0;
+    dc_reset(3, 0), it.tail_ext.unk1.unk88 = 1, destructible_core_update(&it), DCX();
+    c_test_same_words(&dc_palette[0x3B8], source, 0x38 * 4);
+    seen[0] = (u32)it.active | (u32)it.id << 8 | (u32)it.unk2 << 16 | (u32)it.state << 24;
+    seen[1] = state_extra;
+    seen[2] = (u16)background_objects[0].unk1C | (u32)(u16)background_objects[0].unk24 << 16;
+    seen[3] = (u32)dc_palette[0x3B8] ^ (u32)dc_palette[0x3B8 + 0x37];
+    return c_test_observe(1, row, seen, expected[row], 4);
+}
+#define PROTO_CORE_FINISH_CASES 1
+#else
+#define PROTO_CORE_FINISH_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_core_finish", 0, 0, PROTO_CORE_FINISH_CASES, proto_core_finish },
+#endif
     { "all_core_slots_and_shared_completion_flag_combinations", NULL, NULL, 32, completion },
     { "destructible_core_states", 0, 0, COUNT(destructible_core_states_cases), test_destructible_core_states },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 32 + COUNT(destructible_core_states_cases);
+const u32 c_test_count = PROTO_CORE_FINISH_CASES + 32 + COUNT(destructible_core_states_cases);

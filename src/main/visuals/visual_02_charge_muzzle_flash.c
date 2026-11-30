@@ -163,6 +163,14 @@ void charge_muzzle_flash_follow(struct VisualObj* arg0)
     }
 }
 
+#ifdef VERSION_SATURN_PROTO
+struct VisualAttachmentInit charge_muzzle_flash_types[4] = {
+    { 0x03, 0x15, 0x09 },
+    { 0x02, 0x16, 0x0A },
+    { 0x01, 0x17, 0x09 },
+    { 0x01, 0x17, 0x0A },
+};
+#else
 struct VisualAttachmentInit charge_muzzle_flash_types[4] = {
     { 0x03, 0x16, 0x09 },
     { 0x02, 0x17, 0x0A },
@@ -174,6 +182,7 @@ struct VisualAttachmentInit charge_muzzle_flash_types[4] = {
     { 0x00, 0x00, 0x00 },
 #endif
 };
+#endif
 
 #ifdef VERSION_DEMO
 extern s8 D_800E7748_demo[];

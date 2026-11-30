@@ -114,7 +114,7 @@ void dialogue_ui_update(struct MiscObj* self)
 #endif
         is_on_screen(self);
         return;
-#ifdef MMX4_SATURN
+#if defined(MMX4_SATURN) && !defined(VERSION_SATURN_PROTO)
     case 6:
         if (self->unk6 == 0) {
             self->unk6 = 1;

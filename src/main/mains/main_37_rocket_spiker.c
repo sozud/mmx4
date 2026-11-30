@@ -324,7 +324,7 @@ void rocket_spiker_boost_wait(struct MainObj* self)
 {
     animate_object(ANIMATED_OBJECT(self));
     if (--self->ext.main_37.unk8C.bytes[1] == 0) {
-        func_8001540C(2, SATURN_SOUND(0x59, 0x40), self);
+        func_8001540C(2, SATURN_SOUND(0x59, PROTO_SOUND(0x40, 0)), self);
         self->ext.main_37.unk8C.bytes[1] = 0x1E;
     }
     if (g_Player.y_pos.i.hi <= self->ext.main_37.unk88.i.lo) {
@@ -365,7 +365,7 @@ void func_800606D8(struct MainObj* main)
 {
     animate_object(ANIMATED_OBJECT(main));
     if (--main->ext.main_37.unk8C.bytes[1] == 0) {
-        func_8001540C(2, SATURN_SOUND(0x59, 0x40), main);
+        func_8001540C(2, SATURN_SOUND(0x59, PROTO_SOUND(0x40, 0)), main);
         main->ext.main_37.unk8C.bytes[1] = 0x1E;
     }
     if (--main->unk7C == 0) {
@@ -423,7 +423,7 @@ void func_800608CC(struct MainObj* arg0)
     if (arg0->unk15 == 0) {
         if (arg0->x_pos.i.hi < 0x17A0) {
             arg0->x_pos.i.hi = 0x17A0;
-            func_8001540C(2, SATURN_SOUND(0x5A, 0x6C), arg0);
+            func_8001540C(2, SATURN_SOUND(0x5A, PROTO_SOUND(0x6C, 0)), arg0);
             arg0->unk7C = 0x28;
             arg0->x_speed = 0x58000;
             arg0->x_accel = 0x2000;

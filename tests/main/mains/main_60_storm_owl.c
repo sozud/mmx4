@@ -1730,7 +1730,297 @@ const struct CTestGroup c_test_groups[] = {
 const u32 c_test_group_count = COUNT(c_test_groups);
 const u32 c_test_count = 3 + COUNT(storm_owl_init_rain_cases) + COUNT(owl_cases) + COUNT(storm_owl_pattern_exhaustion_cases_expected) + 6 + 1 + 1 + 1 + COUNT(storm_owl_death_flash_cases) + COUNT(pool_full_cases) + COUNT(storm_owl_clear_shots_pool_cases) + 96 + COUNT(player_dx) * 16 + 18 + 30 + 48 + COUNT(owl_damage_cases) + COUNT(sox_cases);
 #else
-const struct CTestGroup c_test_groups[] = {};
-const u32 c_test_group_count = 0;
-const u32 c_test_count = 0;
+#include "main/mains/main_60_storm_owl.h"
+#include "support/proto_object_fixture.h"
+void func_800751AC(struct MainObj* self);
+void func_800760C4(struct MainObj* self);
+void func_80076364(struct MainObj* self);
+void func_8007651C(struct MainObj* self);
+void func_8007E1A8_demo(struct MainObj* self);
+void func_8007E278_demo(struct MainObj* self);
+void func_8007E7AC_demo(struct MainObj* self);
+void storm_owl_choose_corner(struct MainObj* self);
+void storm_owl_feather_takeoff(struct MainObj* self);
+void storm_owl_feather_volley_wait(struct MainObj* self);
+void storm_owl_grab_carry(struct MainObj* self);
+void storm_owl_reenter_warp(struct MainObj* self);
+void storm_owl_spawn_cyclones(struct MainObj* self);
+void storm_owl_start_wait_player(struct MainObj* self);
+void storm_owl_storm_end(struct MainObj* self);
+#define RIGHT PO(unk15, PLAYER_FACING_RIGHT)
+#define LEFT PO(unk15, 0)
+#define CORNER(n) PO(ext.main_60.corner, n)
+#define AT_WAYPOINT PO(unk7E, 0x100)
+static const struct ProtoPoke storm_owl_base[] = {
+    PO(id, 0x3C),
+    PO(x_pos.i.hi, 0x950),
+    PO(y_pos.i.hi, 0x200),
+    PP(x_pos.i.hi, 0x900),
+    PP(y_pos.i.hi, 0x260),
+};
+static const struct ProtoObjectRow proto_owl_rows[] = {
+    { PP_CALL(func_80076364), { PP(stun_timer, 1), PP(x_pos.i.hi, 0x990) } },
+    { PP_CALL(func_80076364), { PP(stun_timer, 1), PP(x_pos.i.hi, 0x910) } },
+    { PP_CALL(func_80076364), { PP(stun_timer, 1), PP(x_pos.i.hi, 0x954) } },
+    { PP_CALL(func_80076364), { PP(stun_timer, 0), PO(y_pos.i.hi, 0x258), RIGHT } },
+    { PP_CALL(func_80076364), { PP(stun_timer, 0), PO(y_pos.i.hi, 0x258), LEFT } },
+    { PP_CALL(func_80076364), { PP(stun_timer, 0), PO(y_pos.i.hi, 0x200), PO(x_pos.i.hi, 0x2000), PO_SEED(2) } },
+    { PP_CALL(func_8007E7AC_demo), { CORNER(0), AT_WAYPOINT } },
+    { PP_CALL(func_8007E7AC_demo), { CORNER(1), PO(x_pos.i.hi, 0x2000) } },
+    { PP_CALL(func_8007E7AC_demo), { CORNER(2), AT_WAYPOINT } },
+    { PP_CALL(func_8007E7AC_demo), { CORNER(3), PO(x_pos.i.hi, 0x2000) } },
+    { PP_CALL(func_8007651C), { PO(x_pos.i.hi, 0x900), PP(x_pos.i.hi, 0x900), PO(x_speed, -0x10000) } },
+    { PP_CALL(func_8007651C), { PO(x_pos.i.hi, 0x900), PP(x_pos.i.hi, 0x900), PO(x_speed, 0x10000) } },
+    { PP_CALL(func_8007651C), { PO(x_pos.i.hi, 0x9C0), PP(x_pos.i.hi, 0x9C0), PO(x_speed, 0x10000) } },
+    { PP_CALL(func_800760C4), { PP(x_pos.i.hi, 0x960), PP(y_pos.i.hi, 0x260) } },
+    { PP_CALL(func_800760C4), { PP(x_pos.i.hi, 0x940), PP(y_pos.i.hi, 0x100) } },
+    { PP_CALL(storm_owl_reenter_warp), { CORNER(0) } },
+    { PP_CALL(storm_owl_reenter_warp), { CORNER(1) } },
+    { PP_CALL(storm_owl_reenter_warp), { CORNER(2) } },
+    { PP_CALL(storm_owl_reenter_warp), { CORNER(3), PP(x_pos.i.hi, 0xB00) } },
+    { PP_CALL(storm_owl_reenter_warp), { CORNER(4) } },
+    { PP_CALL(storm_owl_storm_end), { PO(unk7C, 1), PP(x_pos.i.hi, 0x980) } },
+    { PP_CALL(storm_owl_storm_end), { PO(unk7C, 1), PP(x_pos.i.hi, 0x900) } },
+    { PP_CALL(storm_owl_feather_takeoff), { PO(unk7C, 1), PP(x_pos.i.hi, 0x980) } },
+    { PP_CALL(storm_owl_feather_takeoff), { PO(unk7C, 1), PP(x_pos.i.hi, 0x900) } },
+    { PP_CALL(storm_owl_feather_volley_wait), { PO(ext.main_60.feather_mask, 0), PP(x_pos.i.hi, 0x980) } },
+    { PP_CALL(storm_owl_feather_volley_wait), { PO(ext.main_60.feather_mask, 0), PP(x_pos.i.hi, 0x900) } },
+    { PP_CALL(storm_owl_choose_corner), { PP(x_pos.i.hi, 0x980), PO_SEED(1) } },
+    { PP_CALL(storm_owl_choose_corner), { PP(x_pos.i.hi, 0x980), PO_SEED(2) } },
+    { PP_CALL(storm_owl_spawn_cyclones), { CORNER(1) } },
+    { PP_CALL(storm_owl_grab_carry), { PO(collision_flags, 0), RIGHT, PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_start_wait_player), { PP(x_pos.i.hi, 0x9D0) } },
+    { PP_CALL(func_8007E1A8_demo), { PO(unk5, 1), PO(hp, 0x20) } },
+    { PP_CALL(func_8007E278_demo), { PO(unk7C, 2), PO(unk7E, 1) } },
+    { PP_CALL(func_8007E278_demo), { PO(unk7C, 1) } },
+};
+static const u32 proto_owl_expected[][8] = {
+#include "main_60_storm_owl_proto_expected.inc"
+};
+static void proto_owl_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    if (self->unk7E == 0x100) {
+        self->x_pos.i.hi = storm_owl_waypoints[self->ext.main_60.corner].x;
+        self->unk7E = 0;
+    }
+}
+static u32 proto_owl(u32 row)
+{
+    return proto_object_case(1, row, proto_owl_rows, proto_owl_expected, storm_owl_base, COUNT(storm_owl_base),
+        func_800751AC, proto_owl_setup);
+}
+
+void storm_owl_intro_fill_health(struct MainObj* self);
+void storm_owl_grab_slam(struct MainObj* self);
+void func_80076D14(struct MainObj* self);
+void storm_owl_cyclone_start(struct MainObj* self);
+static const struct ProtoObjectRow proto_owl_more_rows[] = {
+    { PP_CALL(storm_owl_intro_fill_health), { PO(unk7C, 1), PO(hp, 0x10) } },
+    { PP_CALL(storm_owl_intro_fill_health), { PO(unk7C, 2), PO(hp, 0x30) } },
+    { PP_CALL(func_80076D14), { PO(unk7C, 2) } },
+    { PP_CALL(func_80076D14), { PO(unk7C, 1), PO(ext.main_60.shot_count, 3) } },
+    { PP_CALL(func_80076D14), { PO(unk7C, 1), PO(ext.main_60.shot_count, 0) } },
+    { PP_CALL(storm_owl_cyclone_start), { CORNER(0) } },
+    { PP_CALL(storm_owl_cyclone_start), { CORNER(1), PP(x_pos.i.hi, 0x980) } },
+};
+static const u32 proto_owl_more_expected[][8] = {
+#include "main_60_storm_owl_more_proto_expected.inc"
+};
+static u32 proto_owl_more(u32 row)
+{
+    return proto_object_case_at(2, row, proto_owl_more_rows, proto_owl_more_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, NULL, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+static const struct ProtoObjectRow proto_owl_update_rows[] = {
+    { PP_CALL(func_8007E1A8_demo), { PO(unk5, 6), PO(unk6, 0), PO(hp, 1) }, PO_HIT },
+    { PP_CALL(func_8007E1A8_demo), { PO(unk5, 6), PO(unk6, 0), PO(hp, 0x20), PO(unk7E, 0x200) } },
+};
+static const u32 proto_owl_update_expected[][8] = {
+#include "main_60_storm_owl_update_proto_expected.inc"
+};
+static void proto_owl_update_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    (void)row;
+    if (self->unk7E == 0x200) {
+        self->x_pos.i.hi = background_objects[self->bg_offset].x_pos.i.hi + 0xA0;
+        self->y_pos.i.hi = background_objects[self->bg_offset].y_pos.i.hi + 0x60;
+        self->unk7E = 0;
+    }
+}
+static u32 proto_owl_update(u32 row)
+{
+    return proto_object_case_at(3, row, proto_owl_update_rows, proto_owl_update_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, proto_owl_update_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+
+void storm_owl_reenter_wait(struct MainObj* self);
+void storm_owl_intro_roar(struct MainObj* self);
+void storm_owl_intro_pose(struct MainObj* self);
+void storm_owl_intro_start_health_bar(struct MainObj* self);
+void storm_owl_intro_rise(struct MainObj* self);
+void storm_owl_grab_leave(struct MainObj* self);
+void storm_owl_feather_leave(struct MainObj* self);
+void storm_owl_feather_fire(struct MainObj* self);
+void storm_owl_feather_volley_start(struct MainObj* self);
+void storm_owl_feather_volley_release(struct MainObj* self);
+void storm_owl_storm_begin(struct MainObj* self);
+static const struct ProtoObjectRow proto_owl_steps_rows[] = {
+    { PP_CALL(storm_owl_start_warning), { PO(unk5, 1) } },
+    { PP_CALL(storm_owl_spawn_intro_wind), { RIGHT } },
+    { PP_CALL(storm_owl_reenter_wait), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_intro_roar), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_intro_pose), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_feather_fire), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_feather_volley_release), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_storm_begin), { PO(unk7C, 1), CORNER(0) } },
+    { PP_CALL(storm_owl_intro_start_health_bar), { PO(unk7E, 0) } },
+    { PP_CALL(storm_owl_intro_rise), { PO(y_pos.i.hi, 0x200), PO(x_speed, 0), PO(y_speed, -0x10000) } },
+    { PP_CALL(storm_owl_grab_leave), { PO(x_pos.i.hi, 0x2000), PP(stun_timer, 1), PO_SEED(1) } },
+    { PP_CALL(storm_owl_feather_leave), { PO(x_pos.i.hi, 0x2000), PO_SEED(1) } },
+    { PP_CALL(storm_owl_feather_volley_start), { PP(x_pos.i.hi, 0x900) } },
+    { PP_CALL(storm_owl_feather_volley_start), { PP(x_pos.i.hi, 0x980) } },
+};
+static const u32 proto_owl_steps_expected[][8] = {
+#include "main_60_storm_owl_steps_proto_expected.inc"
+};
+static void proto_owl_steps_setup(void* object, u32 row)
+{
+    (void)object;
+    (void)row;
+    abc_object.unkC = 0;
+}
+static u32 proto_owl_steps_dialogue(u32 result)
+{
+    return proto_hash(result, &abc_object, sizeof(abc_object));
+}
+static u32 proto_owl_steps(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_owl_steps_dialogue;
+    seen = proto_object_case_at(4, row, proto_owl_steps_rows, proto_owl_steps_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, proto_owl_steps_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#ifdef VERSION_SATURN_PROTO
+void storm_owl_start_wait_warning(struct MainObj* self);
+void storm_owl_feather_volley_aim(struct MainObj* self);
+void storm_owl_feather_volley_leave(struct MainObj* self);
+void storm_owl_storm_leave(struct MainObj* self);
+static const struct ProtoObjectRow proto_owl_leave_rows[] = {
+    { PP_CALL(storm_owl_start_wait_warning), { PO(unk5, 2) } },
+    { PP_CALL(func_800751AC), { PP(x_pos.i.hi, 0x980) } },
+    { PP_CALL(storm_owl_feather_volley_aim), { PO(unk7C, 1) } },
+    { PP_CALL(storm_owl_feather_volley_leave), { PO(x_pos.i.hi, 0x2000), PO_SEED(1) } },
+    { PP_CALL(storm_owl_storm_leave), { PO(x_pos.i.hi, 0x2000), PO_SEED(1) } },
+};
+static const u32 proto_owl_leave_expected[][8] = {
+#include "main_60_storm_owl_leave_proto_expected.inc"
+};
+static void proto_owl_leave_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    struct EffectObj* effect = &effect_objects[COUNT(effect_objects) - 1];
+    memset(effect, 0, sizeof(*effect));
+    self->ext.main_60.effect = effect;
+    proto_owl_steps_setup(object, row);
+}
+static u32 proto_owl_leave(u32 row)
+{
+    return proto_object_case_at(5, row, proto_owl_leave_rows, proto_owl_leave_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, proto_owl_leave_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_OWL_LEAVE_CASES COUNT(proto_owl_leave_rows)
+
+#include "support/proto_terrain.h"
+void storm_owl_intro_land(struct MainObj* self);
+struct ProtoOwlTerrain {
+    s16 y;
+    u16 shape;
+};
+static const struct ProtoOwlTerrain proto_owl_terrain[] = {
+    { 0x1F8, SHAPED_ROWS_FROM(1) },
+    { 0x202, SHAPED_ROWS_BELOW(1) },
+    { 0x1F8, SHAPED_ROWS_FROM(1) },
+    { 0x1F8, SHAPED_ROWS_FROM(1) },
+};
+static const struct ProtoObjectRow proto_owl_floor_rows[] = {
+    { PP_CALL(storm_owl_intro_land), { PO(x_speed, 0), PO(y_speed, 0), PO(gravity, 0) } },
+    { PP_CALL(storm_owl_grab_carry), { PO(x_speed, 0), PO(y_speed, 0x1000), PO(gravity, 0x1000), LEFT, PO(unk7C, 2) } },
+    { PP_CALL(storm_owl_grab_slam), { PO(x_speed, 0), PO(y_speed, 0), PO(gravity, 0), LEFT, PP(stun_timer, 1) } },
+    { PP_CALL(storm_owl_grab_slam), { PO(x_speed, 0), PO(y_speed, 0), PO(gravity, 0), RIGHT, PP(stun_timer, 1) } },
+};
+static const u32 proto_owl_floor_expected[][8] = {
+#include "main_60_storm_owl_floor_proto_expected.inc"
+};
+static void proto_owl_floor_setup(void* object, u32 row)
+{
+    struct MainObj* self = object;
+    proto_terrain(0x38, proto_owl_terrain[row].shape);
+    self->bg_offset = 0;
+    self->x_pos.val = 0x950 << 16;
+    self->y_pos.val = (s32)proto_owl_terrain[row].y << 16;
+    self->unk18.val = self->x_pos.val;
+    self->unk1C.val = self->y_pos.val;
+}
+static u32 proto_owl_floor_tiles(u32 result)
+{
+    return proto_hash(result, shaped_tiles, sizeof(shaped_tiles));
+}
+static u32 proto_owl_floor(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_owl_floor_tiles;
+    seen = proto_object_case_at(6, row, proto_owl_floor_rows, proto_owl_floor_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, proto_owl_floor_setup,
+        &main_objects[PO_SLOT], sizeof(struct MainObj), PO_SLOT, PO_MORE);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_OWL_FLOOR_CASES COUNT(proto_owl_floor_rows)
+
+void storm_owl_patrol(struct MainObj* self);
+void storm_owl_patrol_wait(struct MainObj* self);
+void storm_owl_grab(struct MainObj* self);
+void func_80075C6C(struct MainObj* self);
+static const struct ProtoObjectRow proto_owl_exec_rows[] = {
+    { PP_CALL(func_80075C6C), { PO(unk5, 2), PO(unk6, 6), RIGHT } },
+    { PP_CALL(storm_owl_patrol), { PO(unk5, 3), PO(unk6, 0), CORNER(1), RIGHT } },
+    { PP_CALL(storm_owl_patrol), { PO(unk5, 3), PO(unk6, 2), CORNER(1), RIGHT } },
+    { PP_CALL(storm_owl_grab), { PO(unk5, 4), PO(unk6, 0), RIGHT } },
+};
+static const u32 proto_owl_exec_expected[][8] = {
+#include "main_60_storm_owl_exec_proto_expected.inc"
+};
+static u32 proto_owl_exec(u32 row)
+{
+    return proto_object_case_at(7, row, proto_owl_exec_rows, proto_owl_exec_expected, storm_owl_base,
+        COUNT(storm_owl_base), (void (*)(void*))func_800751AC, NULL, &main_objects[PO_SLOT],
+        sizeof(struct MainObj), PO_SLOT, PO_MORE);
+}
+#define PROTO_OWL_EXEC_CASES COUNT(proto_owl_exec_rows)
+#else
+#define PROTO_OWL_EXEC_CASES 0
+#define PROTO_OWL_LEAVE_CASES 0
+#define PROTO_OWL_FLOOR_CASES 0
+#endif
+const struct CTestGroup c_test_groups[] = {
+    { "proto_storm_owl", 0, 0, COUNT(proto_owl_rows), proto_owl },
+    { "proto_storm_owl_more", 0, 0, COUNT(proto_owl_more_rows), proto_owl_more },
+    { "proto_storm_owl_update", 0, 0, COUNT(proto_owl_update_rows), proto_owl_update },
+    { "proto_storm_owl_steps", 0, 0, COUNT(proto_owl_steps_rows), proto_owl_steps },
+#ifdef VERSION_SATURN_PROTO
+    { "proto_storm_owl_leave", 0, 0, PROTO_OWL_LEAVE_CASES, proto_owl_leave },
+    { "proto_storm_owl_floor", 0, 0, PROTO_OWL_FLOOR_CASES, proto_owl_floor },
+    { "proto_storm_owl_exec", 0, 0, PROTO_OWL_EXEC_CASES, proto_owl_exec },
+#endif
+};
+const u32 c_test_group_count = COUNT(c_test_groups);
+const u32 c_test_count = COUNT(proto_owl_rows) + COUNT(proto_owl_more_rows) + COUNT(proto_owl_update_rows) + COUNT(proto_owl_steps_rows) + PROTO_OWL_LEAVE_CASES + PROTO_OWL_FLOOR_CASES + PROTO_OWL_EXEC_CASES;
 #endif

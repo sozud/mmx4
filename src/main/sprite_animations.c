@@ -1,7 +1,7 @@
 #include "common.h"
 #include "main/sprite_animations.h"
 #ifdef VERSION_DEMO
-union PlayerFrameOffsetData D_8011B230 = { {
+union PlayerFrameOffsetData D_8011B230 = {
     0,
     0,
     0,
@@ -514,7 +514,7 @@ union PlayerFrameOffsetData D_8011B230 = { {
     0,
     0,
     0,
-} };
+};
 
 s8 D_800E7748_demo[512] = {
     0,
@@ -3355,6 +3355,41 @@ union AnimationStep D_800E87C0_demo[] = {
     { 96, 0, 0, 0x19 },
 };
 
+#ifdef VERSION_SATURN_PROTO
+union AnimationStep* D_8011BF40[31] = {
+    D_800E7F48_demo,
+    D_800E7F60_demo,
+    D_800E7F78_demo,
+    D_800E7F98_demo,
+    D_800E7FAC_demo,
+    D_800E7FC0_demo,
+    D_800E7FE8_demo,
+    D_800E7FFC_demo,
+    D_800E8194_demo,
+    D_800E800C_demo,
+    D_800E8020_demo,
+    D_800E8034_demo,
+    D_800E8054_demo,
+    D_800E807C_demo,
+    D_800E8094_demo,
+    D_800E80AC_demo,
+    D_800E80E0_demo,
+    D_800E8114_demo,
+    D_800E8138_demo,
+    D_800E8160_demo,
+    D_800E8170_demo,
+    D_800E81BC_demo,
+    D_800E81E4_demo,
+    D_800E8210_demo,
+    D_800E81D4_demo,
+    D_800E8204_demo,
+    D_800E8228_demo,
+    D_800E81E4_demo,
+    D_800E8204_demo,
+    D_800E81BC_demo,
+    D_800E81D4_demo,
+};
+#else
 union AnimationStep* D_8011BF40[41] = {
     D_800E7F48_demo,
     D_800E7F60_demo,
@@ -3398,6 +3433,7 @@ union AnimationStep* D_8011BF40[41] = {
     D_800E81BC_demo,
     D_800E81D4_demo,
 };
+#endif
 
 union AnimationStep* D_8011C070[9] = {
     D_800E8290_demo,

@@ -229,10 +229,43 @@ static u32 test_wc(u32 row)
     return object_run(wc_cases[row], row, &wc_expected[row * 10]);
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define WS(field, value) PS(struct ShotObj, field, value)
+static const struct ProtoPoke proto_wcs_base[] = { WS(id, 6), WS(state, 1) };
+static const struct ProtoObjectRow proto_wcs_rows[] = {
+    { PP_CALL(wall_crawler_shot_fly), { WS(x_pos.i.hi, 0x2000), WS(unk84.value, 0), WS(unk70, 0) } },
+};
+#undef WS
+static const u32 proto_wcs_expected[][8] = {
+#include "shot_06_wall_crawler_shot_fly_proto_expected.inc"
+};
+static void proto_wcs_setup(void* object, u32 row)
+{
+    struct ShotObj* self = object;
+    (void)row;
+    memset(weapon_objects, 0, sizeof(weapon_objects));
+    self->bg_offset = g_Player.bg_offset;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_wcs(u32 row)
+{
+    return proto_object_case_at(1, row, proto_wcs_rows, proto_wcs_expected, proto_wcs_base, COUNT(proto_wcs_base),
+        NULL, proto_wcs_setup, &shot_objects[COUNT(shot_objects) - 1], sizeof(struct ShotObj),
+        COUNT(main_objects), PO_MORE);
+}
+#define PROTO_WCS_CASES COUNT(proto_wcs_rows)
+#else
+#define PROTO_WCS_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_wall_crawler_shot_fly", 0, 0, PROTO_WCS_CASES, proto_wcs },
+#endif
     { "wall_crawler_shot_flight", 0, 0, COUNT(wc_cases), test_wc },
     { "wall_crawler_shot_default", NULL, wall_crawler_shot_default_cases_expected, COUNT(wall_crawler_shot_default_cases_expected), default_case },
     { "shot_spawn_directions", NULL, NULL, 64, direction },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(wall_crawler_shot_default_cases_expected) + 64 + COUNT(wc_cases);
+const u32 c_test_count = PROTO_WCS_CASES + COUNT(wall_crawler_shot_default_cases_expected) + 64 + COUNT(wc_cases);

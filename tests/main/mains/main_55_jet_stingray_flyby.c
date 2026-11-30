@@ -681,7 +681,37 @@ static u32 crash_flying(u32 row)
     return so.unk6;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+static const struct ProtoPoke proto_flyby_base[] = { PO(id, 0x37), PO(state, 7), PO(x_pos.i.hi, 0x100),
+    PO(y_pos.i.hi, 0x80) };
+static const struct ProtoObjectRow proto_flyby_rows[] = {
+    { PP_CALL(func_8006F86C), { PO(unk6, 2), PO(x_speed, 0x40000), PO_SEED(0) } },
+};
+static const u32 proto_flyby_expected[][8] = {
+#include "main_55_jet_stingray_flyby_crash_proto_expected.inc"
+};
+static void proto_flyby_setup(struct MainObj* self, u32 row)
+{
+    (void)row;
+    self->bg_offset = g_Player.bg_offset;
+    saturn_frame_counter = 1;
+    memset(visual_objects, 0, sizeof(visual_objects));
+}
+static u32 proto_flyby(u32 row)
+{
+    return proto_object_case(1, row, proto_flyby_rows, proto_flyby_expected, proto_flyby_base, COUNT(proto_flyby_base),
+        NULL, proto_flyby_setup);
+}
+#define PROTO_FLYBY_CASES COUNT(proto_flyby_rows)
+#else
+#define PROTO_FLYBY_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_jet_stingray_flyby_crash", 0, 0, PROTO_FLYBY_CASES, proto_flyby },
+#endif
     { "flyby_windup", 0, 0, COUNT(flyby_windup_cases), test_flyby_windup },
     { "flyby_states", 0, 0, COUNT(flyby_states_cases), test_flyby_states },
     { "flyby_cruise_states", NULL, flyby_cruise_states_cases_expected, COUNT(flyby_cruise_states_cases_expected), flyby_cruise_states_run },
@@ -693,4 +723,4 @@ const struct CTestGroup c_test_groups[] = {
     { "crash_flying", 0, 0, 1, crash_flying },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(flyby_windup_cases) + COUNT(flyby_states_cases) + COUNT(flyby_cruise_states_cases_expected) + COUNT(stingray_flyby_rise_boundary_cases_expected) + 8 + COUNT(pool_full_cases) + 36 + COUNT(flyby_main_cases) + 1;
+const u32 c_test_count = PROTO_FLYBY_CASES + COUNT(flyby_windup_cases) + COUNT(flyby_states_cases) + COUNT(flyby_cruise_states_cases_expected) + COUNT(stingray_flyby_rise_boundary_cases_expected) + 8 + COUNT(pool_full_cases) + 36 + COUNT(flyby_main_cases) + 1;

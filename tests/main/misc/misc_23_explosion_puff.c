@@ -120,10 +120,47 @@ static const CTestCase explosion_puff_steps_cases[] = {
 };
 static const u32 explosion_puff_steps_cases_expected[] = { 0x08010141u, 0x08100000u, 0x08100141u };
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+#define EP(field, value) PS(struct MiscObj, field, value)
+static const struct ProtoPoke proto_puff_base[] = { EP(id, 23) };
+static const struct ProtoObjectRow proto_puff_rows[] = {
+    { PP_CALL(explosion_puff_update), { EP(state, 0), EP(unk7, 0), EP(ext.unk.unk54, 2), PO_SEED(0x1234) } },
+};
+#undef EP
+static const u32 proto_puff_expected[][8] = {
+#include "misc_23_explosion_puff_proto_expected.inc"
+};
+static void proto_puff_setup(void* object, u32 row)
+{
+    struct MiscObj* self = object;
+    (void)row;
+    self->x_pos = g_Player.x_pos;
+    self->y_pos = g_Player.y_pos;
+}
+static u32 proto_puff_extra(u32 result) { return proto_hash(result, &cur_random, sizeof(cur_random)); }
+static u32 proto_puff(u32 row)
+{
+    u32 seen;
+    proto_object_extra = proto_puff_extra;
+    seen = proto_object_case_at(1, row, proto_puff_rows, proto_puff_expected, proto_puff_base, COUNT(proto_puff_base),
+        NULL, proto_puff_setup, &misc_objects[COUNT(misc_objects) - 1], sizeof(struct MiscObj),
+        COUNT(main_objects), 0);
+    proto_object_extra = NULL;
+    return seen;
+}
+#define PROTO_PUFF_CASES COUNT(proto_puff_rows)
+#else
+#define PROTO_PUFF_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_explosion_puff_init", 0, 0, PROTO_PUFF_CASES, proto_puff },
+#endif
     { "explosion_puff_animation_start", NULL, explosion_puff_animation_start_cases_expected, COUNT(explosion_puff_animation_start_cases_expected), puff_case },
     { "explosion_puff_animate", 0, 0, 2, test_explosion_puff_animate },
     { "explosion_puff_steps", explosion_puff_steps_cases, explosion_puff_steps_cases_expected, COUNT(explosion_puff_steps_cases), 0 },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(explosion_puff_animation_start_cases_expected) + 2 + COUNT(explosion_puff_steps_cases);
+const u32 c_test_count = PROTO_PUFF_CASES + COUNT(explosion_puff_animation_start_cases_expected) + 2 + COUNT(explosion_puff_steps_cases);

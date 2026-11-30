@@ -71,9 +71,35 @@ static u32 flyout(u32 row)
     return 1;
 }
 
+#ifdef VERSION_SATURN_PROTO
+#include "support/proto_object_fixture.h"
+void stage_select_flyout_init(struct QuadObj*);
+#define FQ(field, value) PS(struct QuadObj, field, value)
+static const struct ProtoPoke proto_flyout_base[] = { FQ(id, 2), FQ(state, 0), FQ(unk2, 3) };
+static const struct ProtoObjectRow proto_flyout_exec_rows[] = {
+    { PP_CALL(stage_select_flyout_init), { FQ(bg_offset, 1), FQ(on_screen, 0) } },
+};
+#undef FQ
+static const u32 proto_flyout_exec_expected[][8] = {
+#include "quad_02_stage_select_flyout_exec_proto_expected.inc"
+};
+static u32 proto_flyout_exec(u32 row)
+{
+    return proto_object_case_at(1, row, proto_flyout_exec_rows, proto_flyout_exec_expected, proto_flyout_base,
+        COUNT(proto_flyout_base), NULL, NULL, &g_QuadObjects[COUNT(g_QuadObjects) - 1],
+        sizeof(struct QuadObj), COUNT(main_objects), PO_MORE);
+}
+#define PROTO_FLYOUT_CASES COUNT(proto_flyout_exec_rows)
+#else
+#define PROTO_FLYOUT_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
+#ifdef VERSION_SATURN_PROTO
+    { "proto_stage_select_flyout_exec", 0, 0, PROTO_FLYOUT_CASES, proto_flyout_exec },
+#endif
     { "stage_select_flyout_wait", 0, 0, 2, test_stage_select_flyout_wait },
     { "flyout_all_targets_cardinal_crossings_and_scales", NULL, NULL, 64, flyout },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 2 + 64;
+const u32 c_test_count = PROTO_FLYOUT_CASES + 2 + 64;
