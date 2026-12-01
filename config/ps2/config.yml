@@ -1,0 +1,43 @@
+object: disks/ps2/MMX4.BIN
+hash: 51b7af157ff5b569a120cdbe58414f9c86d31080
+symbols: config/ps2/symbols.txt
+mwo3_rodata_start: 0x75FB70
+splits: config/ps2/splits.txt
+# dtk-multi sizes data objects itself
+detect_objects: false
+block_relocations:
+- source: .data:0x00732CC0
+- source: .data:0x00732D00
+- source: .data:0x0073AE00
+- source: .data:0x00747B10
+- source: .data:0x00747B20
+- source: .data:0x0074F0D0
+- source: .data:0x0074F0D4
+- source: .data:0x0074F0E8
+- source: .data:0x0074F118
+- source: .data:0x0074F670
+- source: .data:0x0074F6B0
+- source: .data:0x0074FCE0
+- source: .data:0x0074FD20
+- source: .data:0x0074FD60
+- source: .data:0x0074FF04
+- source: .data:0x0074FF54
+- source: .data:0x0074FFF4
+- source: .data:0x0074FFF8
+- source: .data:0x0074FFFC
+- source: .data:0x007501CC
+- source: .data:0x007501D0
+- source: .data:0x00750564
+- source: .data:0x00755728
+- source: .data:0x00755738
+- source: .data:0x00755748
+- source: .data:0x00755758
+- source: .data:0x0075AE34
+- source: .data:0x0075CC34
+- source: .data:0x0075CC3C
+- source: .data:0x0075D78C
+- source: .data:0x0075D794
+- source: .data:0x0075E1C4
+- source: .data:0x0075E1D4
+- source: .data:0x0075E2CC
+- source: .data:0x0075E48C

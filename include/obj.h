@@ -1292,7 +1292,11 @@ struct PlayerObj {
     s8 armor_parts;
     s8 weapon_energy[0x10];
     u8 arm_type;
+#ifdef MMX4_PS2
+    u8 boss_flags;
+#else
     s8 boss_flags;
+#endif
     s8 stun_timer;
     s8 combo;
     s8 update_delay;
@@ -2051,7 +2055,11 @@ struct Misc6Ext {
             s16 y;
         } position;
     } saved_position;
+#ifdef MMX4_PS2
+    s8 timer;
+#else
     u8 timer;
+#endif
 };
 
 struct Misc20Ext {
@@ -2521,12 +2529,22 @@ struct GameThread {
     u16 state;
     s16 timer;
     u32 unk4;
+#ifdef MMX4_PS2
+    s32 handle;
+#else
     u32 handle;
+#endif
     u32 unkC;
     u32 stack;
+#ifdef MMX4_PS2
+    u32 unk14[28];
+    u32 global_pointer;
+    u8 pad48[0xC0 - 0x88];
+#else
     u32 unk14[12];
     u32 global_pointer;
     u8 pad48[0x80 - 0x48];
+#endif
 };
 
 extern struct PlayerObj g_Player;
@@ -2801,7 +2819,9 @@ struct QuadObj {
     struct PlayerObj* unk5C; // might be something else
 }; // size 0x60
 
-#if defined(MMX4_WIN32) || defined(_MSC_VER) || defined(__MWERKS__)
+#if defined(MMX4_PS2)
+#pragma pack(1)
+#elif defined(MMX4_WIN32) || defined(_MSC_VER) || defined(__MWERKS__)
 #pragma pack(push, 1)
 #endif
 union EngineCharacterState {
@@ -2826,7 +2846,9 @@ union EngineCharacterState {
     fields;
 };
 
-#if defined(MMX4_WIN32) || defined(_MSC_VER) || defined(__MWERKS__)
+#if defined(MMX4_PS2)
+#pragma pack()
+#elif defined(MMX4_WIN32) || defined(_MSC_VER) || defined(__MWERKS__)
 #pragma pack(pop)
 #endif
 

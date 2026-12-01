@@ -640,3 +640,61 @@ jobs:
         with:
           name: gc_report
           path: gc/build/GXGE08/report.json
+
+  ps2:
+    name: Build PS2 (X Collection)
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Clone main repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install requirements
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes binutils-mipsel-linux-gnu ninja-build
+      - name: Get game dependencies
+        uses: actions/checkout@v7
+        with:
+          repository: sozud/mmx4-deps
+          ref: main
+          token: ${{ secrets.MMX4_DEPS_TOKEN }}
+          path: disks/dependencies
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ps2/MMX4.BIN
+      - name: Set up the PS2 build
+        run: |
+          mkdir -p disks/ps2 build/ps2/tools build/ps2dtk/tools build/ps2/compilers/mwcps2-3.0.1b95-040309
+          cp disks/dependencies/ps2/MMX4.BIN disks/ps2/
+          curl -sSfL -o build/ps2/tools/wibo https://github.com/decompals/wibo/releases/download/1.2.0/wibo-x86_64
+          chmod +x build/ps2/tools/wibo
+          curl -sSfL https://github.com/decompme/compilers/releases/download/compilers/mwcps2-3.0.1b95-040309.tar.gz | tar -xz -C build/ps2/compilers/mwcps2-3.0.1b95-040309
+          tag=$(sed -n 's/^config.objdiff_tag = "\(.*\)"/\1/p' gc/configure.py)
+          python3 gc/tools/download_tool.py objdiff-cli build/ps2dtk/tools/objdiff-cli --tag "$tag"
+      - name: Build and check MMX4.BIN (dtk-multi, mwldps2)
+        run: |
+          python3 tools/ps2/dtk_configure.py
+          ninja -f build/ps2dtk/build.ninja
+      - name: Check that dtk split leaves the config unchanged
+        run: git diff --exit-code config/ps2
+      - name: Check that dtk's asm reassembles to its objects
+        run: sh tools/ps2/dtk_asm_check.sh
+      - name: Generate the objdiff report
+        run: |
+          ninja -f build/ps2dtk/build.ninja progress
+          build/ps2dtk/tools/objdiff-cli report generate -o build/ps2dtk/report.json
+      - name: Check matched functions
+        run: |
+          python3 -c "import json, sys; n = json.load(open('build/ps2dtk/report.json'))['measures'].get('matched_functions', 0); print(n, 'matched functions'); sys.exit(n < 2970)"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ps2_report
+          path: build/ps2dtk/report.json
+          if-no-files-found: ignore

@@ -407,7 +407,7 @@ def load_build_config(
         return None
 
     def versiontuple(v: str) -> Tuple[int, ...]:
-        return tuple(map(int, (v.split("."))))
+        return tuple(map(int, (v.split("-")[0].split("."))))
 
     f = open(build_config_path, "r", encoding="utf-8")
     build_config: BuildConfig = json.load(f)

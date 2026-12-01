@@ -7,6 +7,8 @@ A matching decompilation of *Mega Man X4* (PlayStation, 1997).
 [![EU](https://decomp.dev/sozud/mmx4/eu.svg?mode=shield&category=game&label=EU)](https://decomp.dev/sozud/mmx4)
 [![JP demo](https://decomp.dev/sozud/mmx4/demo.svg?mode=shield&category=game&label=JP%20demo)](https://decomp.dev/sozud/mmx4)
 [![GameCube](https://decomp.dev/sozud/mmx4/gc.svg?mode=shield&category=game&label=GameCube)](https://decomp.dev/sozud/mmx4)
+[![PS2](https://decomp.dev/sozud/mmx4/ps2.svg?mode=shield&category=game&label=PS2)](https://decomp.dev/sozud/mmx4)
+[![Windows](https://decomp.dev/sozud/mmx4/win32.svg?mode=shield&category=game&label=Windows)](https://decomp.dev/sozud/mmx4)
 [![Build](https://github.com/sozud/mmx4/actions/workflows/build.yaml/badge.svg)](https://github.com/sozud/mmx4/actions/workflows/build.yaml)
 
 The same C source builds:
@@ -15,6 +17,8 @@ The same C source builds:
 - a native PC port for Linux (US and JP)
 - a non-matching Sega Saturn build
 - the GameCube version from Mega Man X Collection
+- the PS2 version from Mega Man X Collection
+- the original Windows version (`MMX4.exe`)
 
 This repository does not contain any game assets. You need your own copy of the game.
 
@@ -28,6 +32,8 @@ This repository does not contain any game assets. You need your own copy of the 
 | JP demo   | `X4.EXE` (SLPM-80121 demo disc, May 8 1997) | GCC 2.7.2 | `check.demo.txt` |
 | Saturn US | `0.BIN`, `X4LOW.X4`   | `sh-elf-gcc` (retail: SHC) | non-matching   |
 | GameCube  | `x4.rel` (GXGE08)     | CodeWarrior GC/2.6        | `gc/config/GXGE08/build.sha1` |
+| PS2       | `MMX4.BIN` (SLUS-21370) | CodeWarrior PS2 3.0.1   | `config/ps2/config.yml` hash |
+| Windows   | `MMX4.exe`            | MSVC 5.0 SP3              | `config/x86/config.yml` hash |
 
 ## Building the PlayStation executables
 
