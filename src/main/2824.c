@@ -50,6 +50,9 @@ void __main(void);
 
 #ifdef MMX4_PC
 #include "../pc/oracle.h"
+#ifdef MMX4_PC_EDITOR
+#include "../pc/editor.h"
+#endif
 
 void mmx4_pc_finish_cd_load(void);
 #endif
@@ -83,6 +86,10 @@ void func_80012024(void)
         PutDispEnv(&cur_draw_info->dispenv);
         PutDrawEnv(&cur_draw_info->drawenv);
         DrawOTag(&cur_draw_info->ordering_table.end);
+#ifdef MMX4_PC_EDITOR
+        if (mmx4_pc_editor_frame_boundary())
+            continue;
+#endif
         SP_DRAW_BUFFER ^= 1;
         cur_draw_info = &draw_infos[SP_DRAW_BUFFER];
         ClearOTagR(&cur_draw_info->ordering_table.start, 0xC);

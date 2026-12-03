@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef MMX4_PC_EDITOR
+#include "editor.h"
+#endif
 
 #ifdef _WIN32
 #define setenv(name, value, overwrite) _putenv_s(name, value)
@@ -171,6 +174,10 @@ int main(int argc, char** argv)
         return 1;
 
     Psyz_SpuInit();
+#ifdef MMX4_PC_EDITOR
+    mmx4_editor_set_disc(disc);
+    mmx4_pc_editor_register();
+#endif
     if (getenv("MMX4_MAX_FRAMES") != NULL)
         Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
     func_80012024();
