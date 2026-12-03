@@ -145,7 +145,7 @@ void func_80028DB4(void)
             dataPtr[0] &= 0xF0;
         else
 #endif
-        dataPtr[0] &= 0x70;
+            dataPtr[0] &= 0x70;
         dataPtr += 8;
     }
 }

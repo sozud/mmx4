@@ -35,8 +35,7 @@ int editor_screen_render(const uint16_t* tiles, const uint32_t* attributes,
                 return 0;
             unsigned u0 = (attr >> 12) & 0xf0;
             unsigned v0 = (attr >> 16) & 0xf0;
-            unsigned clut = 0x7900 | ((attr & 0xf000) >> 6) |
-                ((attr & 0xf00) >> 8);
+            unsigned clut = 0x7900 | ((attr & 0xf000) >> 6) | ((attr & 0xf00) >> 8);
             unsigned clut_x = (clut & 63) * 16;
             unsigned clut_y = clut / 64;
             if (clut_y >= VRAM_HEIGHT || clut_x + 15 >= VRAM_WIDTH)

@@ -12,7 +12,7 @@ static uint16_t vram[W * EDITOR_PICK_VRAM_HEIGHT];
 
 static struct EditorPickPacket packet(uint8_t code, int count, const uint32_t* words)
 {
-    struct EditorPickPacket p = {code, (uint8_t)count, {0}};
+    struct EditorPickPacket p = { code, (uint8_t)count, { 0 } };
     memcpy(p.words, words, (size_t)count * 4);
     return p;
 }
@@ -31,14 +31,14 @@ int main(void)
             *word = (uint16_t)(*word | (index << ((u & 3) * 4)));
         }
     }
-    uint32_t mode[2] = {0xe1000000u | TPAGE_4BIT(5), 0xe2000000u};
+    uint32_t mode[2] = { 0xe1000000u | TPAGE_4BIT(5), 0xe2000000u };
     frame[n++] = packet(0xe1, 2, mode);
-    uint32_t background[3] = {0x7c808080u, (10u << 16) | 10u, (CLUT(0, 480) << 16)};
+    uint32_t background[3] = { 0x7c808080u, (10u << 16) | 10u, (CLUT(0, 480) << 16) };
     frame[n++] = packet(0x7c, 3, background);
-    uint32_t sprite[4] = {0x64808080u, (12u << 16) | 12u, (CLUT(16, 481) << 16) | 16u,
-        (8u << 16) | 16u};
+    uint32_t sprite[4] = { 0x64808080u, (12u << 16) | 12u, (CLUT(16, 481) << 16) | 16u,
+        (8u << 16) | 16u };
     frame[n++] = packet(0x64, 4, sprite);
-    uint32_t veil[3] = {0x62000000u, 0, (240u << 16) | 320u};
+    uint32_t veil[3] = { 0x62000000u, 0, (240u << 16) | 320u };
     frame[n++] = packet(0x62, 3, veil);
 
     assert(editor_pick(frame, n, 13, 13, 0, 0, 0, vram, &hit));
@@ -50,22 +50,25 @@ int main(void)
     assert(editor_pick(frame, n, 11, 24, 0, 0, 0, vram, &hit) && hit.packet == 1);
     assert(!editor_pick(frame, n, 100, 100, 0, 0, 0, vram, &hit) && hit.clut == -1);
 
-    uint32_t offset[2] = {0xe5000000u | (240u << 11) | 0u, 0};
+    uint32_t offset[2] = { 0xe5000000u | (240u << 11) | 0u, 0 };
     frame[n++] = packet(0xe5, 2, offset);
-    uint32_t block[3] = {0x60000000u, (5u << 16) | 200u, (4u << 16) | 4u};
+    uint32_t block[3] = { 0x60000000u, (5u << 16) | 200u, (4u << 16) | 4u };
     frame[n++] = packet(0x60, 3, block);
     assert(editor_pick(frame, n, 201, 246, 0, 0, 0, vram, &hit));
     assert(!hit.textured && hit.clut == -1 && hit.y0 == 245);
-    assert(!editor_pick(frame, n, 201, 6, 0, 0, 0, vram, &hit) ||
-        hit.packet != n - 1);
+    assert(!editor_pick(frame, n, 201, 6, 0, 0, 0, vram, &hit) || hit.packet != n - 1);
 
     struct EditorPickPacket poly[1];
     uint32_t quad[9] = {
         0x2c808080u,
-        (50u << 16) | 80u, (CLUT(0, 480) << 16) | 0u,
-        (50u << 16) | 64u, (TPAGE_4BIT(5) << 16) | 16u,
-        (66u << 16) | 80u, (16u << 8) | 0u,
-        (66u << 16) | 64u, (16u << 8) | 16u,
+        (50u << 16) | 80u,
+        (CLUT(0, 480) << 16) | 0u,
+        (50u << 16) | 64u,
+        (TPAGE_4BIT(5) << 16) | 16u,
+        (66u << 16) | 80u,
+        (16u << 8) | 0u,
+        (66u << 16) | 64u,
+        (16u << 8) | 16u,
     };
     poly[0] = packet(0x2c, 9, quad);
     assert(editor_pick(poly, 1, 70, 55, 0, 0, 0, vram, &hit));

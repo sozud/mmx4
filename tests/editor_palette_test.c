@@ -26,11 +26,14 @@ static void load_files(void)
     fill(bank, 4 * 16, 9000);
     fill(exe, 2 * 16, 20000);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 12, "ARC/COL00_0X.ARC",
-        1000, 0x800, working, 128 * 16, error, sizeof(error)) == 0);
+               1000, 0x800, working, 128 * 16, error, sizeof(error))
+        == 0);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 9, 40, "ARC/PL00_U.ARC",
-        2000, 0x800, bank, 4 * 16, error, sizeof(error)) == 1);
+               2000, 0x800, bank, 4 * 16, error, sizeof(error))
+        == 1);
     assert(editor_palette_register(&set, EDITOR_PALETTE_EXE, -1, -1, "SLUS_005.61",
-        24, 0xe2660, exe, 2 * 16, error, sizeof(error)) == 2);
+               24, 0xe2660, exe, 2 * 16, error, sizeof(error))
+        == 2);
     assert(set.working == working && set.working_palettes == 128);
     assert(editor_palette_working_source(&set) == 0);
 }
@@ -45,8 +48,8 @@ static void test_clut_mapping(void)
     assert(editor_palette_from_clut((488u << 6) | 0, 128) == -1);
     assert(editor_palette_attribute_palette(0x00000000) == 64);
     assert(editor_palette_attribute_palette(0x00002500) == 64 + 2 * 16 + 5);
-    uint16_t tiles[5] = {0, 1, 2, 2, 0x4003};
-    uint32_t attributes[4] = {0, 0x00000100, 0x00001000, 0x00000000};
+    uint16_t tiles[5] = { 0, 1, 2, 2, 0x4003 };
+    uint32_t attributes[4] = { 0, 0x00000100, 0x00001000, 0x00000000 };
     int counts[128];
     editor_palette_tile_users(tiles, 5, attributes, 4, counts, 128);
     assert(counts[65] == 1 && counts[80] == 2 && counts[64] == 1);
@@ -110,16 +113,19 @@ static void test_reload_reapplies_edits(void)
     assert(editor_palette_set_color(&set, 0, 40, 0x1234, NULL));
     fill(working, 128 * 16, 1);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 12, "ARC/COL00_0X.ARC",
-        1000, 0x800, working, 128 * 16, error, sizeof(error)) == 0);
+               1000, 0x800, working, 128 * 16, error, sizeof(error))
+        == 0);
     assert(working[40] == 0x1234 && error[0] == 0);
     fill(working, 128 * 16, 77);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 13, "ARC/COL01_0X.ARC",
-        1100, 0x800, working, 128 * 16, error, sizeof(error)) == 3);
+               1100, 0x800, working, 128 * 16, error, sizeof(error))
+        == 3);
     assert(set.sources[0].live == NULL && editor_palette_working_source(&set) == 3);
     assert(editor_palette_edit_count(&set) == 1);
     fill(working, 128 * 16, 5);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 12, "ARC/COL00_0X.ARC",
-        1000, 0x800, working, 128 * 16, error, sizeof(error)) == 0);
+               1000, 0x800, working, 128 * 16, error, sizeof(error))
+        == 0);
     assert(strstr(error, "dropped") && editor_palette_edit_count(&set) == 0);
 }
 
@@ -179,7 +185,8 @@ static void test_patch_round_trip(void)
     load_files();
     working[0] ^= 1;
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 12, "ARC/COL00_0X.ARC",
-        1000, 0x800, working, 128 * 16, error, sizeof(error)) == 0);
+               1000, 0x800, working, 128 * 16, error, sizeof(error))
+        == 0);
     assert(!editor_palette_load(&set, path, error, sizeof(error)));
     assert(strstr(error, "ARC/COL00_0X.ARC does not match"));
     assert(editor_palette_edit_count(&set) == 0 && exe[3] != 0x0421);
@@ -187,7 +194,8 @@ static void test_patch_round_trip(void)
     load_files();
     snprintf(expected, sizeof(expected),
         "MMX4PAL 1\nfile SLUS_005.61 region 0xe2660 32 fingerprint %016llx lba 24 index -1\n"
-        "patch 0xe2662 old 0000 new 1f00\n", (unsigned long long)set.sources[2].fingerprint);
+        "patch 0xe2662 old 0000 new 1f00\n",
+        (unsigned long long)set.sources[2].fingerprint);
     write_text(other, expected);
     assert(!editor_palette_load(&set, other, error, sizeof(error)));
     assert(strstr(error, "at 0xe2662"));
@@ -198,10 +206,10 @@ static void test_patch_round_trip(void)
     assert(!editor_palette_load(&set, other, error, sizeof(error)));
     assert(strstr(error, "outside a file"));
     write_text(other, "MMX4PAL 1\nfile ARC/X.ARC region 0x800 16 fingerprint 1 lba 0 index -1\n"
-        "patch 0x820 old 0000 new 0000\n");
+                      "patch 0x820 old 0000 new 0000\n");
     assert(!editor_palette_load(&set, other, error, sizeof(error)));
     write_text(other, "MMX4PAL 1\nfile ARC/X.ARC region 0x800 16 fingerprint 1 lba 0 index -1\n"
-        "patch 0x802 old 0000 new 0100\npatch 0x802 old 0000 new 0200\n");
+                      "patch 0x802 old 0000 new 0100\npatch 0x802 old 0000 new 0200\n");
     assert(!editor_palette_load(&set, other, error, sizeof(error)));
     assert(strstr(error, "twice"));
     write_text(other, "MMX4PAL 1\nbogus\n");
@@ -213,7 +221,8 @@ static void test_patch_round_trip(void)
     uint64_t fingerprint = editor_palette_fingerprint(other_col, 128 * 16);
     snprintf(expected, sizeof(expected),
         "MMX4PAL 1\nfile ARC/COL02_0X.ARC region 0x800 2048 fingerprint %016llx lba 0 index -1\n"
-        "patch 0x804 old %02x%02x new 3412\n", (unsigned long long)fingerprint,
+        "patch 0x804 old %02x%02x new 3412\n",
+        (unsigned long long)fingerprint,
         other_col[2] & 0xff, other_col[2] >> 8);
     write_text(other, expected);
     load_files();
@@ -222,13 +231,15 @@ static void test_patch_round_trip(void)
     assert(editor_palette_save(&set, path, error, sizeof(error)));
     assert(strstr(read_text(path), "patch 0x804 old"));
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 14, "ARC/COL02_0X.ARC",
-        1200, 0x800, other_col, 128 * 16, error, sizeof(error)) == 3);
+               1200, 0x800, other_col, 128 * 16, error, sizeof(error))
+        == 3);
     assert(other_col[2] == 0x1234 && set.deferred_count == 0 && error[0] == 0);
     load_files();
     assert(editor_palette_load(&set, other, error, sizeof(error)));
     fill(other_col, 128 * 16, 1);
     assert(editor_palette_register(&set, EDITOR_PALETTE_ARC, 5, 14, "ARC/COL02_0X.ARC",
-        1200, 0x800, other_col, 128 * 16, error, sizeof(error)) == 3);
+               1200, 0x800, other_col, 128 * 16, error, sizeof(error))
+        == 3);
     assert(strstr(error, "skipped") && set.deferred_count == 0);
 
     unlink(path);

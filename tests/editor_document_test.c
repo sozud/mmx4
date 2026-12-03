@@ -7,11 +7,11 @@
 #include <string.h>
 #include <unistd.h>
 
-static const uint8_t base_layout[12] = {1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3};
+static const uint8_t base_layout[12] = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3 };
 static const struct EditorObject base_normal[2] = {
-    {0, 3, 0, 0, 40, 80}, {0x10, 4, 1, 1, 120, 80}
+    { 0, 3, 0, 0, 40, 80 }, { 0x10, 4, 1, 1, 120, 80 }
 };
-static const struct EditorObject base_start[1] = {{0, 2, 0, 3, 16, 16}};
+static const struct EditorObject base_start[1] = { { 0, 2, 0, 3, 16, 16 } };
 
 static struct EditorDocument fresh(uint64_t asset)
 {
@@ -122,20 +122,22 @@ static void test_catalog(void)
 
 static void test_multiple_stage_documents(void)
 {
-    const struct { int stage, substage, width, height, archive_screens,
-        layout_ids; } cases[] = {
-        {0, 1, 32, 8, 157, 157}, {1, 0, 28, 9, 121, 123}
+    const struct {
+        int stage, substage, width, height, archive_screens,
+            layout_ids;
+    } cases[] = {
+        { 0, 1, 32, 8, 157, 157 }, { 1, 0, 28, 9, 121, 123 }
     };
     char directory[] = "/tmp/mmx4-editor-stages-XXXXXX";
     assert(mkdtemp(directory));
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         const int stage = cases[i].stage, substage = cases[i].substage;
         const int width = cases[i].width, height = cases[i].height;
-        uint8_t layout[EDITOR_MAX_CELLS * 3] = {0};
+        uint8_t layout[EDITOR_MAX_CELLS * 3] = { 0 };
         const struct EditorObject normal[] = {
-            {0, (uint8_t)(20 + stage + substage), 0, 0, 32, 64}
+            { 0, (uint8_t)(20 + stage + substage), 0, 0, 32, 64 }
         };
-        const struct EditorObject start[] = {{0, 2, 0, 3, 16, 16}};
+        const struct EditorObject start[] = { { 0, 2, 0, 3, 16, 16 } };
         struct EditorDocument doc, loaded;
         char path[512], error[160];
         memset(layout, 1, (size_t)width * height * 3);

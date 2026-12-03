@@ -436,7 +436,7 @@ int mmx4_pc_editor_sprite_source(const void* object, struct EditorSpriteSource* 
     const struct VisualObj* visual = object;
     if (!object || !source || !get_pc_sprite_frame((struct VisualObj*)object, &frame))
         return 0;
-    *source = (struct EditorSpriteSource){
+    *source = (struct EditorSpriteSource) {
         frame.data, frame.texture, frame.clut, frame.index,
         visual->unk15, visual->active
     };

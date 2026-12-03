@@ -9,8 +9,8 @@ int main(void)
         sizeof(*vram));
     uint8_t* rgba = malloc((size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4);
     assert(vram && rgba);
-    uint8_t frames[8] = {1, 0, 1, 0, 0, 0, (uint8_t)-8, (uint8_t)-4};
-    struct EditorSpriteSource sprite = {frames, 0, 64, 0, 0, 0};
+    uint8_t frames[8] = { 1, 0, 1, 0, 0, 0, (uint8_t)-8, (uint8_t)-4 };
+    struct EditorSpriteSource sprite = { frames, 0, 64, 0, 0, 0 };
     vram[0] = 0x0010;
     vram[EDITOR_VRAM_WIDTH + 1] = 0x001f;
     assert(editor_sprite_render(&sprite, vram, rgba,

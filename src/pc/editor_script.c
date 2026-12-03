@@ -1,4 +1,4 @@
-#include "all.h"
+#include "common.h"
 #include "editor_data.h"
 
 #include <stdio.h>

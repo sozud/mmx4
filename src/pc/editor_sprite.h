@@ -14,7 +14,9 @@ struct EditorSpriteSource {
     uint8_t frame_index, flipped, active;
 };
 
-struct EditorSpriteBounds { int x0, y0, x1, y1; };
+struct EditorSpriteBounds {
+    int x0, y0, x1, y1;
+};
 
 void editor_sprite_stage_source(struct EditorSpriteSource* source,
     const uint8_t* frames, uint16_t texture, uint16_t clut);

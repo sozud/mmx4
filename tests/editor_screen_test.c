@@ -12,8 +12,8 @@ static void test_pages_palettes_and_transparency(void)
 {
     uint16_t* vram = calloc(VRAM_WIDTH * VRAM_HEIGHT, sizeof(*vram));
     uint8_t* rgba = malloc(EDITOR_SCREEN_SIZE * EDITOR_SCREEN_SIZE * 4);
-    uint16_t tiles[256] = {0};
-    uint32_t attributes[3] = {0};
+    uint16_t tiles[256] = { 0 };
+    uint32_t attributes[3] = { 0 };
     assert(vram && rgba);
 
     tiles[0] = 1;
@@ -29,8 +29,7 @@ static void test_pages_palettes_and_transparency(void)
     assert(editor_screen_render(tiles, attributes, 3, vram, rgba,
         EDITOR_SCREEN_SIZE * EDITOR_SCREEN_SIZE * 4));
     assert(rgba[0] == 255 && rgba[1] == 0 && rgba[2] == 0 && rgba[3] == 255);
-    assert(rgba[4 * 16] == 0 && rgba[4 * 16 + 1] == 255 &&
-        rgba[4 * 16 + 2] == 0 && rgba[4 * 16 + 3] == 255);
+    assert(rgba[4 * 16] == 0 && rgba[4 * 16 + 1] == 255 && rgba[4 * 16 + 2] == 0 && rgba[4 * 16 + 3] == 255);
     assert(rgba[4] == 0 && rgba[7] == 0);
     assert(rgba[(16 * EDITOR_SCREEN_SIZE) * 4 + 3] == 0);
 

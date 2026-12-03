@@ -14,7 +14,10 @@ static uint8_t* sector(int lba) { return image + lba * RAW + 24; }
 
 static void put32(uint8_t* p, uint32_t v)
 {
-    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+    p[0] = (uint8_t)v;
+    p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16);
+    p[3] = (uint8_t)(v >> 24);
 }
 
 static int record(uint8_t* p, const char* name, uint32_t lba, uint32_t size, int directory)

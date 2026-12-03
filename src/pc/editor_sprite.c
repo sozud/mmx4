@@ -11,13 +11,12 @@ void editor_sprite_stage_source(struct EditorSpriteSource* source,
     const uint8_t* frames, uint16_t texture, uint16_t clut)
 {
     if (source)
-        *source = (struct EditorSpriteSource){frames, texture, clut, 0, 0, 0x41};
+        *source = (struct EditorSpriteSource) { frames, texture, clut, 0, 0, 0x41 };
 }
 
 static void put_pixel(uint8_t* rgba, int x, int y, uint16_t color)
 {
-    if (x < 0 || x >= EDITOR_SPRITE_SIZE || y < 0 || y >= EDITOR_SPRITE_SIZE ||
-        color == 0)
+    if (x < 0 || x >= EDITOR_SPRITE_SIZE || y < 0 || y >= EDITOR_SPRITE_SIZE || color == 0)
         return;
     uint8_t* pixel = rgba + ((size_t)y * EDITOR_SPRITE_SIZE + x) * 4;
     pixel[0] = (uint8_t)(((color & 31) * 255 + 15) / 31);
@@ -29,8 +28,7 @@ static void put_pixel(uint8_t* rgba, int x, int y, uint16_t color)
 int editor_sprite_render(const struct EditorSpriteSource* source,
     const uint16_t* vram, uint8_t* rgba, size_t rgba_bytes)
 {
-    if (!source || !source->frames || !vram || !rgba ||
-        rgba_bytes < (size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4)
+    if (!source || !source->frames || !vram || !rgba || rgba_bytes < (size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4)
         return 0;
     memset(rgba, 0, (size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4);
     const uint8_t* header = source->frames + (size_t)source->frame_index * 4;
@@ -50,8 +48,7 @@ int editor_sprite_render(const struct EditorSpriteSource* source,
         int page_y = (int)((tpage >> 4) & 1) * 256;
         int u0 = (int)((index * 16) & 255);
         int v0 = (int)(index & 0xF0);
-        int clut = (source->clut & 0x8000) ? 0x7840 :
-            (int)source->clut + (int)((flags & 12) >> 2);
+        int clut = (source->clut & 0x8000) ? 0x7840 : (int)source->clut + (int)((flags & 12) >> 2);
         if (!(source->clut & 0x8000) && (clut & 0x30))
             clut += 0x30;
         int clut_x = (clut & 63) * 16, clut_y = clut / 64;
@@ -66,8 +63,7 @@ int editor_sprite_render(const struct EditorSpriteSource* source,
             for (int x = 0; x < 16; x++) {
                 int u = (u0 + (flip_x ? 15 - x : x)) & 255;
                 int sx = page_x + (u >> 2);
-                if (sx >= EDITOR_VRAM_WIDTH || sy >= EDITOR_VRAM_HEIGHT ||
-                    clut_x + 15 >= EDITOR_VRAM_WIDTH || clut_y >= EDITOR_VRAM_HEIGHT)
+                if (sx >= EDITOR_VRAM_WIDTH || sy >= EDITOR_VRAM_HEIGHT || clut_x + 15 >= EDITOR_VRAM_WIDTH || clut_y >= EDITOR_VRAM_HEIGHT)
                     continue;
                 uint16_t word = vram[(size_t)sy * EDITOR_VRAM_WIDTH + sx];
                 unsigned palette = (word >> ((u & 3) * 4)) & 15;
@@ -82,32 +78,40 @@ int editor_sprite_render(const struct EditorSpriteSource* source,
 int editor_sprite_bounds(const uint8_t* rgba, size_t rgba_bytes,
     struct EditorSpriteBounds* bounds)
 {
-    if (!rgba || !bounds || rgba_bytes <
-        (size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4)
+    if (!rgba || !bounds || rgba_bytes < (size_t)EDITOR_SPRITE_SIZE * EDITOR_SPRITE_SIZE * 4)
         return 0;
     int x0 = EDITOR_SPRITE_SIZE, y0 = EDITOR_SPRITE_SIZE, x1 = 0, y1 = 0;
     for (int y = 0; y < EDITOR_SPRITE_SIZE; y++) {
         for (int x = 0; x < EDITOR_SPRITE_SIZE; x++) {
             if (!rgba[((size_t)y * EDITOR_SPRITE_SIZE + x) * 4 + 3])
                 continue;
-            if (x < x0) x0 = x;
-            if (y < y0) y0 = y;
-            if (x + 1 > x1) x1 = x + 1;
-            if (y + 1 > y1) y1 = y + 1;
+            if (x < x0)
+                x0 = x;
+            if (y < y0)
+                y0 = y;
+            if (x + 1 > x1)
+                x1 = x + 1;
+            if (y + 1 > y1)
+                y1 = y + 1;
         }
     }
     if (x1 <= x0 || y1 <= y0)
         return 0;
     int side = x1 - x0 > y1 - y0 ? x1 - x0 : y1 - y0;
     side += 12;
-    if (side > EDITOR_SPRITE_SIZE) side = EDITOR_SPRITE_SIZE;
+    if (side > EDITOR_SPRITE_SIZE)
+        side = EDITOR_SPRITE_SIZE;
     int center_x = (x0 + x1) / 2, center_y = (y0 + y1) / 2;
     x0 = center_x - side / 2;
     y0 = center_y - side / 2;
-    if (x0 < 0) x0 = 0;
-    if (y0 < 0) y0 = 0;
-    if (x0 + side > EDITOR_SPRITE_SIZE) x0 = EDITOR_SPRITE_SIZE - side;
-    if (y0 + side > EDITOR_SPRITE_SIZE) y0 = EDITOR_SPRITE_SIZE - side;
-    *bounds = (struct EditorSpriteBounds){x0, y0, x0 + side, y0 + side};
+    if (x0 < 0)
+        x0 = 0;
+    if (y0 < 0)
+        y0 = 0;
+    if (x0 + side > EDITOR_SPRITE_SIZE)
+        x0 = EDITOR_SPRITE_SIZE - side;
+    if (y0 + side > EDITOR_SPRITE_SIZE)
+        y0 = EDITOR_SPRITE_SIZE - side;
+    *bounds = (struct EditorSpriteBounds) { x0, y0, x0 + side, y0 + side };
     return 1;
 }
