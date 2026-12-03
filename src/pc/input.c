@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef MMX4_PC_EDITOR
+#include "editor.h"
+#endif
 
 struct InputEvent {
     unsigned long frame;
@@ -419,6 +422,11 @@ static u16 keyboard_input(void)
 {
     const bool* keys = SDL_GetKeyboardState(NULL);
     u16 buttons = 0;
+
+#ifdef MMX4_PC_EDITOR
+    if (mmx4_pc_editor_mask_keyboard())
+        return 0;
+#endif
 
     if (keys == NULL)
         return 0;

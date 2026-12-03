@@ -1,4 +1,7 @@
 #include "all.h"
+#ifdef MMX4_PC_EDITOR
+#include "editor_sprite.h"
+#endif
 
 #include <libspu.h>
 #include <string.h>
@@ -425,6 +428,21 @@ static s32 get_pc_sprite_frame(struct VisualObj* object,
 
     return frame->data != NULL;
 }
+
+#ifdef MMX4_PC_EDITOR
+int mmx4_pc_editor_sprite_source(const void* object, struct EditorSpriteSource* source)
+{
+    struct PcSpriteFrame frame;
+    const struct VisualObj* visual = object;
+    if (!object || !source || !get_pc_sprite_frame((struct VisualObj*)object, &frame))
+        return 0;
+    *source = (struct EditorSpriteSource){
+        frame.data, frame.texture, frame.clut, frame.index,
+        visual->unk15, visual->active
+    };
+    return 1;
+}
+#endif
 
 #undef PC_OBJECT_IN_ARRAY
 

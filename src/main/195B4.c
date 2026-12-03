@@ -4,6 +4,9 @@
 #include "main/195B4.h"
 #include "main/stage_object_record_tables.h"
 #include "main/stage_objects.h"
+#ifdef MMX4_PC_EDITOR
+#include "../pc/editor_data.h"
+#endif
 #ifdef MMX4_SATURN
 #include "weapon_resources.h"
 #endif
@@ -137,6 +140,11 @@ void func_80028DB4(void)
     u8* dataPtr = (u8*)D_800F43C8[engine_obj.stage][engine_obj.substage];
 
     while (dataPtr[3] != 0xFF) {
+#ifdef MMX4_PC_EDITOR
+        if (mmx4_editor_manages_objects(D_800F43C8[engine_obj.stage][engine_obj.substage]))
+            dataPtr[0] &= 0xF0;
+        else
+#endif
         dataPtr[0] &= 0x70;
         dataPtr += 8;
     }

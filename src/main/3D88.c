@@ -3,6 +3,9 @@
 #include "main/2824.h"
 #include "main/3D88.h"
 #include "main/323C.h"
+#ifdef MMX4_PC_EDITOR
+#include "../pc/editor_data.h"
+#endif
 #include "main/3A6C.h"
 #include "main/55C4.h"
 
@@ -565,6 +568,9 @@ void func_80013E68(u8 status, u8* result)
             }
 #endif
             CdGetSector(D_80137CD0, 0x200);
+#ifdef MMX4_PC_EDITOR
+            mmx4_editor_arc_header(D_80137CCC, (const u32*)D_80137CD0);
+#endif
             D_80137CDC = *D_80137CD0++;
             D_80137CC8 = *D_80137CD0++;
             D_80137CD4.word = *D_80137CD0++;
@@ -582,6 +588,9 @@ void func_80013E68(u8 status, u8* result)
     sp10[D_80137CD4.f.handler]();
 #endif
         if (D_80137CBC == 0) {
+#ifdef MMX4_PC_EDITOR
+            mmx4_editor_arc_entry(D_80137CD4.word, D_80137DC4, D_80137DC8);
+#endif
             if ((D_80137CD4.word >> 16) == 0) {
                 *D_800F15BC[D_80137CD4.word] = D_80137DC4;
                 D_80137DC4 += D_80137DC8;
@@ -1092,6 +1101,16 @@ struct Unk5 D_800F0E18[] = {
     { (s32)0x00038E13u, (s32)0x00120000u, (s32)0x582D5350u },
     { (s32)0x00039053u, (s32)0x02353F20u, (s32)0x00000000u },
 };
+#endif
+
+#ifdef MMX4_PC_EDITOR
+int mmx4_pc_file_index_for_lba(u32 lba)
+{
+    for (size_t i = 0; i < COUNT(D_800F0E18); i++)
+        if ((u32)D_800F0E18[i].unk0 == lba)
+            return (int)i;
+    return -1;
+}
 #endif
 
 #ifndef MMX4_WIN32

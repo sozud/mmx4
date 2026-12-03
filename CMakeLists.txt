@@ -25,8 +25,17 @@ if(NOT MMX4_PC_VERSION MATCHES "^(us|jp|eu)$")
     message(FATAL_ERROR "MMX4_PC_VERSION must be us, jp or eu, got ${MMX4_PC_VERSION}")
 endif()
 string(TOUPPER "${MMX4_PC_VERSION}" MMX4_PC_VERSION_UPPER)
+option(MMX4_PC_EDITOR "Build the stage editor (interface needs the sdl3_gpu renderer)" OFF)
+if(MMX4_PC_EDITOR)
+    enable_language(CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
 
 add_subdirectory(tools/psyz/psyz tools/psyz-build)
+if(MMX4_PC_EDITOR AND NOT PSYZ_RENDERER STREQUAL "sdl3_gpu")
+    message(STATUS "MMX4_PC_EDITOR without sdl3_gpu: data layer and script driver only")
+endif()
 
 file(GLOB MMX4_PC_GAME_SOURCES CONFIGURE_DEPENDS
     src/main/*.c
@@ -89,6 +98,33 @@ endif()
 if(MMX4_PC_COVERAGE)
     target_compile_options(mmx4_game PUBLIC -fprofile-instr-generate -fcoverage-mapping)
     target_link_options(mmx4_game PUBLIC -fprofile-instr-generate)
+endif()
+if(MMX4_PC_EDITOR)
+    target_sources(mmx4_game PRIVATE
+        src/pc/editor_controller.c
+        src/pc/editor_data.c
+        src/pc/editor_document.c
+        src/pc/editor_iso.c
+        src/pc/editor_palette.c
+        src/pc/editor_pick.c
+        src/pc/editor_script.c
+        src/pc/editor_sprite.c
+        src/pc/editor_screen.c)
+    if(PSYZ_RENDERER STREQUAL "sdl3_gpu")
+        set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tools/psyz/external/cimgui/imgui)
+        target_sources(mmx4_game PRIVATE
+            src/pc/editor.cpp
+            ${IMGUI_DIR}/imgui.cpp
+            ${IMGUI_DIR}/imgui_draw.cpp
+            ${IMGUI_DIR}/imgui_tables.cpp
+            ${IMGUI_DIR}/imgui_widgets.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp
+            ${IMGUI_DIR}/backends/imgui_impl_sdlgpu3.cpp)
+        target_include_directories(mmx4_game PRIVATE ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+    else()
+        target_sources(mmx4_game PRIVATE src/pc/editor_headless.c)
+    endif()
+    target_compile_definitions(mmx4_game PUBLIC MMX4_PC_EDITOR=1)
 endif()
 if(APPLE)
     target_link_options(mmx4_game PUBLIC -Wl,-dead_strip)
@@ -162,5 +198,90 @@ if(BUILD_TESTING)
         endif()
         target_link_libraries(mmx4_tests PRIVATE mmx4_game)
         add_test(NAME unit_tests COMMAND mmx4_tests)
+    endif()
+    add_executable(editor_document_test
+        tests/editor_document_test.c src/pc/editor_document.c
+        src/pc/editor_palette.c)
+    target_include_directories(editor_document_test PRIVATE src/pc)
+    add_test(NAME editor_document COMMAND editor_document_test)
+    add_executable(editor_palette_test
+        tests/editor_palette_test.c src/pc/editor_palette.c)
+    target_include_directories(editor_palette_test PRIVATE src/pc)
+    add_test(NAME editor_palette COMMAND editor_palette_test)
+    add_executable(editor_iso_test tests/editor_iso_test.c src/pc/editor_iso.c)
+    target_include_directories(editor_iso_test PRIVATE src/pc)
+    add_test(NAME editor_iso COMMAND editor_iso_test)
+    add_executable(editor_pick_test tests/editor_pick_test.c src/pc/editor_pick.c)
+    target_include_directories(editor_pick_test PRIVATE src/pc)
+    add_test(NAME editor_pick COMMAND editor_pick_test)
+    add_test(NAME editor_palette_patch
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_palette_patch_test.py")
+    add_executable(editor_controller_test
+        tests/editor_controller_test.c src/pc/editor_controller.c
+        src/pc/editor_document.c src/pc/editor_palette.c)
+    target_include_directories(editor_controller_test PRIVATE src/pc)
+    add_test(NAME editor_controller COMMAND editor_controller_test)
+    add_executable(editor_sprite_test
+        tests/editor_sprite_test.c src/pc/editor_sprite.c)
+    target_include_directories(editor_sprite_test PRIVATE src/pc)
+    add_test(NAME editor_sprite COMMAND editor_sprite_test)
+    add_executable(editor_screen_test
+        tests/editor_screen_test.c src/pc/editor_screen.c)
+    target_include_directories(editor_screen_test PRIVATE src/pc)
+    add_test(NAME editor_screen COMMAND editor_screen_test)
+    set(MMX4_PALETTE_SCRIPT_WRAPPER "")
+    if(PSYZ_RENDERER STREQUAL "sdl3_gpu")
+        find_program(XVFB_RUN_EXECUTABLE xvfb-run)
+        if(XVFB_RUN_EXECUTABLE)
+            set(MMX4_PALETTE_SCRIPT_WRAPPER
+                "${XVFB_RUN_EXECUTABLE}" -a -s "-screen 0 1280x960x24")
+        endif()
+    endif()
+    if(MMX4_PC_EDITOR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue" AND
+       (NOT PSYZ_RENDERER STREQUAL "sdl3_gpu" OR MMX4_PALETTE_SCRIPT_WRAPPER))
+        add_test(NAME editor_palette_script
+            COMMAND ${MMX4_PALETTE_SCRIPT_WRAPPER} "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_palette_script_test.py"
+                --binary "$<TARGET_FILE:mmx4_pc>"
+                --cue "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+        set_tests_properties(editor_palette_script PROPERTIES TIMEOUT 300)
+        add_test(NAME editor_palette_effects
+            COMMAND ${MMX4_PALETTE_SCRIPT_WRAPPER} "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_palette_effects_test.py"
+                --binary "$<TARGET_FILE:mmx4_pc>"
+                --cue "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+        set_tests_properties(editor_palette_effects PROPERTIES TIMEOUT 300)
+        add_test(NAME editor_palette_dialogue
+            COMMAND ${MMX4_PALETTE_SCRIPT_WRAPPER} "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_palette_dialogue_test.py"
+                --binary "$<TARGET_FILE:mmx4_pc>"
+                --cue "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+        set_tests_properties(editor_palette_dialogue PROPERTIES TIMEOUT 900 LABELS slow)
+    endif()
+    find_program(XWD_EXECUTABLE xwd)
+    find_program(IMAGEMAGICK_COMPARE compare)
+    if(MMX4_PC_EDITOR AND PSYZ_RENDERER STREQUAL "sdl3_gpu" AND
+       EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue" AND
+       MMX4_PALETTE_SCRIPT_WRAPPER AND XWD_EXECUTABLE AND IMAGEMAGICK_COMPARE)
+        add_test(NAME editor_palette_window
+            COMMAND ${MMX4_PALETTE_SCRIPT_WRAPPER} "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_palette_window_test.py"
+                --binary "$<TARGET_FILE:mmx4_pc>"
+                --cue "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+        set_tests_properties(editor_palette_window PROPERTIES TIMEOUT 450)
+    endif()
+    if(MMX4_PC_EDITOR AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+       EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+        find_program(XVFB_RUN_EXECUTABLE xvfb-run)
+        if(XVFB_RUN_EXECUTABLE)
+            add_test(NAME editor_stage_boot
+                COMMAND "${XVFB_RUN_EXECUTABLE}" -a -s "-screen 0 1280x960x24"
+                    "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/editor_stage_boot_test.py"
+                    --binary "$<TARGET_FILE:mmx4_pc>"
+                    --cue "${CMAKE_CURRENT_SOURCE_DIR}/disks/mmx4.us.cue")
+            set_tests_properties(editor_stage_boot PROPERTIES TIMEOUT 120)
+        endif()
     endif()
 endif()
