@@ -101,7 +101,7 @@ static u32 test_object_dispatch(u32 row)
     update_quad_objects();
     update_layer_objects();
     func_80021C14();
-    func_80021D20();
+    update_dialogue();
     func_80021CC8();
     seen[0] = DISPATCH_WORD(main_objects[0]);
     seen[1] = DISPATCH_WORD(weapon_objects[0]) ^ (u32)(u8)g_Player.shot_count << 28;
@@ -151,7 +151,7 @@ static u32 test_dialogue_queue(u32 row)
     D_801397D8 = 0x27;
     need_palette_load = 0x20;
     D_801397BC = (struct MiscObj*)&misc_objects[3];
-    func_80021D20();
+    update_dialogue();
     seen[0] = (u32)abc_object.unkC << 16 | (u16)abc_object.unk10;
     seen[1] = (u32)D_801397D8 << 8 | (u8)abc_object.unkF;
     seen[2] = (u32)(D_801397BC != NULL) << 8 | (need_palette_load & 1);

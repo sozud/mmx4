@@ -947,7 +947,7 @@ void player_ladder_up(struct PlayerObj* self)
     u16 buttons;
     u8 duration;
 
-    if ((func_80033FF0(self) == 0) && (player_check_shoot_ladder(self) == 0) && (player_zero_check_ladder_slash(self) == 0)) {
+    if ((player_check_ladder_end(self) == 0) && (player_check_shoot_ladder(self) == 0) && (player_zero_check_ladder_slash(self) == 0)) {
         if (self->pressed_input & PLAYER_INPUT_LEFT) {
             self->unk15 = 0;
         }
@@ -978,7 +978,7 @@ void player_ladder_down(struct PlayerObj* self)
     u16 buttons;
     s8 duration;
 
-    if ((func_80033FF0(self) == 0) && (player_check_shoot_ladder(self) == 0) && (player_zero_check_ladder_slash(self) == 0)) {
+    if ((player_check_ladder_end(self) == 0) && (player_check_shoot_ladder(self) == 0) && (player_zero_check_ladder_slash(self) == 0)) {
         if (self->pressed_input & PLAYER_INPUT_LEFT) {
             self->unk15 = 0;
         }

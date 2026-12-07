@@ -84,7 +84,7 @@ void (*D_800F23D4[3])(struct EngineObj*) = {
 void func_8001F118(void)
 {
     update_misc_objects();
-    func_80021D20();
+    update_dialogue();
     func_8002A484();
     func_80023D68();
 }

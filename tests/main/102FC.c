@@ -412,7 +412,7 @@ static u32 stage_music_row(u32 row)
 #ifndef MMX4_SATURN
 extern u8 pad_port1_packet[];
 #endif
-void func_80012854(s32);
+void close_game_thread(s32);
 static u8 frame_map[3 * 256];
 static u16 frame_tiles[2][256], frame_palette[0x800];
 static u32 frame_attrs[2];
@@ -470,7 +470,7 @@ static u32 stage_pause_row(u32 row)
     assert(main_bss_state.transition.active == (row == 7 ? -1 : row == 2));
     if (row == 7) {
         assert(main_bss_state.transition.fade_amount == 8);
-        func_80012854(2);
+        close_game_thread(2);
     }
 #endif
     main_bss_state.transition.active = 0;
@@ -568,7 +568,7 @@ static u32 stage_start_row(u32 row)
     if (row == 3)
         assert(SP_PALETTE_WORDS[0x500 / 4] == 0x12345678);
     main_bss_state.transition.active = 0;
-    func_80012854(2);
+    close_game_thread(2);
     D_80173C84 = 0;
     return 1;
 }

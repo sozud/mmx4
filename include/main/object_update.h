@@ -5,7 +5,7 @@
 extern void func_80021158 (void);
 #endif
 
-void func_80021D20(void);
+void update_dialogue(void);
 
 void update_effect_objects(void);
 void update_misc_objects(void);

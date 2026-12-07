@@ -646,13 +646,13 @@ static u32 proto_title_sparkle(u32 row)
 }
 #define PROTO_TITLE_SPARKLE_CASES COUNT(proto_title_sparkle_rows)
 
-void func_8001E638(struct GameInfo*);
+void tick_title_demo_timer(struct GameInfo*);
 void func_8001EE08(struct GameInfo*);
 void func_8001E690(struct GameInfo*);
 void func_8001D178(struct GameInfo*);
 void func_8001D64C(struct GameInfo*);
 void func_8001E6BC(struct GameInfo*);
-static void (*const proto_menu_wait_steps[])(struct GameInfo*) = { func_8001E638, func_8001D64C, func_8001E690, func_8001D178, func_8001E6BC, func_8001EE08 };
+static void (*const proto_menu_wait_steps[])(struct GameInfo*) = { tick_title_demo_timer, func_8001D64C, func_8001E690, func_8001D178, func_8001E6BC, func_8001EE08 };
 static const u8 proto_menu_wait_rows[][3] = {
     { 0, 1, 2 },
     { 1, 1, 2 },
@@ -730,7 +730,7 @@ void func_8001E000(struct GameInfo*);
 void func_8001E3FC(struct GameInfo*);
 void func_8001E458(struct GameInfo*);
 void func_8001E4F0(struct GameInfo*);
-void func_8001E638(struct GameInfo*);
+void tick_title_demo_timer(struct GameInfo*);
 void func_8001E6BC(struct GameInfo*);
 static u16 intro_palette[0x200];
 static u32 count_objects(const void* pool, u32 count, u32 stride, u8 id)
@@ -778,7 +778,7 @@ static u32 intro_step(u32 row)
         func_8001E458,
         func_8001E4F0,
         func_8001E54C,
-        func_8001E638,
+        tick_title_demo_timer,
         func_8001E6BC,
     };
     static struct MiscObj marker;

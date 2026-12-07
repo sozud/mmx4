@@ -450,7 +450,7 @@ static u32 test_check_helpers(u32 row)
         result = player_check_ladder_air(&pl);
         break;
     case 10:
-        result = func_80033FF0(&pl);
+        result = player_check_ladder_end(&pl);
         break;
     case 11:
         engine_obj.unkF = 1;

@@ -249,7 +249,7 @@ int func_8001CDE4(int arg0)
 #endif
 }
 
-s32 func_8001CE84(s32 device_num)
+s32 memcard_format(s32 device_num)
 {
 #ifdef MMX4_PC
     return mmx4_pc_card_format(device_num);

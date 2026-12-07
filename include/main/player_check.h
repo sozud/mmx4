@@ -44,7 +44,7 @@ extern void player_noop (void);
 void player_script_walk_to_mark(struct PlayerObj*);
 
 s32 player_check_dash_input(struct PlayerObj*);
-s32 func_80033FF0(struct PlayerObj*);
+s32 player_check_ladder_end(struct PlayerObj*);
 
 s32 player_check_walk(struct PlayerObj* self);
 s32 player_check_wall_jump(struct PlayerObj* self);

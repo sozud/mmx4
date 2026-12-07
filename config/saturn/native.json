@@ -1445,7 +1445,7 @@
   "func_80012740": "saturn_thread_create",
   "func_800127C8": "saturn_thread_sleep",
   "func_800127FC": "saturn_thread_exit",
-  "func_80012854": "saturn_thread_kill",
+  "close_game_thread": "saturn_thread_kill",
   "func_800129A4": "saturn_fade_start_in",
   "func_800129F0": "saturn_fade_start_out",
   "func_80013014": "saturn_stage_resource_setup",

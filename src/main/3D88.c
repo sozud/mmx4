@@ -222,7 +222,7 @@ void func_800137F0(void)
     loaded_vab_address = D_80137DD0;
 }
 
-u8 func_8001385C(void)
+u8 get_cd_status(void)
 {
 #ifdef MMX4_PC
     u8 result[4] = { 0 };
@@ -262,7 +262,7 @@ void func_80013890(u32 arg0, u8* arg1)
 {
     do {
 
-    } while (func_8001385C() & 0x40);
+    } while (get_cd_status() & 0x40);
     D_80137CD8 = 0;
     D_80137CCC = func_80013614(arg0, &D_80137CC8);
     D_80137CC4 = (u8*)arg1;
@@ -286,7 +286,7 @@ void func_80013890(u32 arg0, u8* arg1)
     D_80137DE0 = arg1;
     do {
 
-    } while (func_8001385C() & 0x40);
+    } while (get_cd_status() & 0x40);
     D_80137CD8 = 0;
     D_80137CCC = func_80013614(arg0, &D_80137CC8);
     D_80137CC4 = (u8*)arg1;
@@ -485,7 +485,7 @@ void func_80013DA8(void)
     D_80137CEC = 0;
     CdIntToPos(D_80137CCC, &D_80137CF8);
 loop_1:
-    while (func_8001385C() & 0x40) {
+    while (get_cd_status() & 0x40) {
     }
     while (CdReady(1, NULL) != 0) {
     }
