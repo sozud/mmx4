@@ -166,7 +166,7 @@ void func_80023B98(struct MiscObj* arg0);
 void func_80023C0C(struct MiscObj* arg0);
 
 #ifndef VERSION_DEMO
-void func_80023CA4(struct MiscObj* arg0)
+void ending_sparkle_update(struct MiscObj* arg0)
 {
     D_800F30C8[arg0->state](arg0);
 }

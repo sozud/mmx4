@@ -402,7 +402,7 @@ void func_80019D04(struct EngineObj* arg0)
             memcard_menu.result = 4;
             func_8001B644(D_800F1EE0);
         }
-    } else if (func_8001CE84(memcard_menu.port) == 0) {
+    } else if (memcard_format(memcard_menu.port) == 0) {
         reset_objects();
         arg0->unk2 = 0;
         arg0->unk1++;

@@ -575,7 +575,7 @@ void player_reset_actions(struct PlayerObj* self)
 // player_take_hit
 
 #if defined(MMX4_PC) || defined(MMX4_SATURN)
-s32 func_80033FF0(struct PlayerObj* arg0);
+s32 player_check_ladder_end(struct PlayerObj* arg0);
 void func_80033D54(struct PlayerObj* arg0);
 void player_enter_ladder_climb_off_top(struct PlayerObj* arg0);
 void player_enter_ladder_step_off_bottom(struct PlayerObj* arg0);
@@ -697,8 +697,7 @@ s32 player_check_ladder_air(struct PlayerObj* self)
 void player_enter_ladder_step_off_bottom(struct PlayerObj* self);
 void player_enter_ladder_climb_off_top(struct PlayerObj* self);
 
-// player_check_ladder_end
-s32 func_80033FF0(struct PlayerObj* arg0)
+s32 player_check_ladder_end(struct PlayerObj* arg0)
 {
     u8 attribute = func_8002D994(arg0);
     u32 leave;

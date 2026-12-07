@@ -59,7 +59,7 @@ static u32 packets(u32 row)
 void func_80012600(void);
 void func_80012740(s32, void*);
 void func_800127FC(void);
-void func_80012854(s32);
+void close_game_thread(s32);
 void func_800128EC(s32);
 void func_80012910(s32);
 static volatile u32 entered, returned;
@@ -128,7 +128,7 @@ static u32 handoff(u32 row)
     c_test_same_words(&main_bss_state, &main, sizeof(main));
     assert(controller_input.held == input.held && controller_input.previous == input.previous && controller_input.pressed == input.pressed);
     assert(cur_random == rng);
-    func_80012854(1);
+    close_game_thread(1);
     *slots[1] = saved[1];
     for (i = 0; i < 3; i++)
         if (!(saved[i].state & 0x40))
@@ -344,7 +344,7 @@ static u32 soft_reset(u32 row)
         assert(engine_obj.state == 0 && engine_obj.stage == 0 && engine_obj.unk5F == 0);
         assert(game_info.unk0 == 1 && game_info.mode == 0 && game_info.unk2 == 0 && game_info.unk3 == 0);
         assert(slots[0]->state == 2 && slots[1]->state == 0 && slots[2]->state == 0 && slots[3]->state == 0);
-        func_80012854(0);
+        close_game_thread(0);
     } else {
         assert(engine_obj.state == 6 && game_info.unk0 == 0x33);
     }
@@ -360,7 +360,7 @@ static u32 soft_reset(u32 row)
 #endif
 
 #ifdef VERSION_SATURN_PROTO
-void func_80012854(s32);
+void close_game_thread(s32);
 #define PROTO_THREADS ((volatile u32*)0x0600B804)
 #define PROTO_THREAD_CURRENT (*(volatile u32* volatile*)0x0600B87C)
 static u32 proto_thread_kill(u32 row)
@@ -377,7 +377,7 @@ static u32 proto_thread_kill(u32 row)
     for (i = 0; i < 6; i++)
         PROTO_THREADS[6 + i] = 0x1110 + i;
     PROTO_THREADS[6] = row == 0 ? 0 : 2;
-    func_80012854(1);
+    close_game_thread(1);
     for (i = 0; i < 6; i++)
         seen[i] = PROTO_THREADS[6 + i];
     for (i = 0; i < 5 * 6; i++)

@@ -1,7 +1,7 @@
 #ifndef MAIN_144A4_H
 #define MAIN_144A4_H
 
-void func_80023CA4(struct MiscObj* arg0);
+void ending_sparkle_update(struct MiscObj* arg0);
 
 #ifdef MMX4_PC
 extern void func_80023CE0 (void);

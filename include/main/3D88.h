@@ -21,7 +21,7 @@ void func_80014968(void);
 #ifdef MMX4_PC
 extern s32 func_80013614 (s32 arg0, s32 *arg1);
 
-extern u8 func_8001385C (void);
+extern u8 get_cd_status (void);
 
 extern void func_80013588 ();
 

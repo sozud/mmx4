@@ -170,7 +170,7 @@ void func_80023B98(struct MiscObj* arg0);
 
 void func_80023C0C(struct MiscObj* arg0);
 
-void func_80023CA4(struct MiscObj* arg0);
+void ending_sparkle_update(struct MiscObj* arg0);
 
 void func_80023CE0(void);
 

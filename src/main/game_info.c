@@ -906,7 +906,7 @@ void func_8001DAF8(void)
         if (game_info.unkD == 0 && (saturn_pad_pressed & SATURN_PAD_START)) {
             game_info.unkD = 1;
             game_info.unkE = game_info.unk0;
-            func_80012854(1);
+            close_game_thread(1);
             if (main_bss_state.transition.active == 0) {
                 func_800129F0(8);
             }
@@ -942,7 +942,7 @@ void func_8001DAF8(void)
             func_8001540C(0, SATURN_SE_CONFIRM, 0);
             game_info.unkD = 1;
             game_info.unkE = game_info.unk0;
-            func_80012854(1);
+            close_game_thread(1);
             if (main_bss_state.transition.active == 0) {
                 func_800129F0(8);
             }
@@ -969,7 +969,7 @@ void game_info_loop_frame(void)
             func_8001540C(0, 0x22, 0);
             info->unkD = 1;
             info->unkE = info->unk0;
-            func_80012854(1);
+            close_game_thread(1);
             if (main_bss_state.transition.active == 0) {
                 func_800129F0(8);
             }
@@ -1010,7 +1010,7 @@ void func_8001DAF8(void)
         if (game_info.unkD == 0 && (controller_input.pressed & PADstart)) {
             game_info.unkD = 1;
             game_info.unkE = game_info.unk0;
-            func_80012854(1);
+            close_game_thread(1);
             if (main_bss_state.transition.active == 0) {
                 func_800129F0(8);
             }
@@ -1044,7 +1044,7 @@ void func_8001DAF8(void)
                 func_8001540C(0, 0x22, 0);
                 game_info.unkD = 1;
                 game_info.unkE = game_info.unk0;
-                func_80012854(1);
+                close_game_thread(1);
                 if (main_bss_state.transition.active == 0) {
                     func_800129F0(8);
                 }

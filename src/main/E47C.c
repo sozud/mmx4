@@ -44,7 +44,7 @@ void func_8001E3FC(struct GameInfo* arg0);
 void func_8001E458(struct GameInfo* arg0);
 void func_8001E4F0(struct GameInfo* arg0);
 
-void func_8001E638(struct GameInfo* arg0);
+void tick_title_demo_timer(struct GameInfo* arg0);
 void func_8001E6BC(struct GameInfo* arg0);
 
 #ifdef MMX4_PC
@@ -164,7 +164,7 @@ void (*D_800F2294[15])(struct GameInfo*) = {
     func_8001E130,
     func_8001E3FC,
     func_8001E54C,
-    func_8001E638,
+    tick_title_demo_timer,
     func_8001E6BC,
 };
 
@@ -396,7 +396,7 @@ void (*D_800F2294[15])(struct GameInfo*) = {
     func_8001E458,
     func_8001E4F0,
     func_8001E54C,
-    func_8001E638,
+    tick_title_demo_timer,
     func_8001E6BC,
 };
 
@@ -963,7 +963,7 @@ void func_8001E54C(struct GameInfo* /* D_80173C70 */ arg0)
     }
 }
 
-void func_8001E638(struct GameInfo* arg0)
+void tick_title_demo_timer(struct GameInfo* arg0)
 {
     if (--arg0->unk4 == 0) {
         func_800129F0(8);

@@ -304,10 +304,10 @@ void func_80012454(void)
                     func_8001C3E8();
                 }
                 SetDispMask(0);
-                func_80012854(0);
-                func_80012854(1);
-                func_80012854(2);
-                func_80012854(3);
+                close_game_thread(0);
+                close_game_thread(1);
+                close_game_thread(2);
+                close_game_thread(3);
                 D_80141BD2 = 0x78;
                 func_8001D134();
                 func_80015284();
@@ -521,7 +521,7 @@ void func_800127FC()
 #endif
 
 #ifndef MMX4_SATURN
-void func_80012854(s32 arg0)
+void close_game_thread(s32 arg0)
 {
 #ifdef MMX4_PC
     mmx4_pc_thread_slot(arg0)->state = 0;
@@ -697,7 +697,7 @@ void (*D_800EE45C[9])() = {
     func_80012740,
     func_800127C8,
     func_800127FC,
-    func_80012854,
+    close_game_thread,
     func_800128B8,
     func_800128EC,
     func_80012910,

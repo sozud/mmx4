@@ -443,7 +443,7 @@ void func_80021158(void)
     update_misc_objects();
     update_quad_objects();
     func_80028E24();
-    func_80021D20();
+    update_dialogue();
     CollisionRelated(&g_Player);
     func_80027850();
     func_80027D40();
@@ -663,7 +663,7 @@ void func_80021CC8(void)
     }
 }
 
-void func_80021D20(void)
+void update_dialogue(void)
 {
     if (abc_object.unkC != 0) {
         func_80022730(&abc_object);
@@ -1453,7 +1453,7 @@ void (*misc_object_update_funcs[])(struct MiscObj*) = {
     final_cutscene_update,
     stock_charge_meter_update,
     sigma_final_fx_update,
-    func_80023CA4,
+    ending_sparkle_update,
     falling_piece_update,
 };
 
