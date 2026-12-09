@@ -55,7 +55,11 @@ ret_s8 func_8002DD04(struct MainObj* object);
 
 extern union AnimationStep* D_800F9934[16];
 extern struct Unk_unk68 D_801062F0[32];
+#if defined(MMX4_PC) && !defined(MMX4_WIN32)
+extern s16 D_800F98EC[32][2];
+#else
 extern s16 D_800F98EC[18][2];
+#endif
 #if defined(MMX4_PC) || defined(MMX4_SATURN) || defined(MMX4_GAMECUBE)
 void func_80040644(struct MainObj* arg0);
 void func_80040838(struct MainObj* arg0);
@@ -1256,7 +1260,11 @@ u8 background_dragon_attack_map[128] = {
     0x08,
 };
 
+#if defined(MMX4_PC) && !defined(MMX4_WIN32)
+s16 D_800F98EC[32][2] = {
+#else
 s16 D_800F98EC[18][2] = {
+#endif
     { (s16)0xFFD3, (s16)0x0021 },
     { (s16)0x0000, (s16)0x001E },
     { (s16)0xFFD4, (s16)0x001F },
@@ -1275,6 +1283,22 @@ s16 D_800F98EC[18][2] = {
     { (s16)0x0010, (s16)0x0021 },
     { (s16)0x0016, (s16)0xFFE3 },
     { (s16)0xFFE7, (s16)0xFFE3 },
+#if defined(MMX4_PC) && !defined(MMX4_WIN32)
+    { (s16)0x96F4, (s16)0x800F },
+    { (s16)0x9704, (s16)0x800F },
+    { (s16)0x9728, (s16)0x800F },
+    { (s16)0x9734, (s16)0x800F },
+    { (s16)0x9754, (s16)0x800F },
+    { (s16)0x9760, (s16)0x800F },
+    { (s16)0x9778, (s16)0x800F },
+    { (s16)0x9788, (s16)0x800F },
+    { (s16)0x97B4, (s16)0x800F },
+    { (s16)0x97E8, (s16)0x800F },
+    { (s16)0x97F4, (s16)0x800F },
+    { (s16)0x9804, (s16)0x800F },
+    { (s16)0x981C, (s16)0x800F },
+    { (s16)0x982C, (s16)0x800F },
+#endif
 };
 
 union AnimationStep* D_800F9934[16] = {
