@@ -390,7 +390,7 @@ static u16 oracle_input(void)
     u32 game_state;
     u32 engine_state;
 
-    if (scene == NULL || strcmp(scene, "mission-briefing") != 0)
+    if (scene == NULL || strcmp(scene, "mission-briefing") != 0 || getenv("MMX4_ORACLE_NO_INPUT") != NULL)
         return 0;
     memcpy(&game_state, &game_info, sizeof(game_state));
     memcpy(&engine_state, &engine_obj, sizeof(engine_state));

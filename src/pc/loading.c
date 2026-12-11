@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/1EC20.h"
 #include "main/2824.h"
 #include "main/3A6C.h"
 #include "main/3D88.h"
@@ -7,6 +8,7 @@
 
 s32 mmx4_pc_canonical_load;
 s8 mmx4_pc_pause_fade_speed = 8;
+int mmx4_pc_skip_boss_intro;
 extern u8 D_80137DD8;
 extern u8* D_80137DE0;
 extern s32 D_80137DE4;

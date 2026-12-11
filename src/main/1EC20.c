@@ -718,7 +718,7 @@ void func_8002EDD4(struct EngineObj* arg0)
             }
         } else {
         block_12:
-            if ((arg0->stage > 8) || (arg0->stage == 0) || ((((u8)arg0->palette_flags >> (arg0->stage - 1)) & 1) != 0)) {
+            if (SKIP_BOSS_INTRO || (arg0->stage > 8) || (arg0->stage == 0) || ((((u8)arg0->palette_flags >> (arg0->stage - 1)) & 1) != 0)) {
                 arg0->state++;
                 arg0->unk1 = 0;
             } else {
