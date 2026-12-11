@@ -14,4 +14,11 @@ void func_8002F4C4(struct EngineObj* arg0);
 
 void func_8002F048();
 
+#ifdef MMX4_PC
+extern int mmx4_pc_skip_boss_intro;
+#define SKIP_BOSS_INTRO mmx4_pc_skip_boss_intro
+#else
+#define SKIP_BOSS_INTRO 0
+#endif
+
 #endif

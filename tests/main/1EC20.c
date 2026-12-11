@@ -359,7 +359,7 @@ static u32 test_mission_entry(u32 row)
 static const struct {
     const char* scene;
     const char* loadout;
-    u8 stage, expected_flags, expected_step;
+    u8 stage, expected_flags, expected_step, skip_intro;
 } briefing_overrides[] = {
     { NULL, NULL, 1, 0xFF, 0 },
     { "other-scene", "2", 1, 0xFF, 0 },
@@ -371,6 +371,7 @@ static const struct {
     { "mission-briefing", "2", 8, 0x7F, 11 },
     { "mission-briefing", "0x2", 1, 0xFE, 11 },
     { "mission-briefing", "invalid", 1, 0xFF, 0 },
+    { "mission-briefing", "2", 1, 0xFE, 0, 1 },
 };
 
 static u32 test_briefing_override(u32 row)
@@ -387,7 +388,9 @@ static u32 test_briefing_override(u32 row)
         assert(configured == 0);
     }
     mission_entry_reset(0, briefing_overrides[row].stage, 4, 0, 0xFF, 0);
+    mmx4_pc_skip_boss_intro = briefing_overrides[row].skip_intro;
     func_8002EDD4(&engine_obj);
+    mmx4_pc_skip_boss_intro = 0;
     assert((u8)engine_obj.palette_flags == briefing_overrides[row].expected_flags);
     assert(engine_obj.unk1 == briefing_overrides[row].expected_step);
     assert(engine_obj.state == (briefing_overrides[row].expected_step == 11 ? 3 : 4));
