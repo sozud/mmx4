@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/pause_menu.h"
 #include <psyz/cd.h>
 #include <psyz/spu.h>
 #include <psyz/video.h>
@@ -20,6 +21,7 @@ u32 mmx4_pc_sfx_frames = 360;
 extern s32 mmx4_pc_canonical_load;
 const char* mmx4_pc_replay_path;
 static const char* saturn_music_disc;
+static int fast_pause;
 
 static int configure_replay(const char* path)
 {
@@ -120,6 +122,8 @@ static int parse_args(int argc, char** argv, const char** disc)
             mmx4_pc_canonical_load = 1;
         } else if (strcmp(argv[i], "--fast-load") == 0) {
             mmx4_pc_canonical_load = 0;
+        } else if (strcmp(argv[i], "--fast-pause") == 0) {
+            fast_pause = 1;
         } else if (strcmp(argv[i], "--saturn-heat") == 0) {
             mmx4_pc_saturn_heat = 1;
         } else if (strcmp(argv[i], "--saturn-music") == 0 && i + 1 < argc) {
@@ -128,7 +132,7 @@ static int parse_args(int argc, char** argv, const char** disc)
             printf("usage: %s [--cue GAME.cue] [--sfx INDEX|GROUP:INDEX] "
                    "[--replay FILE] "
                    "[--audio-raw FILE --frames N] "
-                   "[--canonical-load|--fast-load] [--saturn-heat] "
+                   "[--canonical-load|--fast-load] [--fast-pause] [--saturn-heat] "
                    "[--saturn-music SATURN.cue]\n",
                 argv[0]);
             return 1;
@@ -143,6 +147,8 @@ static int parse_args(int argc, char** argv, const char** disc)
     }
     if (mmx4_pc_replay_path != NULL && configure_replay(mmx4_pc_replay_path) != 0)
         return -1;
+    if (fast_pause && mmx4_pc_replay_path == NULL)
+        mmx4_pc_pause_fade_speed = 127;
     return 0;
 }
 
