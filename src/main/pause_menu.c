@@ -68,8 +68,8 @@ void saturn_debug_putchar(u8 character);
 #define PAUSE_SOUND_MOVE 0xC
 #define PAUSE_SOUND_REFILL 0x17
 #define PAUSE_STOP_SOUND() stop_sound(0xFF, 0)
-#define PAUSE_FADE_OUT() func_800129F0(8)
-#define PAUSE_FADE_IN() func_800129A4(8)
+#define PAUSE_FADE_OUT() func_800129F0(PAUSE_FADE_SPEED)
+#define PAUSE_FADE_IN() func_800129A4(PAUSE_FADE_SPEED)
 #define PAUSE_RENDER() func_80023D68()
 #define PAUSE_DRAW() func_80023D90()
 #define PAUSE_ENTER() func_800170B0()
@@ -1399,7 +1399,7 @@ void func_80030EC8(struct BarObj* arg0)
 {
     switch (arg0->unk6) {
     case 0:
-        func_800129F0(8);
+        PAUSE_FADE_OUT();
         arg0->unk6++;
         func_80023D90();
         return;
@@ -1413,7 +1413,7 @@ void func_80030EC8(struct BarObj* arg0)
         func_80021104((struct EngineObj*)arg0);
         return;
     case 3:
-        func_800129A4(8);
+        PAUSE_FADE_IN();
         arg0->unk6++;
         func_80023D90();
         return;

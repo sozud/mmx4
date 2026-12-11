@@ -14,6 +14,10 @@ void func_80031064(struct BarObj*);
 
 #ifdef MMX4_PC
 extern void func_8002FCAC (void);
+extern s8 mmx4_pc_pause_fade_speed;
+#define PAUSE_FADE_SPEED mmx4_pc_pause_fade_speed
+#else
+#define PAUSE_FADE_SPEED 8
 #endif
 
 #endif
