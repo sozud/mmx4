@@ -150,6 +150,9 @@ void engine_state_4(struct EngineObj* arg0)
 #endif
     func_80013014();
     arg0->checkpoint = 0;
+#ifdef MMX4_PC
+    mmx4_pc_debug_menu_stage_load(arg0);
+#endif
     arg0->unk1E = 0;
     D_80171EA8 = 0;
 #ifdef MMX4_SATURN_STAGE_BOOT
@@ -321,6 +324,10 @@ void func_8001FEC0(void)
 // in a stage
 void engine_state_6(struct EngineObj* arg0)
 {
+#ifdef MMX4_PC
+    if (mmx4_pc_debug_menu_engine(arg0))
+        return;
+#endif
     D_800F241C[arg0->unk1](arg0);
 }
 
@@ -393,7 +400,10 @@ void func_80020060(struct EngineObj* arg0)
         func_80021158();
         func_80023D68();
     } else {
-        func_800200D4(arg0);
+#ifdef MMX4_PC
+        if (!mmx4_pc_debug_menu_stage_exit(arg0))
+#endif
+            func_800200D4(arg0);
 #ifdef MMX4_SATURN
         saturn_music_request(3, 0, 0, 0);
         if (arg0->unk42 == 0) {

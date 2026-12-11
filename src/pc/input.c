@@ -190,16 +190,6 @@ static void open_replay(void)
         mmx4_pc_replay_path, replay_length, replay_stage, replay_substage);
 }
 
-static int replay_boss_hp_one(void)
-{
-    struct MainObj* boss = engine_obj.boss_ptr;
-
-    if (engine_obj.state != 6 || !engine_obj.enable_boss || boss == NULL || !boss->active)
-        return 0;
-    boss->hp = 1;
-    return 1;
-}
-
 static u16 replay_input(void)
 {
     unsigned char input[4] = { 0 };
@@ -220,7 +210,7 @@ static u16 replay_input(void)
         replay_fail("input stream ended unexpectedly");
     if (input[2] & 1) {
         fprintf(stderr, "MMX4 PC: replay event boss-hp-1 at sample %lu: %s\n",
-            replay_consumed, replay_boss_hp_one() ? "applied" : "ignored, no active boss");
+            replay_consumed, mmx4_pc_boss_hp_one() ? "applied" : "ignored, no active boss");
     }
     mmx4_pc_complete_scheduled_cd_load(1);
     replay_consumed++;
