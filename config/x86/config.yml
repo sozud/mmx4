@@ -1,0 +1,445 @@
+object: disks/Mega_Man_X4/MMX4.exe
+hash: 2b5313e04bb9c256ec58c832b09b487ba77d36f2
+symbols: config/x86/symbols.txt
+splits: config/x86/splits.txt
+function_comdat: false
+# Corrections to the relocations dtk infers (the EXE has no relocation table).
+block_relocations:
+- source: .data:0x004B3A1C
+- source: .data:0x004B3A28
+- source: .data:0x004B3A34
+- source: .data:0x004B3A40
+- source: .data:0x004B3A4C
+- source: .data:0x004B3A58
+- source: .data:0x004B3A64
+- source: .data:0x004B3A70
+- source: .data:0x004B3A7C
+- source: .data:0x004B3A88
+- source: .data:0x004B3ACC
+- source: .data:0x004B3BF8
+- source: .data:0x004B47F0
+- source: .data:0x004B47F8
+- source: .data:0x004B47FC
+- source: .data:0x004B4890
+- source: .data:0x004B4894
+- source: .data:0x004B49FC
+- source: .data:0x004B4A04
+- source: .data:0x004B5814
+- source: .data:0x004B583C
+- source: .data:0x004B5864
+- source: .data:0x004B588C
+- source: .data:0x004B6650
+- source: .data:0x004B6658
+- source: .data:0x004B6660
+- source: .data:0x004B6668
+- source: .data:0x004B66D0
+- source: .data:0x004B66D8
+- source: .data:0x004B6798
+- source: .data:0x004B679C
+- source: .data:0x004B67A0
+- source: .data:0x004B67A4
+- source: .data:0x004B68C4
+- source: .data:0x004B72CC
+- source: .data:0x004B72E8
+- source: .data:0x004B75F0
+- source: .data:0x004B7870
+- source: .data:0x004B7A4C
+- source: .data:0x004B7E74
+- source: .data:0x004B7ED8
+- source: .data:0x004B7FA0
+- source: .data:0x004B8208
+- source: .data:0x004B822C
+- source: .data:0x004B89F4
+- source: .data:0x004B89FC
+- source: .data:0x004B8A10
+- source: .data:0x004B8A18
+- source: .data:0x004B8A2C
+- source: .data:0x004B8A34
+- source: .data:0x004B9D54
+- source: .data:0x004BA66C
+- source: .data:0x004BA678
+- source: .data:0x004BA680
+- source: .data:0x004BA68C
+- source: .data:0x004BA6A8
+- source: .data:0x004BA6BC
+- source: .data:0x004BAE54
+- source: .data:0x004BAE5C
+- source: .data:0x004BC08C
+- source: .data:0x004BC544
+- source: .data:0x004BC67C
+- source: .data:0x004BCBA4
+- source: .data:0x004BCC04
+- source: .data:0x004BCC14
+- source: .data:0x004BCC1C
+- source: .data:0x004BCC24
+- source: .data:0x004BCC3C
+- source: .data:0x004BCED4
+- source: .data:0x004BCEDC
+- source: .data:0x004BCEE4
+- source: .data:0x004BCEEC
+- source: .data:0x004BCEF4
+- source: .data:0x004BCF44
+- source: .data:0x004BCF4C
+- source: .data:0x004BCF54
+- source: .data:0x004BCF5C
+- source: .data:0x004BCF84
+- source: .data:0x004BCF8C
+- source: .data:0x004BCF94
+- source: .data:0x004BCFDC
+- source: .data:0x004BCFE0
+- source: .data:0x004BCFE8
+- source: .data:0x004BD008
+- source: .data:0x004BD010
+- source: .data:0x004BD6B4
+- source: .data:0x004BD8F4
+- source: .data:0x004BD990
+- source: .data:0x004BDDC4
+- source: .data:0x004BDDCC
+- source: .data:0x004BDDD4
+- source: .data:0x004BDEC4
+- source: .data:0x004BE0B4
+- source: .data:0x004BE0BC
+- source: .data:0x004BE0C4
+- source: .data:0x004BE0CC
+- source: .data:0x004BE0D4
+- source: .data:0x004BE0DC
+- source: .data:0x004BE0E4
+- source: .data:0x004C25D8
+- source: .data:0x004C28BC
+- source: .data:0x004C28C0
+- source: .data:0x004C2C70
+- source: .data:0x004C2CB0
+- source: .data:0x004C2CF4
+- source: .data:0x004C2D7C
+- source: .data:0x004C2D80
+- source: .data:0x004C2D94
+- source: .data:0x004C2D98
+- source: .data:0x004C2DA0
+- source: .data:0x004C2DA4
+- source: .data:0x004C2DB8
+- source: .data:0x004C2DBC
+- source: .data:0x004C2DDC
+- source: .data:0x004C2DE0
+- source: .data:0x004C2DE8
+- source: .data:0x004C2DEC
+- source: .data:0x004C2E00
+- source: .data:0x004C2E04
+- source: .data:0x004C2E18
+- source: .data:0x004C2E1C
+- source: .data:0x004C2E30
+- source: .data:0x004C2E34
+- source: .data:0x004C2E54
+- source: .data:0x004C2E58
+- source: .data:0x004C2E60
+- source: .data:0x004C2E64
+- source: .data:0x004C2F00
+- source: .data:0x004C2F04
+- source: .data:0x004C2F10
+- source: .data:0x004C2F14
+- source: .data:0x004C2F20
+- source: .data:0x004C2F24
+- source: .data:0x004C2F30
+- source: .data:0x004C2F34
+- source: .data:0x004C2FA8
+- source: .data:0x004C3654
+- source: .data:0x004C373C
+- source: .data:0x004C374C
+- source: .data:0x004C3C18
+- source: .data:0x004C4148
+- source: .data:0x004C4158
+- source: .data:0x004C4184
+- source: .data:0x004C4190
+- source: .data:0x004C41B4
+- source: .data:0x004C41C0
+- source: .data:0x004C5850
+- source: .data:0x004C5854
+- source: .data:0x004C6800
+- source: .data:0x004C680C
+- source: .data:0x004C6918
+- source: .data:0x004C6938
+- source: .data:0x004C6BB8
+- source: .data:0x004C8184
+- source: .data:0x004C83A0
+- source: .data:0x004C83B0
+- source: .data:0x004C9788
+- source: .data:0x004C9798
+- source: .data:0x004C97A8
+- source: .data:0x004C97B8
+- source: .data:0x004C97D8
+- source: .data:0x004C9E00
+- source: .data:0x004D0268
+- source: .data:0x004D11F8
+- source: .data:0x004D12C0
+- source: .data:0x004D2E9C
+- source: .data:0x004D4C30
+- source: .data:0x004D7A78
+- source: .data:0x004D7A7C
+- source: .data:0x004D7F3C
+- source: .data:0x004D7F40
+- source: .data:0x004D7F54
+- source: .data:0x004D7F58
+- source: .data:0x004DAE94
+- source: .data:0x004DAEA0
+- source: .data:0x004DAF04
+- source: .data:0x004DB028
+- source: .data:0x004DB060
+- source: .data:0x004DB1F8
+- source: .data:0x004DB1FC
+- source: .data:0x004DB2CC
+- source: .data:0x004DB2D8
+- source: .data:0x004DB2E4
+- source: .data:0x004DB2F0
+- source: .data:0x004DB2FC
+- source: .data:0x004DB3E8
+- source: .data:0x004DB3F4
+- source: .data:0x004DB400
+- source: .data:0x004DB40C
+- source: .data:0x004DB418
+- source: .data:0x004DB424
+- source: .data:0x004DB430
+- source: .data:0x004DB43C
+- source: .data:0x004DB448
+- source: .data:0x004DB454
+- source: .data:0x004DB5D8
+- source: .data:0x004DB5DC
+- source: .data:0x004DB5E0
+- source: .data:0x004DB5E4
+- source: .data:0x004DB5E8
+- source: .data:0x004DB5FC
+- source: .data:0x004DB614
+- source: .data:0x004DB688
+- source: .data:0x004DB698
+- source: .data:0x004DB6D8
+- source: .data:0x004DBEC8
+- source: .data:0x004DBECC
+- source: .data:0x004DBED0
+- source: .data:0x004DBED4
+- source: .data:0x004DBF18
+- source: .data:0x004DBF28
+- source: .data:0x004DBF38
+- source: .data:0x004DBF48
+- source: .data:0x004DBF58
+- source: .data:0x004DBF68
+- source: .data:0x004DBF78
+- source: .data:0x004DBF88
+- source: .data:0x004DC048
+- source: .data:0x004DC04C
+- source: .data:0x004DC050
+- source: .data:0x004DC058
+- source: .data:0x004DC05C
+- source: .data:0x004DC060
+- source: .data:0x004DC068
+- source: .data:0x004DC06C
+- source: .data:0x004DC070
+- source: .data:0x004DC078
+- source: .data:0x004DC07C
+- source: .data:0x004DC428
+- source: .data:0x004DC430
+- source: .data:0x004DC438
+- source: .data:0x004DC43C
+- source: .data:0x004DC440
+- source: .data:0x004DC458
+- source: .data:0x004DC470
+- source: .data:0x004DC474
+- source: .data:0x004DC478
+- source: .data:0x004DC480
+- source: .data:0x004DC484
+- source: .data:0x004DC488
+- source: .data:0x004DC490
+- source: .data:0x004DC49C
+- source: .data:0x004DC4A0
+- source: .data:0x004DC5A0
+- source: .data:0x004DC5B4
+- source: .data:0x004DC5C0
+- source: .data:0x004DC5C4
+- source: .data:0x004DC5D0
+- source: .data:0x004DC5D4
+- source: .data:0x004DC5D8
+- source: .data:0x004DC5E0
+- source: .data:0x004DC5E4
+- source: .data:0x004DC5E8
+- source: .data:0x004DC5EC
+- source: .data:0x004DC5F0
+- source: .data:0x004DE360
+- source: .data:0x004DE374
+- source: .data:0x004DE400
+- source: .data:0x004DE414
+- source: .data:0x004DE4A0
+- source: .data:0x004DE4B4
+- source: .data:0x004DE540
+- source: .data:0x004DE554
+- source: .data:0x004DE5E0
+- source: .data:0x004DE5F4
+- source: .data:0x004DE680
+- source: .data:0x004DE694
+- source: .data:0x004E5900
+- source: .data:0x004E8B30
+- source: .data:0x004E8B70
+- source: .text:0x004267C4
+- source: .text:0x004267F6
+- source: .text:0x00436E4F
+- source: .text:0x00439B19
+- source: .text:0x00448113
+- source: .text:0x0044811B
+- source: .text:0x0047F10D
+- source: .text:0x00482267
+- source: .text:0x004906A8
+- source: .text:0x00490AD9
+- source: .text:0x00490ADE
+- source: .text:0x00490AEA
+add_relocations:
+- {source: .text:0x004018AD, type: x86_abs32, target: '__imp__mmioGetInfo@12', addend: 0x1B8}
+- {source: .text:0x004018C0, type: x86_abs32, target: '__imp__mmioGetInfo@12', addend: 0x1C8}
+- {source: .text:0x004033D1, type: x86_abs32, target: '_$E1', addend: 0x30}
+- {source: .text:0x004033E1, type: x86_abs32, target: '??1SoundObject@@QAE@XZ'}
+- {source: .text:0x004033ED, type: x86_abs32, target: '_win32_bank_sounds'}
+- {source: .text:0x0040717E, type: x86_abs32, target: '_D_80139234'}
+- {source: .text:0x00407F12, type: x86_abs32, target: '_D_800F1E24'}
+- {source: .text:0x00407F1C, type: x86_abs32, target: '_D_801721B8'}
+- {source: .text:0x00407F23, type: x86_abs32, target: '_D_80141BDF'}
+- {source: .text:0x00407F35, type: x86_abs32, target: '_D_80010058'}
+- {source: .text:0x00407F3A, type: x86_abs32, target: '_D_801721B6'}
+- {source: .text:0x00407F3F, type: x86_abs32, target: '_memcard_files'}
+- {source: .text:0x00407F4A, type: x86_abs32, target: '_D_80173C2C'}
+- {source: .text:0x00407F5B, type: x86_abs32, target: '_D_8001005C'}
+- {source: .text:0x00407F61, type: x86_abs32, target: '_D_801721B6'}
+- {source: .text:0x00407F66, type: x86_abs32, target: '_memcard_files'}
+- {source: .text:0x00407F71, type: x86_abs32, target: '_D_80173C2A'}
+- {source: .text:0x00407F86, type: x86_abs32, target: '_D_801721B8'}
+- {source: .text:0x00407F8C, type: x86_abs32, target: '_D_80141BDF'}
+- {source: .text:0x00407F97, type: x86_abs32, target: '_D_800F1E34'}
+- {source: .text:0x00407FFC, type: x86_abs32, target: '_func_8001A498', addend: 0xF2}
+- {source: .text:0x00408000, type: x86_abs32, target: '_func_8001A498', addend: 0x98}
+- {source: .text:0x00408004, type: x86_abs32, target: '_func_8001A498', addend: 0xB6}
+- {source: .text:0x00408008, type: x86_abs32, target: '_func_8001A498', addend: 0xC8}
+- {source: .text:0x0040AF9A, type: x86_abs32, target: '_D_8013E1E8'}
+- {source: .text:0x0040AFA9, type: x86_abs32, target: '_D_8013E1E8'}
+- {source: .text:0x004110D7, type: x86_abs32, target: '_D_8013E2F0', addend: 0xC0}
+- {source: .text:0x004110DD, type: x86_abs32, target: '_D_8013E2F0', addend: 0xC0}
+- {source: .text:0x004110E3, type: x86_abs32, target: '_D_8013E2F0'}
+- {source: .text:0x004110FB, type: x86_abs32, target: '_D_8013E2F0'}
+- {source: .text:0x00412475, type: x86_abs32, target: '_D_8013E1E8', addend: 0x80}
+- {source: .text:0x00412480, type: x86_abs32, target: '_D_8013E1E8'}
+- {source: .text:0x0041DA73, type: x86_abs32, target: '_volcano_camera_section_funcs', addend: 0xE}
+- {source: .text:0x004293D8, type: x86_abs32, target: '_crumbling_tile_break_first', addend: 0x15E}
+- {source: .text:0x00429650, type: x86_abs32, target: '_crumbling_tile_break_second', addend: 0x15D}
+- {source: .text:0x0042C292, type: x86_abs32, target: '_D_80141BE8'}
+- {source: .text:0x0043FDB8, type: x86_abs32, target: '_func_800A6DF4', addend: 0x1C4}
+- {source: .text:0x00463F32, type: x86_abs32, target: '_g_Player', addend: 0xA}
+- {source: .text:0x00463F82, type: x86_abs32, target: '_g_Player', addend: 0xA}
+- {source: .text:0x004640D8, type: x86_abs32, target: '_func_8006C6AC', addend: 0x79}
+- {source: .text:0x004640DC, type: x86_abs32, target: '_func_8006C6AC', addend: 0xA7}
+- {source: .text:0x004640E0, type: x86_abs32, target: '_func_8006C6AC', addend: 0x11F}
+- {source: .text:0x004640E4, type: x86_abs32, target: '_func_8006C6AC', addend: 0x1AE}
+- {source: .text:0x004640E8, type: x86_abs32, target: '_func_8006C6AC', addend: 0x1CC}
+- {source: .text:0x004640EC, type: x86_abs32, target: '_func_8006C6AC', addend: 0x1F7}
+- {source: .text:0x004640F0, type: x86_abs32, target: '_func_8006C6AC', addend: 0x22C}
+- {source: .text:0x004640F4, type: x86_abs32, target: '_func_8006C6AC', addend: 0x251}
+- {source: .text:0x00465C34, type: x86_abs32, target: '_func_8006B6B0', addend: 0x6C}
+- {source: .text:0x004665C4, type: x86_abs32, target: '_func_8006AE80', addend: 0x8B}
+- {source: .text:0x0046DFC8, type: x86_abs32, target: '_func_8005ECA8', addend: 0x72}
+- {source: .text:0x0046DFCC, type: x86_abs32, target: '_func_8005ECA8', addend: 0x9A}
+- {source: .text:0x0046DFD0, type: x86_abs32, target: '_func_8005ECA8', addend: 0xAA}
+- {source: .text:0x0046DFD4, type: x86_abs32, target: '_func_8005ECA8', addend: 0xD6}
+- {source: .text:0x0047C698, type: x86_abs32, target: '_dragonfly_wait', addend: 0xF2}
+- {source: .text:0x0047E120, type: x86_abs32, target: '_func_80047404', addend: 0x6D}
+- {source: .text:0x0047E124, type: x86_abs32, target: '_func_80047404', addend: 0x94}
+- {source: .text:0x0047E128, type: x86_abs32, target: '_func_80047404', addend: 0xAF}
+- {source: .text:0x0047E12C, type: x86_abs32, target: '_func_80047404', addend: 0xE9}
+- {source: .text:0x0047E130, type: x86_abs32, target: '_func_80047404', addend: 0x104}
+- {source: .text:0x0047E134, type: x86_abs32, target: '_func_80047404', addend: 0x13E}
+- {source: .text:0x0047E138, type: x86_abs32, target: '_func_80047404', addend: 0x17B}
+- {source: .text:0x00487E58, type: x86_abs32, target: '_tile_effect_tables', addend: 0x68}
+- {source: .text:0x0048DC91, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x0048DC99, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x0048DCAC, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x0048DCB4, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x0048E177, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x17C}
+- {source: .text:0x0048E17B, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x18D}
+- {source: .text:0x0048E17F, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x25D}
+- {source: .text:0x0048E183, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E187, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x24D}
+- {source: .text:0x0048E18B, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x2FD}
+- {source: .text:0x0048E18F, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x31D}
+- {source: .text:0x0048E193, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E197, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E19B, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x33D}
+- {source: .text:0x0048E19F, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x366}
+- {source: .text:0x0048E1A3, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x5A7}
+- {source: .text:0x0048E1A7, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x482}
+- {source: .text:0x0048E1AB, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x4B2}
+- {source: .text:0x0048E1AF, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1B3, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x545}
+- {source: .text:0x0048E1B7, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x576}
+- {source: .text:0x0048E1BB, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1BF, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x4E3}
+- {source: .text:0x0048E1C3, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x514}
+- {source: .text:0x0048E1C7, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x612}
+- {source: .text:0x0048E1CB, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x62A}
+- {source: .text:0x0048E1CF, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1D3, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x5FA}
+- {source: .text:0x0048E1D7, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1DB, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1DF, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x65A}
+- {source: .text:0x0048E1E3, type: x86_abs32, target: '?WndProc@Window@@UAEJXZ', addend: 0x642}
+- {source: .text:0x00490F1B, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0x2C}
+- {source: .text:0x00490F1F, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0x63}
+- {source: .text:0x00490F23, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0x9A}
+- {source: .text:0x00490F27, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0xCE}
+- {source: .text:0x00490F2B, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0x11B}
+- {source: .text:0x00490F2F, type: x86_abs32, target: '?OnKeyDown@Game@@UAEXIJ@Z', addend: 0x102}
+- {source: .text:0x00491020, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x2C}
+- {source: .text:0x00491024, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x3E}
+- {source: .text:0x00491028, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x50}
+- {source: .text:0x0049102C, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x62}
+- {source: .text:0x00491030, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x71}
+- {source: .text:0x00491034, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x80}
+- {source: .text:0x00491038, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x8F}
+- {source: .text:0x0049103C, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0x9E}
+- {source: .text:0x00491040, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0xAD}
+- {source: .text:0x00491044, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0xBC}
+- {source: .text:0x00491048, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0xCB}
+- {source: .text:0x0049104C, type: x86_abs32, target: '?OnKeyUp@Game@@UAEXIJ@Z', addend: 0xDA}
+- {source: .text:0x0049139C, type: x86_abs32, target: '__imp__PostMessageA@16'}
+- {source: .text:0x004913C2, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0x42}
+- {source: .text:0x004913C6, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0x94}
+- {source: .text:0x004913CA, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0x30B}
+- {source: .text:0x004913CE, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0xE5}
+- {source: .text:0x004913D2, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0x179}
+- {source: .text:0x004913D6, type: x86_abs32, target: '?OnCommand@Game@@UAEJGGJ@Z', addend: 0x2F8}
+- {source: .text:0x00493040, type: x86_abs32, target: '__imp__SetClassLongA@12'}
+- {source: .text:0x00493059, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x0049318E, type: x86_abs32, target: '__imp__MoveWindow@24'}
+- {source: .text:0x004931A9, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x004931D2, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x004931EB, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x00493204, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x00493229, type: x86_abs32, target: '__imp__SendMessageA@16'}
+- {source: .text:0x004932B9, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x25}
+- {source: .text:0x004932BD, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x78}
+- {source: .text:0x004932C1, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x369}
+- {source: .text:0x004932C5, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x369}
+- {source: .text:0x004932C9, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x31B}
+- {source: .text:0x004932CD, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x78}
+- {source: .text:0x004932D1, type: x86_abs32, target: '?Update@Movie@@QAEHH@Z', addend: 0x310}
+- {source: .text:0x0049651D, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x00496533, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x00496549, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x0049655F, type: x86_abs32, target: '_win32_app'}
+- {source: .text:0x00496591, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0xF0}
+- {source: .text:0x00496595, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0xDA}
+- {source: .text:0x00496599, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0x106}
+- {source: .text:0x0049659D, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0xC4}
+- {source: .text:0x004965A1, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0xAE}
+- {source: .text:0x004965A5, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0xAE}
+- {source: .text:0x004965A9, type: x86_abs32, target: '?Init@Screen@@UAEHPAXHPAH@Z', addend: 0x11C}
+- {source: .text:0x00499748, type: x86_abs32, target: '__acmdln', addend: 0x-6154F0}
+- {source: .text:0x0049980F, type: x86_abs32, target: '__acmdln', addend: 0x-6154F0}
+- {source: .text:0x00499913, type: x86_abs32, target: '__acmdln', addend: 0x-6154F0}
+- {source: .text:0x004999B8, type: x86_abs32, target: '__acmdln', addend: 0x-6154F0}
+- {source: .text:0x0049D386, type: x86_abs32, target: 'lbl_004A9E90'}
+- {source: .text:0x0049D666, type: x86_abs32, target: 'lbl_004A9E90', addend: 0x28}
+- {source: .text:0x0049D876, type: x86_abs32, target: 'lbl_004A9E90', addend: 0x38}
+- {source: .text:0x004A332B, type: x86_abs32, target: '__iob', addend: 0x280}
+- {source: .text:0x004A5CE9, type: x86_abs32, target: '_DoubleFormat$S201'}
+- {source: .text:0x004A5D09, type: x86_abs32, target: '_FloatFormat$S202'}
