@@ -646,7 +646,9 @@ void stop_sound(u8 arg0, u8 arg1)
     }
 }
 
+#ifndef MMX4_PS2
 s32 SpuGetKeyStatus(s32);
+#endif
 
 #ifdef MMX4_WIN32
 u8 pc_spu_key_status(u8 voice);

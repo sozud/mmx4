@@ -313,7 +313,7 @@ struct MainBssState {
 extern struct MainBssState main_bss_state;
 
 struct ControllerInput {
-#if defined(MMX4_BIG_ENDIAN) && !defined(MMX4_SATURN)
+#ifdef MMX4_COLLECTION // GC and PS2
     u32 held;
     u32 previous;
     u32 pressed;
@@ -590,12 +590,12 @@ extern s16 D_8016DEA4;
 #define D_801F8300 (*(struct GameThread**)(win32_main_ram + 0x1F8300))
 #define GAME_THREADS ((struct GameThread*)(win32_main_ram + 0x1F8100))
 #define CUR_GAME_THREAD (*(struct GameThread**)(win32_main_ram + 0x1F8300))
-#elif defined(MMX4_BIG_ENDIAN) && !defined(MMX4_SATURN)
+#elif defined(MMX4_COLLECTION)
 extern struct GameThread* D_801F8300;
-extern struct GameThread gc_game_threads[];
-extern struct GameThread* gc_cur_game_thread;
-#define GAME_THREADS gc_game_threads
-#define CUR_GAME_THREAD gc_cur_game_thread
+extern struct GameThread collection_game_threads[];
+extern struct GameThread* collection_cur_game_thread;
+#define GAME_THREADS collection_game_threads
+#define CUR_GAME_THREAD collection_cur_game_thread
 #else
 extern struct GameThread* D_801F8300;
 #define GAME_THREADS ((struct GameThread*)0x801F8100)
@@ -634,6 +634,8 @@ extern struct ShotObj shot_objects[0x20];
 extern struct WeaponObj weapon_objects[0x10];
 #ifdef MMX4_WIN32
 #define UNK_OBJECT_COUNT 30
+#elif defined(MMX4_PS2)
+#define UNK_OBJECT_COUNT 22 // unk_objects is 0x840 bytes on PS2
 #else
 #define UNK_OBJECT_COUNT 0x14
 #endif
