@@ -29,7 +29,7 @@ const struct CTestGroup c_test_groups[] = {
     { "hardware_event_priority", NULL, NULL, 7, hardware_ready },
 #ifdef MMX4_PC
     { "no_event_deadline", NULL, NULL, 2, deadline },
-    // { "new_card_clear_refused", NULL, NULL, 1, clear_refused },
+// { "new_card_clear_refused", NULL, NULL, 1, clear_refused },
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);

@@ -160,13 +160,14 @@ def read_wav(path: Path) -> tuple[int, list[int], list[int]]:
     return rate, list(samples[0::2]), list(samples[1::2])
 
 
-def apply_mednafen_reduction(
+def undo_mednafen_headroom(
     stream: tuple[int, list[int], list[int]],
 ) -> tuple[int, list[int], list[int]]:
     rate, left, right = stream
 
     def scale(samples: list[int]) -> list[int]:
-        return [(sample * 3 + 2) >> 2 for sample in samples]
+        # Mednafen's SPU writes (output * 3 + 2) >> 2, for resampling headroom.
+        return [(sample * 4 + 1) // 3 for sample in samples]
 
     return rate, scale(left), scale(right)
 
@@ -564,14 +565,14 @@ def main() -> int:
         report["psx"] = psx_metrics
 
     if "pc" in streams and "psx" in streams:
-        compared_psx = apply_mednafen_reduction(streams["psx"])
+        compared_psx = undo_mednafen_headroom(streams["psx"])
         compared_psx_metrics = stream_metrics(
             compared_psx[1], compared_psx[2], compared_psx[0]
         )
         compared_psx_metrics["trigger_result"] = report["psx"]["trigger_result"]
         report["comparison_input"] = {
-            "mednafen_gain_numerator": 3,
-            "mednafen_gain_denominator": 4,
+            "mednafen_gain_numerator": 4,
+            "mednafen_gain_denominator": 3,
             "mednafen": compared_psx_metrics,
         }
         report["comparison"] = compare_streams(streams["pc"], compared_psx)
