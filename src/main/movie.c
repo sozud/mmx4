@@ -19,7 +19,7 @@ void func_800190F0(s32 arg0);
 #ifndef MMX4_SATURN
 
 #ifdef MMX4_PC
-extern s32 func_80018AD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+extern s32 func_80018AD0(s32 arg0, s32 arg1, s32 arg2, ulong_ptr arg3, s32 arg4, ulong_ptr arg5, ulong_ptr arg6, ulong_ptr arg7, s32 arg8, s32 arg9);
 extern void func_80018E50(void);
 extern void func_80018EEC(void);
 extern void func_80018FD0(u32 arg0);
@@ -149,8 +149,11 @@ extern u32 D_800F1D8C;
 #endif
 
 #ifndef MMX4_SATURN
+#ifdef MMX4_PC
+extern int mmx4_pc_movies;
+#endif
 extern s32 D_80139590;
-extern s32 D_80139598, D_8013959C, D_801395A0, D_801395A4;
+extern ulong_ptr D_80139598, D_8013959C, D_801395A0, D_801395A4;
 void Set24BitDisp(s32 w, s32 h);
 s32 func_80018B88(s32 arg0, s32 arg1);
 
@@ -164,8 +167,12 @@ void func_80018000(arg_u8 movie)
     s32 display_y;
     s32 finished;
 
-    D_80139598 = (s32)D_80173C80;
-    D_8013959C = (s32)(D_80173C80 + 0x4000);
+#ifdef MMX4_PC
+    if (!mmx4_pc_movies)
+        return;
+#endif
+    D_80139598 = (ulong_ptr)D_80173C80;
+    D_8013959C = (ulong_ptr)(D_80173C80 + 0x4000);
     D_801395A0 = D_8013959C + 0xE000;
     D_801395A4 = D_801395A0 + 0xE000;
     Set24BitDisp(0x140, 0xF0);
@@ -238,10 +245,14 @@ void func_800182E8(movie)
     s32 status;
     s32 finished;
 
-    D_80139598 = (s32)MAIN_ARCHIVE_ARENA;
-    D_8013959C = (s32)(MAIN_ARCHIVE_ARENA + 0x4000);
-    D_801395A0 = (s32)(MAIN_ARCHIVE_ARENA + 0x11000);
-    D_801395A4 = (s32)(MAIN_ARCHIVE_ARENA + 0x1E000);
+#ifdef MMX4_PC
+    if (!mmx4_pc_movies)
+        return;
+#endif
+    D_80139598 = (ulong_ptr)MAIN_ARCHIVE_ARENA;
+    D_8013959C = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0x4000);
+    D_801395A0 = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0x11000);
+    D_801395A4 = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0x1E000);
     Set24BitDisp(0x140, 0xF0);
     func_80018FD0(0x80);
     func_80019058(1);
@@ -289,10 +300,14 @@ void func_800182E8(void)
     s32 finished;
     s32 movie;
 
-    D_80139598 = (s32)MAIN_ARCHIVE_ARENA;
-    D_8013959C = (s32)(MAIN_ARCHIVE_ARENA + 0x4000);
-    D_801395A0 = (s32)(MAIN_ARCHIVE_ARENA + 0xF000);
-    D_801395A4 = (s32)(MAIN_ARCHIVE_ARENA + 0x1A000);
+#ifdef MMX4_PC
+    if (!mmx4_pc_movies)
+        return;
+#endif
+    D_80139598 = (ulong_ptr)MAIN_ARCHIVE_ARENA;
+    D_8013959C = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0x4000);
+    D_801395A0 = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0xF000);
+    D_801395A4 = (ulong_ptr)(MAIN_ARCHIVE_ARENA + 0x1A000);
     Set24BitDisp(0x140, 0xF0);
     func_80018FD0(0x80);
     func_80019058(1);
@@ -383,18 +398,22 @@ void Set24BitDisp(s32 w, s32 h)
 #ifndef VERSION_DEMO
 
 extern u32* D_801395D4[];
-extern s32 D_801395DC;
+extern ulong_ptr D_801395DC;
 extern s32 D_801395E0;
 extern s32 D_801395EC;
 extern StHEADER D_801395F0;
 extern s32 D_80139610;
 extern u8 D_80139648;
+#ifdef MMX4_PC
+#define D_8013964D (*(CdlLOC*)(&D_80139648 + 5))
+#else
 extern CdlLOC D_8013964D;
+#endif
 extern s32 D_80139650;
 extern CdlLOC D_80139654;
 extern s32 D_801441C0;
 
-s32 func_80018788(s32 pos, u32 channel, s32 arg2, u32* ring, u32 ring_size, u32* dest, s32 arg6, s32 arg7, s32 arg8,
+s32 func_80018788(s32 pos, u32 channel, s32 arg2, u32* ring, u32 ring_size, u32* dest, ulong_ptr arg6, ulong_ptr arg7, s32 arg8,
     s32 rgb24)
 {
     u32* addr;
@@ -409,7 +428,7 @@ s32 func_80018788(s32 pos, u32 channel, s32 arg2, u32* ring, u32 ring_size, u32*
     D_801441C0 = 0;
     D_80139610 = 0;
     D_801395D4[0] = dest;
-    ((s32*)D_801395D4)[1] = arg6;
+    ((ulong_ptr*)D_801395D4)[1] = arg6;
     D_801395DC = arg7;
     D_801395E4 = rgb24;
     D_801395E8 = rgb24;
@@ -472,11 +491,11 @@ s32 func_80018AD0(
     s32 arg0,
     s32 arg1,
     s32 arg2,
-    s32 arg3,
+    ulong_ptr arg3,
     s32 arg4,
-    s32 arg5,
-    s32 arg6,
-    s32 arg7,
+    ulong_ptr arg5,
+    ulong_ptr arg6,
+    ulong_ptr arg7,
     s32 arg8,
     s32 arg9)
 {

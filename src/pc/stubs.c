@@ -59,9 +59,6 @@ static void mmx4_pc_unimplemented(const char* name)
     }
 #endif
 
-PC_GAME_STUB(StUnSetRing)
-PC_GAME_STUB(StCdInterrupt)
-
 PC_GAME_STUB(ChangeTh)
 PC_GAME_STUB(CloseTh)
 PC_GAME_STUB(OpenTh)
