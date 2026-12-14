@@ -23,7 +23,15 @@ extern s32 mmx4_pc_canonical_load;
 const char* mmx4_pc_replay_path;
 static const char* saturn_music_disc;
 static int fast_pause;
+#ifdef VERSION_EU
+#define PC_MOVIE_COUNT 12
+#else
+#define PC_MOVIE_COUNT 11
+#endif
+extern int mmx4_pc_movies;
+int mmx4_pc_movie = -1;
 static int skip_boss_intro;
+static int no_movies;
 
 static int configure_replay(const char* path)
 {
@@ -128,6 +136,16 @@ static int parse_args(int argc, char** argv, const char** disc)
             fast_pause = 1;
         } else if (strcmp(argv[i], "--skip-boss-intro") == 0) {
             skip_boss_intro = 1;
+        } else if (strcmp(argv[i], "--no-movies") == 0) {
+            no_movies = 1;
+        } else if (strcmp(argv[i], "--movie") == 0 && i + 1 < argc) {
+            char* end;
+            unsigned long movie = strtoul(argv[++i], &end, 0);
+            if (end == argv[i] || *end != '\0' || movie >= PC_MOVIE_COUNT) {
+                fprintf(stderr, "MMX4 PC: invalid --movie value (use 0 to %d)\n", PC_MOVIE_COUNT - 1);
+                return -1;
+            }
+            mmx4_pc_movie = (int)movie;
         } else if (strcmp(argv[i], "--saturn-heat") == 0) {
             mmx4_pc_saturn_heat = 1;
         } else if (strcmp(argv[i], "--saturn-music") == 0 && i + 1 < argc) {
@@ -137,6 +155,7 @@ static int parse_args(int argc, char** argv, const char** disc)
                    "[--replay FILE] "
                    "[--audio-raw FILE --frames N] "
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] "
+                   "[--no-movies|--movie N] "
                    "[--saturn-heat] "
                    "[--saturn-music SATURN.cue]\n",
                 argv[0]);
@@ -191,6 +210,8 @@ int main(int argc, char** argv)
     mmx4_editor_set_disc(disc);
     mmx4_pc_editor_register();
 #endif
+    // Movies run on the host clock, so scripted runs and replays leave them out.
+    mmx4_pc_movies = mmx4_pc_movie >= 0 || (!no_movies && mmx4_pc_replay_path == NULL && getenv("MMX4_MAX_FRAMES") == NULL);
     if (getenv("MMX4_MAX_FRAMES") != NULL)
         Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
     func_80012024();

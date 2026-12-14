@@ -147,6 +147,17 @@ void func_8001D064(void)
     func_8001512C();
 #ifdef MMX4_PC
     {
+        extern int mmx4_pc_movie;
+        if (mmx4_pc_movie >= 0) {
+            D_80173C80 = MAIN_ARCHIVE_ARENA;
+            if (mmx4_pc_movie == 0)
+                PlayCapcomLogo();
+            else
+                func_80018000(mmx4_pc_movie);
+            exit(0);
+        }
+    }
+    {
         extern s32 mmx4_pc_sfx_group;
         extern u32 mmx4_pc_sfx_index;
         extern const char* mmx4_pc_sfx_raw;

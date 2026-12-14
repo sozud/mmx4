@@ -6,7 +6,6 @@ void func_00714A10(void)
     func_00111040(0);
 }
 
-
 s32 func_00714D10(s32 index)
 {
     s32 result;
@@ -24,7 +23,6 @@ void func_00714D80(void)
 {
     func_00714D90();
 }
-
 
 s32 func_00715050(void)
 {
@@ -67,7 +65,6 @@ void func_00715170(void)
 {
     func_00167208(D_00864D48, D_00764D40, D_00864EA8);
 }
-
 
 void func_00715650(void)
 {
@@ -143,7 +140,6 @@ void func_00715680(s32 index, u8 quiet)
     }
     func_0016B150(1);
 }
-
 
 s32 func_00715A90(void)
 {
