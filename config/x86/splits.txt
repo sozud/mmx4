@@ -1,0 +1,2510 @@
+Sections:
+	.text       type:code align:4096
+	.rdata      type:rodata align:4096
+	.idata$5    type:data vaddr:0x004A9000 end:0x004A9310
+	.idata$2    type:data vaddr:0x004AAED0 end:0x004AAF98
+	.idata$3    type:data vaddr:0x004AAF98 end:0x004AAFAC
+	.idata$4    type:data vaddr:0x004AAFAC end:0x004AB2BC
+	.idata$6    type:data vaddr:0x004AB2BC end:0x004ABEEE
+	.data       type:data align:4096
+	.bss        type:bss vaddr:0x004E8F2C end:0x00615520
+	.tls        type:data align:4096
+	.rsrc       type:rodata align:4096
+	.rsrc$01    type:rodata vaddr:0x00617000 end:0x006173A0
+	.rsrc$02    type:rodata vaddr:0x006173A0 end:0x00619070
+
+main/win32/mmx4.cpp:
+	.text       start:0x00401000 end:0x00402580 align:16
+
+main/win32/pccd.cpp:
+	.text       start:0x00402580 end:0x004027B0 align:16
+
+main/win32/keyconfig.cpp:
+	.text       start:0x004027B0 end:0x004033A0 align:16
+
+main/win32/sndbank.cpp:
+	.text       start:0x004033A0 end:0x00403CF0 align:16
+
+main/win32/pc3d88.c:
+	.text       start:0x00403CF0 end:0x004048C0 align:16
+
+main/3D88.c:
+	.data       start:0x004B3390 end:0x004B3B68
+
+main/2824.c:
+	.text       start:0x004048C0 end:0x004054F0 align:16
+	.data       start:0x004B3B68 end:0x004B3BF4
+
+asm/004054F0.s:
+	.text       start:0x004054F0 end:0x00405690 align:16
+
+main/cd_music.c:
+	.text       start:0x00405690 end:0x00405BF0 align:16
+
+main/animation.c:
+	.text       start:0x00405BF0 end:0x00405FB0 align:16
+
+main/3A6C.c:
+	.data       start:0x004B3BF8 end:0x004B3C40
+
+main/archive_stage_data.c:
+	.data       start:0x004B3C40 end:0x004B3C4C
+
+main/xa_sequence_data.c:
+	.data       start:0x004B3C50 end:0x004B3D18
+
+main/main_palette_data.c:
+	.data       start:0x004B3D18 end:0x004B3F4C
+
+main/game_info.c:
+	.text       start:0x00405FB0 end:0x00406690 align:16
+	.data       start:0x004B3F50 end:0x004B3FC4
+
+main/objects.c:
+	.text       start:0x00406690 end:0x00406DC0 align:16
+
+asm/00406DC0.s:
+	.text       start:0x00406DC0 end:0x00406ED0 align:16
+
+main/55C4.c:
+	.text       start:0x00406ED0 end:0x004072E0 align:16
+	.data       start:0x004B3FCC end:0x004B3FD8
+
+main/menu.c:
+	.text       start:0x004072E0 end:0x00409400 align:16
+	.data       start:0x004B3FD8 end:0x004B4420
+
+asm/00409400.s:
+	.text       start:0x00409400 end:0x004094E0 align:16
+
+main/memcard.c:
+	.text       start:0x004094E0 end:0x00409510 align:16
+
+asm/00409510.s:
+	.text       start:0x00409510 end:0x00409520 align:16
+
+main/game_info.part2.c:
+	.text       start:0x00409520 end:0x004095B0 align:16
+
+asm/004095B0.s:
+	.text       start:0x004095B0 end:0x00409660 align:16
+
+main/1A5BC.c:
+	.text       start:0x00409660 end:0x00409900 align:16
+
+asm/00409900.s:
+	.text       start:0x00409900 end:0x00409F20 align:16
+
+main/E47C_menu_data.c:
+	.data       start:0x004B4608 end:0x004B46D0
+
+main/E47C_menu_funcs.c:
+	.data       start:0x004B4720 end:0x004B4744
+
+main/E47C.c:
+	.text       start:0x00409F20 end:0x0040A5C0 align:16
+	.data       start:0x004B4748 end:0x004B483C
+
+main/E47C.part2.c:
+	.text       start:0x0040A5C0 end:0x0040ABE0 align:16
+
+asm/0040ABE0.s:
+	.text       start:0x0040ABE0 end:0x0040ACB0 align:16
+
+main/144A4.c:
+	.text       start:0x0040ACB0 end:0x0040AFD0 align:16
+
+main/14A60.c:
+	.text       start:0x0040AFD0 end:0x0040C2F0 align:16
+
+main/movie.c:
+	.text       start:0x0040C2F0 end:0x0040C550 align:16
+
+main/hud_origins.c:
+	.data       start:0x004B4840 end:0x004B48A0
+
+main/323C.c:
+	.text       start:0x0040C550 end:0x0040C6B0 align:16
+	.data       start:0x004B4928 end:0x004B49B0
+
+asm/0040C6B0.s:
+	.text       start:0x0040C6B0 end:0x0040C870 align:16
+
+main/1263C.c:
+	.text       start:0x0040C870 end:0x0040C9F0 align:16
+
+main/128C4.c:
+	.text       start:0x0040C9F0 end:0x0040CA60 align:16
+
+main/102FC.c:
+	.text       start:0x0040CA60 end:0x0040D010 align:16
+	.data       start:0x004B49B0 end:0x004B4A08
+
+asm/0040D010.s:
+	.text       start:0x0040D010 end:0x0040D020 align:16
+
+main/195B4.c:
+	.text       start:0x0040D020 end:0x0040D420 align:16
+	.data       start:0x004B4A08 end:0x004B4AA0
+
+main/player_common.c:
+	.text       start:0x0040D420 end:0x0040E940 align:16
+	.data       start:0x004B4AA0 end:0x004B4B50
+
+main/background.c:
+	.text       start:0x0040E940 end:0x0040F670 align:16
+
+main/stage_objects.c:
+	.text       start:0x0040F670 end:0x0040F830 align:16
+	.data       start:0x004B4D40 end:0x004B5F18
+
+main/object_motion.c:
+	.text       start:0x0040F830 end:0x0040FBE0 align:16
+	.data       start:0x004B5F18 end:0x004B5F90
+
+main/object_update.c:
+	.text       start:0x0040FBE0 end:0x004102A0 align:16
+	.data       start:0x004B5F90 end:0x004B65D8
+
+asm/004102A0.s:
+	.text       start:0x004102A0 end:0x004104A0 align:16
+
+main/10CA4.c:
+	.text       start:0x004104A0 end:0x004107E0 align:16
+
+main/11184.c:
+	.text       start:0x004107E0 end:0x00410A90 align:16
+
+asm/00410A90.s:
+	.text       start:0x00410A90 end:0x00410C00 align:16
+
+main/165A0.c:
+	.text       start:0x00410C00 end:0x00411960 align:16
+
+asm/00411960.s:
+	.text       start:0x00411960 end:0x00411C90 align:16
+
+main/pause_bar_draw.c:
+	.text       start:0x00411C90 end:0x00412520 align:16
+
+main/image_load.c:
+	.text       start:0x00412520 end:0x004125F0 align:16
+
+asm/004125F0.s:
+	.text       start:0x004125F0 end:0x00412690 align:16
+
+main/engine_transition_data.c:
+	.data       start:0x004B65D8 end:0x004B65F4
+
+main/11184_dispatch_data.c:
+	.data       start:0x004B65F8 end:0x004B660C
+
+main/hud_layout_data.c:
+	.data       start:0x004B6610 end:0x004B6744
+
+main/boot_transition_data.c:
+	.data       start:0x004B6744 end:0x004B6750
+
+main/movie_hud_data.c:
+	.data       start:0x004B6750 end:0x004B683A
+
+main/hud_palette_rect.c:
+	.data       start:0x004B6840 end:0x004B6848
+
+main/quad_color_data.c:
+	.data       start:0x004B6848 end:0x004B6944
+
+main/player_weapon.c:
+	.text       start:0x00412690 end:0x004137D0 align:16
+	.data       start:0x004B6948 end:0x004B6AA0
+
+asm/004137D0.s:
+	.text       start:0x004137D0 end:0x00413B60 align:16
+
+main/1CF60.c:
+	.text       start:0x00413B60 end:0x00414770 align:16
+
+main/stage_layouts.c:
+	.data       start:0x004B6AA0 end:0x004BAB88
+
+main/player.c:
+	.text       start:0x00414770 end:0x00415E70 align:16
+	.data       start:0x004BAB88 end:0x004BACE4
+
+main/13A8C.c:
+	.text       start:0x00415E70 end:0x00416270 align:16
+
+main/144A4.part2.c:
+	.text       start:0x00416270 end:0x00416290 align:16
+
+main/165A0.part2.c:
+	.data       start:0x004BACE8 end:0x004BADEC
+
+main/engine.c:
+	.text       start:0x00416290 end:0x00416890 align:16
+	.data       start:0x004BADF0 end:0x004BAE20
+
+asm/00416890.s:
+	.text       start:0x00416890 end:0x004168D0 align:16
+
+main/engine_dispatch_data.c:
+	.data       start:0x004BAE20 end:0x004BAE2C
+
+main/1EC20.c:
+	.text       start:0x004168D0 end:0x004173C0 align:16
+	.data       start:0x004BAE30 end:0x004BAF68
+
+main/1FD10.c:
+	.text       start:0x004173C0 end:0x00417830 align:16
+	.data       start:0x004BAF68 end:0x004BAFD0
+
+main/character_select.c:
+	.text       start:0x00417830 end:0x00417BB0 align:16
+	.data       start:0x004BAFD0 end:0x004BB004
+
+asm/00417BB0.s:
+	.text       start:0x00417BB0 end:0x00417CB0 align:16
+
+main/pause_menu.c:
+	.text       start:0x00417CB0 end:0x004189A0 align:16
+	.data       start:0x004BB008 end:0x004BB060
+
+asm/004189A0.s:
+	.text       start:0x004189A0 end:0x00418A10 align:16
+
+main/stage_object_records_12.c:
+	.data       start:0x004BB060 end:0x004BB2D0
+
+main/stage_object_records_11.c:
+	.data       start:0x004BB2D0 end:0x004BB620
+
+main/stage_object_records_10.c:
+	.data       start:0x004BB620 end:0x004BB868
+
+main/stage_object_records_09.c:
+	.data       start:0x004BB868 end:0x004BB8B0
+
+main/stage_object_records_08.c:
+	.data       start:0x004BB8B0 end:0x004BBFB0
+
+main/stage_object_records_07.c:
+	.data       start:0x004BBFB0 end:0x004BC3F8
+
+main/stage_object_records_06.c:
+	.data       start:0x004BC3F8 end:0x004BC938
+
+main/stage_object_records_05.c:
+	.data       start:0x004BC938 end:0x004BD068
+
+main/stage_object_records_04.c:
+	.data       start:0x004BD068 end:0x004BD558
+
+main/stage_object_records_03.c:
+	.data       start:0x004BD558 end:0x004BDA10
+
+main/stage_object_records_02.c:
+	.data       start:0x004BDA10 end:0x004BE610
+
+main/stage_object_records_01.c:
+	.data       start:0x004BE610 end:0x004BEBF0
+
+main/stage_object_records.c:
+	.data       start:0x004BEBF0 end:0x004BF200
+
+main/stage_object_record_tables.c:
+	.data       start:0x004BF200 end:0x004BF2D0
+
+main/player_animations_2.c:
+	.data       start:0x004BF2D0 end:0x004C0570
+
+main/sprite_animations.c:
+	.data       start:0x004C0570 end:0x004C14F8
+
+main/player_animations.c:
+	.data       start:0x004C14F8 end:0x004C2178
+
+main/player_enter.c:
+	.text       start:0x00418A10 end:0x00419330 align:16
+	.data       start:0x004C2178 end:0x004C2180
+
+main/mech.c:
+	.text       start:0x00419330 end:0x0041B6F0 align:16
+
+main/mech_state_data.c:
+	.data       start:0x004C2180 end:0x004C2240
+
+main/bike.c:
+	.text       start:0x0041B6F0 end:0x0041CD40 align:16
+	.data       start:0x004C2240 end:0x004C25E0
+
+main/layers/layer_07_space_port_parallax.c:
+	.text       start:0x0041CD40 end:0x0041CDF0 align:16
+	.data       start:0x004C25E0 end:0x004C25EC
+
+main/layers/layer_06_final_weapon_bg_cycle.c:
+	.text       start:0x0041CDF0 end:0x0041CE30 align:16
+	.data       start:0x004C25F0 end:0x004C25F8
+
+asm/0041CE30.s:
+	.text       start:0x0041CE30 end:0x0041CE70 align:16
+
+main/layers/layer_05_airship_bob.c:
+	.text       start:0x0041CE70 end:0x0041D190 align:16
+	.data       start:0x004C25F8 end:0x004C2620
+
+main/layers/layer_04_volcano_camera.c:
+	.text       start:0x0041D190 end:0x0041D2F0 align:16
+	.data       start:0x004C2620 end:0x004C2644
+
+asm/0041D2F0.s:
+	.text       start:0x0041D2F0 end:0x0041D4F0 align:16
+
+main/layers/layer_02_train_tunnel.c:
+	.text       start:0x0041D4F0 end:0x0041DB70 align:16
+	.data       start:0x004C2648 end:0x004C2678
+
+main/layers/layer_01_jungle_parallax.c:
+	.text       start:0x0041DB70 end:0x0041DD40 align:16
+	.data       start:0x004C2678 end:0x004C2698
+
+asm/0041DD40.s:
+	.text       start:0x0041DD40 end:0x0041DD90 align:16
+
+main/layers/layer_00_train_scroll.c:
+	.text       start:0x0041DD90 end:0x0041E320 align:16
+	.data       start:0x004C2698 end:0x004C26D8
+
+main/quads/quad_16_sigma_laser.c:
+	.text       start:0x0041E320 end:0x0041E700 align:16
+	.data       start:0x004C26D8 end:0x004C2788
+
+main/quads/quad_15_sigma_beam.c:
+	.text       start:0x0041E700 end:0x0041E8F0 align:16
+	.data       start:0x004C2788 end:0x004C27AC
+
+main/quads/quad_14_colonel_beam.c:
+	.text       start:0x0041E8F0 end:0x0041EA90 align:16
+	.data       start:0x004C27B0 end:0x004C27CC
+
+main/quads/quad_13_null.c:
+	.text       start:0x0041EA90 end:0x0041EAA0 align:16
+
+main/quads/quad_12_title_facet.c:
+	.text       start:0x0041EAA0 end:0x0041ECA0 align:16
+	.data       start:0x004C27D0 end:0x004C2808
+
+main/quads/quad_11_title_quad.c:
+	.text       start:0x0041ECA0 end:0x0041F130 align:16
+	.data       start:0x004C2808 end:0x004C292C
+
+main/quads/quad_09_aiming_laser_beam.c:
+	.text       start:0x0041F130 end:0x0041F270 align:16
+
+asm/0041F270.s:
+	.text       start:0x0041F270 end:0x0041F360 align:16
+
+main/quads/quad_10_aiming_laser_charged_beam.c:
+	.text       start:0x0041F360 end:0x0041F6B0 align:16
+	.data       start:0x004C2930 end:0x004C2944
+
+main/quads/quad_08_flash_band.c:
+	.text       start:0x0041F6B0 end:0x0041F770 align:16
+	.data       start:0x004C2948 end:0x004C2954
+
+main/quads/quad_07_ready_line.c:
+	.text       start:0x0041F770 end:0x0041FDD0 align:16
+	.data       start:0x004C2958 end:0x004C2B20
+
+main/quads/quad_06_light_ray.c:
+	.text       start:0x0041FDD0 end:0x0041FFB0 align:16
+	.data       start:0x004C2B20 end:0x004C2B2C
+
+main/quads/quad_05_web_piece_quad.c:
+	.text       start:0x0041FFB0 end:0x00420110 align:16
+	.data       start:0x004C2B30 end:0x004C2C5C
+
+asm/00420110.s:
+	.text       start:0x00420110 end:0x00420210 align:16
+
+main/quads/quad_04_boss_death_shard.c:
+	.text       start:0x00420210 end:0x00420380 align:16
+	.data       start:0x004C2C60 end:0x004C2D70
+
+main/quads/quad_03_boss_warning_quad.c:
+	.text       start:0x00420380 end:0x00420680 align:16
+	.data       start:0x004C2D70 end:0x004C2EA4
+
+main/quads/quad_02_stage_select_flyout.part2.c:
+	.text       start:0x00420680 end:0x00420730 align:16
+
+main/quads/quad_02_stage_select_flyout.part3.c:
+	.text       start:0x00420730 end:0x004207A0 align:16
+
+main/quads/quad_02_stage_select_flyout.c:
+	.text       start:0x004207A0 end:0x00420860 align:16
+	.data       start:0x004C2EA8 end:0x004C2EF8
+
+main/quads/quad_01_stage_select_panel.c:
+	.text       start:0x00420860 end:0x00420D00 align:16
+	.data       start:0x004C2EF8 end:0x004C2F84
+
+main/quads/quad_00_search_light.c:
+	.text       start:0x00420D00 end:0x00421070 align:16
+	.data       start:0x004C2F88 end:0x004C3034
+
+asm/00421070.s:
+	.text       start:0x00421070 end:0x00421250 align:16
+
+main/unks/unk_01_menu_label.c:
+	.text       start:0x00421250 end:0x00421270 align:16
+	.data       start:0x004C3038 end:0x004C3040
+
+main/unks/unk_00_menu_text.c:
+	.text       start:0x00421270 end:0x00421540 align:16
+	.data       start:0x004C3040 end:0x004C3070
+
+main/misc/misc_57_falling_piece.c:
+	.text       start:0x00421540 end:0x00421690 align:16
+	.data       start:0x004C3070 end:0x004C309C
+
+main/misc/misc_55_sigma_final_fx.c:
+	.text       start:0x00421690 end:0x00421880 align:16
+	.data       start:0x004C30A0 end:0x004C30B4
+
+main/visuals/visual_18_aiming_laser_scope.c:
+	.text       start:0x00421880 end:0x00421970 align:16
+
+asm/00421970.s:
+	.text       start:0x00421970 end:0x00421AD0 align:16
+
+main/visuals/visual_19_double_cyclone_charged_fan.c:
+	.text       start:0x00421AD0 end:0x00421B00 align:16
+
+main/visuals/visual_26_weapon_overlay.c:
+	.text       start:0x00421B00 end:0x00421BF0 align:16
+	.data       start:0x004C30B8 end:0x004C30E8
+
+main/visuals/visual_27_weapon_gfx_preload.c:
+	.text       start:0x00421BF0 end:0x00421C50 align:16
+
+main/visuals/visual_33_hover_jet.c:
+	.text       start:0x00421C50 end:0x00421DE0 align:16
+
+asm/00421DE0.s:
+	.text       start:0x00421DE0 end:0x00421EC0 align:16
+
+main/misc/misc_53_final_cutscene.c:
+	.text       start:0x00421EC0 end:0x00422140 align:16
+	.data       start:0x004C30E8 end:0x004C3124
+
+asm/00422140.s:
+	.text       start:0x00422140 end:0x004222F0 align:16
+
+main/misc/misc_52_npc_cutscene.c:
+	.text       start:0x004222F0 end:0x004226A0 align:16
+	.data       start:0x004C3128 end:0x004C31A4
+
+main/misc/misc_51_capsule_part.c:
+	.text       start:0x004226A0 end:0x004228F0 align:16
+	.data       start:0x004C31A8 end:0x004C31D4
+
+main/misc/misc_50_cutscene_actor.c:
+	.text       start:0x004228F0 end:0x00422AB0 align:16
+	.data       start:0x004C31D8 end:0x004C34B8
+
+main/misc/misc_49_double_afterimage.c:
+	.text       start:0x00422AB0 end:0x00422BD0 align:16
+	.data       start:0x004C34B8 end:0x004C34CC
+
+asm/00422BD0.s:
+	.text       start:0x00422BD0 end:0x00422FD0 align:16
+
+main/weapons/weapon_24_zero_saber.c:
+	.text       start:0x00422FD0 end:0x004230D0 align:16
+	.data       start:0x004C34D0 end:0x004C3600
+
+main/weapons/weapon_02_frost_tower.c:
+	.text       start:0x004230D0 end:0x00423A00 align:16
+	.data       start:0x004C3600 end:0x004C36A8
+
+main/misc/misc_46_post_boss_cutscene.c:
+	.text       start:0x00423A00 end:0x00423E60 align:16
+	.data       start:0x004C36A8 end:0x004C36F4
+
+asm/00423E60.s:
+	.text       start:0x00423E60 end:0x00424000 align:16
+
+main/misc/misc_44_stage_cutscene.part2.c:
+	.text       start:0x00424000 end:0x00424070 align:16
+
+main/misc/misc_45_scripted_slider.c:
+	.text       start:0x00424070 end:0x004241D0 align:16
+	.data       start:0x004C36F8 end:0x004C37E4
+
+main/misc/misc_44_stage_cutscene.c:
+	.text       start:0x004241D0 end:0x00424540 align:16
+	.data       start:0x004C37E8 end:0x004C385C
+
+main/misc/misc_43_intro_messenger.c:
+	.text       start:0x00424540 end:0x00424820 align:16
+	.data       start:0x004C3860 end:0x004C38D8
+
+main/misc/misc_42_menu_icon.c:
+	.text       start:0x00424820 end:0x00424BC0 align:16
+	.data       start:0x004C38D8 end:0x004C38E0
+
+main/weapons/weapon_08_twin_slasher.c:
+	.text       start:0x00424BC0 end:0x00424F90 align:16
+	.data       start:0x004C38E0 end:0x004C3930
+
+asm/00424F90.s:
+	.text       start:0x00424F90 end:0x00425070 align:16
+
+main/misc/misc_40_ambient_bubble.c:
+	.text       start:0x00425070 end:0x00425270 align:16
+	.data       start:0x004C3930 end:0x004C39CC
+
+main/misc/misc_39_iris_intro_crystal.c:
+	.text       start:0x00425270 end:0x004254E0 align:16
+	.data       start:0x004C39D0 end:0x004C39F0
+
+main/misc/misc_38_dragoon_flame.c:
+	.text       start:0x004254E0 end:0x004256B0 align:16
+	.data       start:0x004C39F0 end:0x004C3A04
+
+main/misc/misc_36_item_sparkle.c:
+	.text       start:0x004256B0 end:0x004257E0 align:16
+	.data       start:0x004C3A08 end:0x004C3A14
+
+main/misc/misc_35_cyclone_trail.c:
+	.text       start:0x004257E0 end:0x004258C0 align:16
+
+main/misc/misc_34_cyberspace_guide.c:
+	.text       start:0x004258C0 end:0x00425E50 align:16
+	.data       start:0x004C3A18 end:0x004C3B2C
+
+main/misc/misc_33_cyberspace_warp.c:
+	.text       start:0x00425E50 end:0x004261D0 align:16
+	.data       start:0x004C3B30 end:0x004C3C58
+
+main/misc/misc_31_option_toggle.part2.c:
+	.data       start:0x004C3C58 end:0x004C3CEC
+
+main/misc/misc_32_option_sprite.c:
+	.text       start:0x004261D0 end:0x00426320 align:16
+	.data       start:0x004C3CF0 end:0x004C3CF8
+
+asm/00426320.s:
+	.text       start:0x00426320 end:0x00426500 align:16
+
+main/misc/misc_31_option_toggle.c:
+	.text       start:0x00426500 end:0x004265E0 align:16
+
+main/misc/option_toggle_funcs.c:
+	.data       start:0x004C3CF8 end:0x004C3D04
+
+main/misc/misc_30_spore_rain_fx.c:
+	.text       start:0x004265E0 end:0x004266B0 align:16
+	.data       start:0x004C3D10 end:0x004C3D18
+
+main/misc/misc_29_title_logo.c:
+	.text       start:0x004266B0 end:0x00426A20 align:16
+	.data       start:0x004C3D18 end:0x004C3D48
+
+asm/00426A20.s:
+	.text       start:0x00426A20 end:0x00426BB0 align:16
+
+main/misc/misc_28_select_a_character.c:
+	.text       start:0x00426BB0 end:0x00427290 align:16
+	.data       start:0x004C3D48 end:0x004C400C
+
+main/misc/misc_27_owner_aura.c:
+	.text       start:0x00427290 end:0x00427340 align:16
+	.data       start:0x004C4010 end:0x004C4018
+
+main/misc/misc_26_slash_beast_afterimage.c:
+	.text       start:0x00427340 end:0x00427400 align:16
+	.data       start:0x004C4018 end:0x004C4020
+
+main/misc/misc_25_sentry_flash.c:
+	.text       start:0x00427400 end:0x00427690 align:16
+	.data       start:0x004C4020 end:0x004C403C
+
+main/misc/misc_24_enemy_hatch.c:
+	.text       start:0x00427690 end:0x00427A40 align:16
+	.data       start:0x004C4040 end:0x004C4148
+
+main/misc/misc_23_explosion_puff.c:
+	.text       start:0x00427A40 end:0x00427B40 align:16
+
+main/misc/misc_22_dialogue_ui.c:
+	.text       start:0x00427B40 end:0x00427DA0 align:16
+
+asm/00427DA0.s:
+	.text       start:0x00427DA0 end:0x00427EE0 align:16
+
+main/misc/misc_19_title.c:
+	.text       start:0x00427EE0 end:0x00427F10 align:16
+	.data       start:0x004C4148 end:0x004C4264
+
+main/misc/misc_21_center_sprite.c:
+	.text       start:0x00427F10 end:0x00427F60 align:16
+
+main/misc/misc_20_scroll_prop.c:
+	.text       start:0x00427F60 end:0x00428070 align:16
+	.data       start:0x004C4268 end:0x004C4274
+
+main/misc/misc_18_ready_text.c:
+	.text       start:0x00428070 end:0x00428460 align:16
+	.data       start:0x004C4278 end:0x004C4314
+
+main/misc/misc_17_death_orb.c:
+	.text       start:0x00428460 end:0x004285D0 align:16
+	.data       start:0x004C4314 end:0x004C4318
+
+main/misc/misc_16_vent_puff.c:
+	.text       start:0x004285D0 end:0x00428880 align:16
+	.data       start:0x004C4318 end:0x004C4324
+
+main/misc/misc_15_vent.c:
+	.text       start:0x00428880 end:0x00428980 align:16
+	.data       start:0x004C4328 end:0x004C4358
+
+main/misc/misc_14_frame_ghost.c:
+	.text       start:0x00428980 end:0x00428A30 align:16
+	.data       start:0x004C4358 end:0x004C4360
+
+main/misc/misc_13_stage_portrait.c:
+	.text       start:0x00428A30 end:0x00428B80 align:16
+	.data       start:0x004C4360 end:0x004C43A4
+
+asm/00428B80.s:
+	.text       start:0x00428B80 end:0x00428CC0 align:16
+
+main/misc/misc_12_stage_icon.c:
+	.text       start:0x00428CC0 end:0x00428DE0 align:16
+	.data       start:0x004C43A8 end:0x004C442C
+
+main/misc/misc_11_blink_marker.c:
+	.text       start:0x00428DE0 end:0x00428EC0 align:16
+	.data       start:0x004C4430 end:0x004C443C
+
+main/misc/misc_10_briefing_character.c:
+	.text       start:0x00428EC0 end:0x00429020 align:16
+	.data       start:0x004C4440 end:0x004C4908
+
+main/misc/misc_09_owner_fx.c:
+	.text       start:0x00429020 end:0x004290F0 align:16
+
+main/misc/misc_08_crumbling_tile.c:
+	.text       start:0x004290F0 end:0x004296F0 align:16
+	.data       start:0x004C4908 end:0x004C4DBC
+
+main/misc/misc_07_attached_effect.c:
+	.text       start:0x004296F0 end:0x004297C0 align:16
+	.data       start:0x004C4DC0 end:0x004C4DCC
+
+main/misc/pod_effect_data.c:
+	.data       start:0x004C4DD0 end:0x004C4DD8
+
+main/misc/misc_06_homing_point.c:
+	.text       start:0x004297C0 end:0x00429900 align:16
+	.data       start:0x004C4DE0 end:0x004C4DF0
+
+main/misc/misc_05_pod_effect.c:
+	.text       start:0x00429900 end:0x00429A40 align:16
+	.data       start:0x004C4DF0 end:0x004C4E08
+
+main/misc/misc_04_dragon_rubble.c:
+	.text       start:0x00429A40 end:0x0042A090 align:16
+	.data       start:0x004C4E08 end:0x004C4EBC
+
+asm/0042A090.s:
+	.text       start:0x0042A090 end:0x0042A1E0 align:16
+
+main/misc/misc_03_debris.part2.c:
+	.text       start:0x0042A1E0 end:0x0042A280 align:16
+
+asm/0042A280.s:
+	.text       start:0x0042A280 end:0x0042A3B0 align:16
+
+main/misc/misc_03_debris.c:
+	.text       start:0x0042A3B0 end:0x0042A4C0 align:16
+	.data       start:0x004C4EC0 end:0x004C4F00
+
+asm/0042A4C0.s:
+	.text       start:0x0042A4C0 end:0x0042A570 align:16
+
+main/misc/misc_02_rubble.c:
+	.text       start:0x0042A570 end:0x0042A740 align:16
+	.data       start:0x004C4F00 end:0x004C4F80
+
+main/misc/misc_00_static_sprite.part2.c:
+	.text       start:0x0042A740 end:0x0042A770 align:16
+
+main/misc/misc_01_common_effect.c:
+	.text       start:0x0042A770 end:0x0042A8C0 align:16
+	.data       start:0x004C4F80 end:0x004C505C
+
+main/misc/misc_00_static_sprite.c:
+	.text       start:0x0042A8C0 end:0x0042A970 align:16
+	.data       start:0x004C5060 end:0x004C506C
+
+main/items/item_27_boss_teleporter.c:
+	.text       start:0x0042A970 end:0x0042AEC0 align:16
+	.data       start:0x004C5070 end:0x004C53B8
+
+asm/0042AEC0.s:
+	.text       start:0x0042AEC0 end:0x0042AF70 align:16
+
+main/items/item_26_light_capsule.c:
+	.text       start:0x0042AF70 end:0x0042B6F0 align:16
+	.data       start:0x004C53B8 end:0x004C56C8
+
+asm/0042B6F0.s:
+	.text       start:0x0042B6F0 end:0x0042B8A0 align:16
+
+main/items/item_17_crumble_trigger.c:
+	.text       start:0x0042B8A0 end:0x0042B9A0 align:16
+	.data       start:0x004C56C8 end:0x004C575C
+
+asm/0042B9A0.s:
+	.text       start:0x0042B9A0 end:0x0042BB90 align:16
+
+main/items/item_25_breakable_boulder.c:
+	.data       start:0x004C575C end:0x004C5760
+
+main/items/breakable_boulder_debris_table.c:
+	.data       start:0x004C5760 end:0x004C5790
+
+main/items/item_24_breakable_panel.c:
+	.text       start:0x0042BB90 end:0x0042BD30 align:16
+	.data       start:0x004C5790 end:0x004C5808
+
+main/items/item_23_laser_target.c:
+	.text       start:0x0042BD30 end:0x0042BFD0 align:16
+	.data       start:0x004C5808 end:0x004C5830
+
+main/items/item_22_layout_gate.c:
+	.text       start:0x0042BFD0 end:0x0042C440 align:16
+	.data       start:0x004C5830 end:0x004C5918
+
+main/items/item_21_hopper_switch.c:
+	.text       start:0x0042C440 end:0x0042C5D0 align:16
+	.data       start:0x004C5918 end:0x004C592C
+
+main/items/item_20_gravity_switch.c:
+	.text       start:0x0042C5D0 end:0x0042C930 align:16
+	.data       start:0x004C5930 end:0x004C5974
+
+asm/0042C930.s:
+	.text       start:0x0042C930 end:0x0042C9A0 align:16
+
+main/items/item_19_data_capsule.c:
+	.text       start:0x0042C9A0 end:0x0042CDD0 align:16
+	.data       start:0x004C5978 end:0x004C59B4
+
+main/items/item_18_drop_pillar.c:
+	.text       start:0x0042CDD0 end:0x0042CEF0 align:16
+	.data       start:0x004C59B8 end:0x004C59C4
+
+main/items/item_16_sliding_floor.c:
+	.text       start:0x0042CEF0 end:0x0042CFC0 align:16
+	.data       start:0x004C59C8 end:0x004C59D8
+
+main/items/item_15_rising_slab.c:
+	.text       start:0x0042CFC0 end:0x0042D1C0 align:16
+	.data       start:0x004C59D8 end:0x004C5A68
+
+main/items/item_14_big_elevator.c:
+	.text       start:0x0042D1C0 end:0x0042D490 align:16
+	.data       start:0x004C5A68 end:0x004C5A9C
+
+main/items/item_13_trap_floor.c:
+	.text       start:0x0042D490 end:0x0042D700 align:16
+	.data       start:0x004C5AA0 end:0x004C5AE0
+
+main/items/item_12_crusher_wall.c:
+	.text       start:0x0042D700 end:0x0042D920 align:16
+	.data       start:0x004C5AE0 end:0x004C5B08
+
+main/items/item_11_teleporter.c:
+	.text       start:0x0042D920 end:0x0042DD40 align:16
+	.data       start:0x004C5B08 end:0x004C5C88
+
+main/items/item_10_spark_machine.c:
+	.text       start:0x0042DD40 end:0x0042E1F0 align:16
+	.data       start:0x004C5C88 end:0x004C5E6C
+
+main/items/item_09_moving_block.c:
+	.text       start:0x0042E1F0 end:0x0042E4B0 align:16
+	.data       start:0x004C5E70 end:0x004C5E94
+
+main/items/item_08_boss_door.c:
+	.text       start:0x0042E4B0 end:0x0042E9C0 align:16
+	.data       start:0x004C5E98 end:0x004C5FBC
+
+asm/0042E9C0.s:
+	.text       start:0x0042E9C0 end:0x0042EAB0 align:16
+
+main/items/item_07_rising_platform.c:
+	.text       start:0x0042EAB0 end:0x0042EB90 align:16
+	.data       start:0x004C5FC0 end:0x004C5FC4
+
+main/items/rising_platform_animation_steps.c:
+	.data       start:0x004C5FC4 end:0x004C5FD8
+
+main/items/rising_platform_animation_data.c:
+	.data       start:0x004C5FD8 end:0x004C6004
+
+main/items/item_06_gate_core.c:
+	.text       start:0x0042EB90 end:0x0042EDA0 align:16
+	.data       start:0x004C6008 end:0x004C601C
+
+main/items/gate_core_boxes.c:
+	.data       start:0x004C601C end:0x004C602C
+
+main/items/gate_core_box_data.c:
+	.data       start:0x004C6030 end:0x004C6094
+
+main/items/item_05_moving_lift.c:
+	.text       start:0x0042EDA0 end:0x0042F070 align:16
+	.data       start:0x004C6098 end:0x004C6224
+
+main/items/item_04_destructible_core.c:
+	.text       start:0x0042F070 end:0x0042F450 align:16
+	.data       start:0x004C6228 end:0x004C62A0
+
+main/items/item_03_falling_pillar.c:
+	.text       start:0x0042F450 end:0x0042F720 align:16
+	.data       start:0x004C62A0 end:0x004C6418
+
+main/items/item_02_pickup.c:
+	.text       start:0x0042F720 end:0x00430110 align:16
+	.data       start:0x004C6418 end:0x004C6850
+
+main/items/item_01_stage_block.c:
+	.text       start:0x00430110 end:0x004307D0 align:16
+	.data       start:0x004C6850 end:0x004C6A18
+
+main/items/item_00_breakable_wall.c:
+	.text       start:0x004307D0 end:0x00430960 align:16
+	.data       start:0x004C6A18 end:0x004C6A30
+
+main/effects/effect_44_stage_dialogue_trigger.c:
+	.text       start:0x00430960 end:0x00430A30 align:16
+	.data       start:0x004C6A30 end:0x004C6A3C
+
+main/effects/effect_43_sigma_collapse.c:
+	.text       start:0x00430A30 end:0x00430BF0 align:16
+	.data       start:0x004C6A40 end:0x004C6A5C
+
+main/effects/effect_42_sigma_sequencer_fx.c:
+	.text       start:0x00430BF0 end:0x00430DD0 align:16
+	.data       start:0x004C6A60 end:0x004C6A84
+
+main/effects/effect_41_tile_blink_anim.c:
+	.text       start:0x00430DD0 end:0x00430EB0 align:16
+	.data       start:0x004C6A88 end:0x004C6AB0
+
+main/effects/effect_40_tile_loop_anim.c:
+	.text       start:0x00430EB0 end:0x00430F70 align:16
+	.data       start:0x004C6AB0 end:0x004C6AF8
+
+main/effects/effect_39_tile_strip_anim.c:
+	.text       start:0x00430F70 end:0x00431090 align:16
+	.data       start:0x004C6AF8 end:0x004C6B28
+
+main/effects/effect_38_cyberspace_trial.c:
+	.text       start:0x00431090 end:0x004314B0 align:16
+	.data       start:0x004C6B28 end:0x004C6B64
+
+asm/004314B0.s:
+	.text       start:0x004314B0 end:0x00431500 align:16
+
+main/effects/effect_37_alarm_flash.c:
+	.text       start:0x00431500 end:0x004316B0 align:16
+	.data       start:0x004C6B68 end:0x004C6B80
+
+main/effects/effect_36_stage_exit_fade.c:
+	.text       start:0x004316B0 end:0x004317A0 align:16
+	.data       start:0x004C6B80 end:0x004C6B90
+
+main/effects/effect_35_palette_pulse.c:
+	.text       start:0x004317A0 end:0x004317C0 align:16
+	.data       start:0x004C6B90 end:0x004C6BB0
+
+main/effects/effect_34_rock_drop_sequence.part2.c:
+	.text       start:0x004317C0 end:0x004318D0 align:16
+
+main/effects/effect_34_rock_drop_sequence.c:
+	.text       start:0x004318D0 end:0x004319F0 align:16
+	.data       start:0x004C6BB0 end:0x004C6BFC
+
+main/effects/effect_33_rock_dropper.c:
+	.text       start:0x004319F0 end:0x00431E90 align:16
+	.data       start:0x004C6C00 end:0x004C6C10
+
+main/effects/effect_32_proximity_door.c:
+	.text       start:0x00431E90 end:0x00431FF0 align:16
+	.data       start:0x004C6C10 end:0x004C6C70
+
+main/effects/effect_31_floor_trap.c:
+	.text       start:0x00431FF0 end:0x00432010 align:16
+
+main/effects/effect_30_qux_spawner.c:
+	.text       start:0x00432010 end:0x00432110 align:16
+
+main/effects/effect_30_qux_spawner.part2.c:
+	.text       start:0x00432110 end:0x00432180 align:16
+
+main/effects/effect_29_tile_anim_trigger.c:
+	.text       start:0x00432180 end:0x00432280 align:16
+	.data       start:0x004C6C70 end:0x004C6CC0
+
+main/effects/effect_28_fortress_collapse.c:
+	.text       start:0x00432280 end:0x004324D0 align:16
+	.data       start:0x004C6CC0 end:0x004C6CE8
+
+asm/004324D0.s:
+	.text       start:0x004324D0 end:0x004325B0 align:16
+
+main/effects/effect_27_teleport_intro.c:
+	.text       start:0x004325B0 end:0x00432700 align:16
+	.data       start:0x004C6CE8 end:0x004C6CF4
+
+main/effects/effect_26_boss_death_fx.c:
+	.text       start:0x00432700 end:0x00432B90 align:16
+	.data       start:0x004C6CF8 end:0x004C6D18
+
+main/effects/effect_25_bg_zone_controller_f.c:
+	.text       start:0x00432B90 end:0x00432D40 align:16
+	.data       start:0x004C6D18 end:0x004C6D38
+
+main/effects/effect_24_boss_warning.c:
+	.text       start:0x00432D40 end:0x00432F50 align:16
+	.data       start:0x004C6D38 end:0x004C6D5C
+
+main/effects/effect_23_tile_flicker.c:
+	.text       start:0x00432F50 end:0x00433040 align:16
+	.data       start:0x004C6D60 end:0x004C6D90
+
+main/effects/effect_22_bg_zone_controller_e.c:
+	.text       start:0x00433040 end:0x00433330 align:16
+	.data       start:0x004C6D90 end:0x004C6DB8
+
+main/effects/effect_21_crumble_sequencer.c:
+	.text       start:0x00433330 end:0x00433740 align:16
+	.data       start:0x004C6DB8 end:0x004C73FC
+
+main/effects/effect_20_bg_zone_controller_d.c:
+	.text       start:0x00433740 end:0x004338E0 align:16
+	.data       start:0x004C7400 end:0x004C7420
+
+main/effects/effect_19_bg_zone_controller_c.c:
+	.text       start:0x004338E0 end:0x00433A90 align:16
+	.data       start:0x004C7420 end:0x004C7440
+
+main/effects/effect_18_world_flip.c:
+	.text       start:0x00433A90 end:0x00433C20 align:16
+	.data       start:0x004C7440 end:0x004C744C
+
+main/effects/effect_17_freeze_blast.c:
+	.text       start:0x00433C20 end:0x00433DA0 align:16
+	.data       start:0x004C7450 end:0x004C74F4
+
+asm/00433DA0.s:
+	.text       start:0x00433DA0 end:0x00433FD0 align:16
+
+main/effects/effect_16_autoscroll_segment.c:
+	.text       start:0x00433FD0 end:0x004340E0 align:16
+	.data       start:0x004C74F8 end:0x004C7510
+
+main/effects/effect_15_bg_zone_controller_b.c:
+	.text       start:0x004340E0 end:0x004343A0 align:16
+	.data       start:0x004C7510 end:0x004C7544
+
+main/effects/edge_spawner_data.c:
+	.data       start:0x004C7548 end:0x004C75BA
+
+main/effects/effect_14_item_scatter.c:
+	.text       start:0x004343A0 end:0x00434440 align:16
+	.data       start:0x004C75C0 end:0x004C75CC
+
+main/effects/effect_13_edge_spawner.c:
+	.text       start:0x00434440 end:0x004345D0 align:16
+	.data       start:0x004C75D0 end:0x004C75DC
+
+asm/004345D0.s:
+	.text       start:0x004345D0 end:0x00434690 align:16
+
+main/effects/effect_12_enemy_spawner.c:
+	.text       start:0x00434690 end:0x00434920 align:16
+	.data       start:0x004C75E0 end:0x004C75FC
+
+asm/00434920.s:
+	.text       start:0x00434920 end:0x00434960 align:16
+
+main/effects/effect_11_null_effect.c:
+	.text       start:0x00434960 end:0x00434970 align:16
+
+asm/00434970.s:
+	.text       start:0x00434970 end:0x00434A70 align:16
+
+main/effects/sound_zone_data.c:
+	.data       start:0x004C7600 end:0x004C7682
+
+main/effects/effect_10.c:
+	.data       start:0x004C7688 end:0x004C76E0
+
+main/effects/effect_09_bg_wind.c:
+	.text       start:0x00434A70 end:0x00434B10 align:16
+	.data       start:0x004C76E0 end:0x004C7734
+
+asm/00434B10.s:
+	.text       start:0x00434B10 end:0x004350B0 align:16
+
+main/effects/effect_08_bg_zone_controller.c:
+	.text       start:0x004350B0 end:0x00435400 align:16
+	.data       start:0x004C7738 end:0x004C7760
+
+main/effects/effect_07_search_light_maker.c:
+	.text       start:0x00435400 end:0x00435710 align:16
+	.data       start:0x004C7760 end:0x004C77CC
+
+main/effects/effect_06_checkpoint_trigger.c:
+	.text       start:0x00435710 end:0x004357C0 align:16
+	.data       start:0x004C77D0 end:0x004C77D8
+
+asm/004357C0.s:
+	.text       start:0x004357C0 end:0x00435AD0 align:16
+
+main/effects/effect_05_tile_scanner.c:
+	.text       start:0x00435AD0 end:0x00435AF0 align:16
+	.data       start:0x004C77D8 end:0x004C77E4
+
+asm/00435AF0.s:
+	.text       start:0x00435AF0 end:0x00435EB0 align:16
+
+main/effects/effect_04_stage_music.c:
+	.text       start:0x00435EB0 end:0x00435FF0 align:16
+	.data       start:0x004C77E8 end:0x004C7804
+
+main/effects/effect_03_palette_animator.c:
+	.text       start:0x00435FF0 end:0x004360E0 align:16
+	.data       start:0x004C7808 end:0x004C78F0
+
+asm/004360E0.s:
+	.text       start:0x004360E0 end:0x00436180 align:16
+
+main/effects/effect_02_color_filter.c:
+	.text       start:0x00436180 end:0x00436360 align:16
+	.data       start:0x004C78F0 end:0x004C7CB0
+
+main/effects/effect_01_tile_animator.c:
+	.text       start:0x00436360 end:0x004363A0 align:16
+	.data       start:0x004C7CB0 end:0x004C7CB8
+
+asm/004363A0.s:
+	.text       start:0x004363A0 end:0x004363E0 align:16
+
+main/effects/effect_00_camera_trigger.c:
+	.text       start:0x004363E0 end:0x004364F0 align:16
+	.data       start:0x004C7CB8 end:0x004C85D0
+
+main/visuals/visual_34_split_mushroom_fx.c:
+	.text       start:0x004364F0 end:0x004365C0 align:16
+	.data       start:0x004C85D0 end:0x004C85D8
+
+asm/004365C0.s:
+	.text       start:0x004365C0 end:0x004367F0 align:16
+
+main/visuals/visual_32_sigma_fx.c:
+	.text       start:0x004367F0 end:0x00436A20 align:16
+	.data       start:0x004C85D8 end:0x004C865C
+
+main/visuals/visual_31_gunship_exhaust.c:
+	.text       start:0x00436A20 end:0x00436BF0 align:16
+	.data       start:0x004C8660 end:0x004C8670
+
+main/visuals/visual_30_colonel_fx.c:
+	.text       start:0x00436BF0 end:0x00436F30 align:16
+	.data       start:0x004C8670 end:0x004C86B0
+
+main/visuals/visual_29_peacock_target.c:
+	.text       start:0x00436F30 end:0x004371B0 align:16
+	.data       start:0x004C86B0 end:0x004C86D0
+
+main/visuals/visual_28_storm_owl_fx.c:
+	.text       start:0x004371B0 end:0x004373C0 align:16
+	.data       start:0x004C86D0 end:0x004C86DC
+
+main/visuals/visual_25_flame_jet_fx.c:
+	.text       start:0x004373C0 end:0x00437470 align:16
+	.data       start:0x004C86E0 end:0x004C86EC
+
+main/visuals/visual_24_frost_walrus_fx.c:
+	.text       start:0x00437470 end:0x004378F0 align:16
+	.data       start:0x004C86F0 end:0x004C8788
+
+asm/004378F0.s:
+	.text       start:0x004378F0 end:0x004379C0 align:16
+
+main/visuals/missile_smoke_data.c:
+	.data       start:0x004C8788 end:0x004C878C
+
+main/visuals/visual_23_jet_stingray_fx.c:
+	.text       start:0x004379C0 end:0x00437AF0 align:16
+	.data       start:0x004C8790 end:0x004C87AC
+
+main/visuals/visual_22_missile_smoke.c:
+	.text       start:0x00437AF0 end:0x00437BF0 align:16
+	.data       start:0x004C87B0 end:0x004C87BC
+
+main/visuals/visual_21_wave_rider_jet.c:
+	.text       start:0x00437BF0 end:0x00437D10 align:16
+	.data       start:0x004C87C0 end:0x004C87DC
+
+main/visuals/visual_20_web_flash.c:
+	.text       start:0x00437D10 end:0x00437DE0 align:16
+	.data       start:0x004C87E0 end:0x004C87E8
+
+main/visuals/visual_17_web_piece.c:
+	.text       start:0x00437DE0 end:0x004380E0 align:16
+	.data       start:0x004C87E8 end:0x004C8820
+
+main/visuals/visual_16_enemy_charge_glow.c:
+	.text       start:0x004380E0 end:0x00438210 align:16
+	.data       start:0x004C8820 end:0x004C882C
+
+main/visuals/visual_15_ride_chaser_flash.c:
+	.text       start:0x00438210 end:0x004382D0 align:16
+	.data       start:0x004C8830 end:0x004C883C
+
+main/visuals/visual_14_lift_effect.c:
+	.text       start:0x004382D0 end:0x00438380 align:16
+	.data       start:0x004C8840 end:0x004C884C
+
+main/visuals/visual_13_ride_chaser_jet.c:
+	.text       start:0x00438380 end:0x00438480 align:16
+	.data       start:0x004C8850 end:0x004C886C
+
+main/visuals/visual_12_ride_dust.c:
+	.text       start:0x00438480 end:0x00438540 align:16
+	.data       start:0x004C8870 end:0x004C889C
+
+main/visuals/visual_11_charge_ring.c:
+	.text       start:0x00438540 end:0x00438670 align:16
+	.data       start:0x004C88A0 end:0x004C88AC
+
+main/visuals/visual_10_dragon_fx.c:
+	.text       start:0x00438670 end:0x00438840 align:16
+	.data       start:0x004C88B0 end:0x004C88C4
+
+asm/00438840.s:
+	.text       start:0x00438840 end:0x00438C10 align:16
+
+main/visuals/visual_09_dust_puff.c:
+	.text       start:0x00438C10 end:0x00438CB0 align:16
+
+asm/00438CB0.s:
+	.text       start:0x00438CB0 end:0x00438D10 align:16
+
+main/misc/misc_23_explosion_puff.part2.c:
+	.data       start:0x004C88C8 end:0x004C895C
+
+main/visuals/visual_08_ice_shard.c:
+	.text       start:0x00438D10 end:0x00438FA0 align:16
+	.data       start:0x004C8960 end:0x004C8978
+
+main/charge_glow.c:
+	.text       start:0x00438FA0 end:0x00439060 align:16
+	.data       start:0x004C8978 end:0x004C8A98
+
+main/afterimage.c:
+	.text       start:0x00439060 end:0x00439250 align:16
+	.data       start:0x004C8A98 end:0x004C8AA4
+
+main/visuals/visual_00_wall_slide_dust.c:
+	.text       start:0x00439250 end:0x00439400 align:16
+	.data       start:0x004C8AA8 end:0x004C8AC0
+
+main/visuals/visual_01_dash_dust.c:
+	.text       start:0x00439400 end:0x00439540 align:16
+	.data       start:0x004C8AC0 end:0x004C8AC8
+
+main/visuals/visual_02_charge_muzzle_flash.c:
+	.text       start:0x00439540 end:0x00439750 align:16
+	.data       start:0x004C8AC8 end:0x004C8AD4
+
+main/visuals/visual_07_water_wake.c:
+	.text       start:0x00439750 end:0x00439A90 align:16
+	.data       start:0x004C8AD8 end:0x004C8AE4
+
+main/visuals/visual_06_eregion_part.c:
+	.text       start:0x00439A90 end:0x0043A010 align:16
+	.data       start:0x004C8AE8 end:0x004C8C64
+
+main/visuals/visual_05_object_afterimage.c:
+	.text       start:0x0043A010 end:0x0043A1D0 align:16
+	.data       start:0x004C8C68 end:0x004C8C7C
+
+main/visuals/visual_04_blast.c:
+	.text       start:0x0043A1D0 end:0x0043A4B0 align:16
+	.data       start:0x004C8C80 end:0x004C8CD0
+
+main/visuals/visual_03_small_effect.c:
+	.text       start:0x0043A4B0 end:0x0043A590 align:16
+	.data       start:0x004C8CD0 end:0x004C8D50
+
+main/shots/shot_57_sigma_beam_hitbox.c:
+	.text       start:0x0043A590 end:0x0043A700 align:16
+	.data       start:0x004C8D50 end:0x004C8E78
+
+asm/0043A700.s:
+	.text       start:0x0043A700 end:0x0043A8D0 align:16
+
+main/shots/shot_56_sigma_spit.c:
+	.text       start:0x0043A8D0 end:0x0043AA80 align:16
+	.data       start:0x004C8E78 end:0x004C8ED4
+
+asm/0043AA80.s:
+	.text       start:0x0043AA80 end:0x0043ADA0 align:16
+
+main/shots/shot_55_general_shot.part2.c:
+	.text       start:0x0043ADA0 end:0x0043AFB0 align:16
+
+main/shots/shot_54_sigma_final_shot.part2.c:
+	.text       start:0x0043AFB0 end:0x0043B000 align:16
+
+main/shots/general_shot_boxes_data.c:
+	.data       start:0x004C8ED8 end:0x004C8EE4
+
+main/shots/general_shot_debris_data.c:
+	.data       start:0x004C8EE4 end:0x004C8EF0
+
+main/shots/shot_55_general_shot.c:
+	.text       start:0x0043B000 end:0x0043BA60 align:16
+	.data       start:0x004C8EF0 end:0x004C8FDC
+
+asm/0043BA60.s:
+	.text       start:0x0043BA60 end:0x0043BCB0 align:16
+
+main/shots/shot_54_sigma_final_shot.c:
+	.text       start:0x0043BCB0 end:0x0043C160 align:16
+	.data       start:0x004C8FE0 end:0x004C9064
+
+main/shots/shot_53_sigma_head.c:
+	.text       start:0x0043C160 end:0x0043CCF0 align:16
+	.data       start:0x004C9068 end:0x004C91CC
+
+asm/0043CCF0.s:
+	.text       start:0x0043CCF0 end:0x0043CE10 align:16
+
+main/shots/shot_48_double_ball.c:
+	.text       start:0x0043CE10 end:0x0043CFF0 align:16
+	.data       start:0x004C91D0 end:0x004C921C
+
+main/shots/shot_49_double_aerial.c:
+	.text       start:0x0043CFF0 end:0x0043D370 align:16
+	.data       start:0x004C9220 end:0x004C923C
+
+main/shots/shot_50_double_bouncer.c:
+	.text       start:0x0043D370 end:0x0043D540 align:16
+	.data       start:0x004C9240 end:0x004C925C
+
+main/shots/shot_51_double_mine.c:
+	.text       start:0x0043D540 end:0x0043D8C0 align:16
+	.data       start:0x004C9260 end:0x004C928C
+
+main/shots/shot_52_double_mine_shot.c:
+	.text       start:0x0043D8C0 end:0x0043DA10 align:16
+	.data       start:0x004C9290 end:0x004C929C
+
+main/weapons/weapon_59_ride_armor_shot.c:
+	.text       start:0x0043DA10 end:0x0043DC20 align:16
+	.data       start:0x004C92A0 end:0x004C92CC
+
+asm/0043DC20.s:
+	.text       start:0x0043DC20 end:0x0043DF30 align:16
+
+main/shots/shot_46_sigma_shot.c:
+	.text       start:0x0043DF30 end:0x0043E9B0 align:16
+	.data       start:0x004C92D0 end:0x004C9394
+
+main/shots/shot_45_colonel_shot.c:
+	.text       start:0x0043E9B0 end:0x0043F120 align:16
+	.data       start:0x004C9398 end:0x004C9430
+
+main/shots/shot_44_iris_shot.c:
+	.text       start:0x0043F120 end:0x0043F870 align:16
+	.data       start:0x004C9430 end:0x004C94A0
+
+main/shots/shot_43_gunship_shot.c:
+	.text       start:0x0043F870 end:0x0043FDE0 align:16
+	.data       start:0x004C94A0 end:0x004C94C4
+
+main/shots/shot_42_peacock_missile.c:
+	.text       start:0x0043FDE0 end:0x004401F0 align:16
+	.data       start:0x004C94C8 end:0x004C9524
+
+asm/004401F0.s:
+	.text       start:0x004401F0 end:0x00440400 align:16
+
+main/shots/shot_41_magma_fire.c:
+	.text       start:0x00440400 end:0x00440AA0 align:16
+	.data       start:0x004C9528 end:0x004C95C4
+
+main/shots/shot_40_hatch_blast.c:
+	.text       start:0x00440AA0 end:0x00440D10 align:16
+	.data       start:0x004C95C8 end:0x004C960C
+
+main/shots/shot_39_mushroom_shot.c:
+	.text       start:0x00440D10 end:0x00441440 align:16
+	.data       start:0x004C9610 end:0x004C96B4
+
+main/shots/shot_38_owl_cyclone.c:
+	.text       start:0x00441440 end:0x00441820 align:16
+	.data       start:0x004C96B8 end:0x004C96D0
+
+main/shots/shot_37_owl_feather.c:
+	.text       start:0x00441820 end:0x00441CD0 align:16
+	.data       start:0x004C96D0 end:0x004C9718
+
+main/shots/shot_36_drone_beam.c:
+	.text       start:0x00441CD0 end:0x00441EF0 align:16
+	.data       start:0x004C9718 end:0x004C9738
+
+main/shots/shot_35_walrus_ice.c:
+	.text       start:0x00441EF0 end:0x00442DA0 align:16
+	.data       start:0x004C9738 end:0x004C9930
+
+main/shots/shot_34_ray_trap.c:
+	.text       start:0x00442DA0 end:0x004435E0 align:16
+	.data       start:0x004C9930 end:0x004C99BC
+
+main/shots/shot_33_falling_rock.c:
+	.text       start:0x004435E0 end:0x004442D0 align:16
+	.data       start:0x004C99C0 end:0x004C9C84
+
+asm/004442D0.s:
+	.text       start:0x004442D0 end:0x00444400 align:16
+
+main/shots/shot_32_flame_pillar.c:
+	.text       start:0x00444400 end:0x00444460 align:16
+	.data       start:0x004C9C88 end:0x004C9C9C
+
+main/shots/shot_31_slash_beast_crescent.c:
+	.text       start:0x00444460 end:0x004445B0 align:16
+	.data       start:0x004C9CA0 end:0x004C9CBC
+
+main/shots/shot_30_cannon_shot.c:
+	.text       start:0x004445B0 end:0x00444840 align:16
+	.data       start:0x004C9CC0 end:0x004C9CF0
+
+main/shots/shot_29_cannon_missile.c:
+	.text       start:0x00444840 end:0x00444BC0 align:16
+	.data       start:0x004C9CF0 end:0x004C9D2C
+
+main/shots/shot_28_melee_hitbox.c:
+	.text       start:0x00444BC0 end:0x00444CC0 align:16
+	.data       start:0x004C9D30 end:0x004C9D44
+
+main/shots/shot_27_jump_shooter_shot.c:
+	.text       start:0x00444CC0 end:0x00444E10 align:16
+	.data       start:0x004C9D48 end:0x004C9D74
+
+main/shots/shot_26_sentry_shot.c:
+	.text       start:0x00444E10 end:0x00445140 align:16
+	.data       start:0x004C9D78 end:0x004C9DA8
+
+main/shots/shot_25_grenade.c:
+	.text       start:0x00445140 end:0x00445330 align:16
+	.data       start:0x004C9DA8 end:0x004C9DC8
+
+main/shots/shot_24_train_boss_shot.c:
+	.text       start:0x00445330 end:0x004459F0 align:16
+	.data       start:0x004C9DC8 end:0x004C9E5C
+
+main/shots/shot_23_web_thread.c:
+	.text       start:0x004459F0 end:0x00445C30 align:16
+	.data       start:0x004C9E60 end:0x004C9F04
+
+main/shots/shot_22_web_shot.c:
+	.text       start:0x00445C30 end:0x00446040 align:16
+	.data       start:0x004C9F08 end:0x004C9F34
+
+main/shots/shot_21_cannon_shell.c:
+	.text       start:0x00446040 end:0x004462B0 align:16
+	.data       start:0x004C9F38 end:0x004C9F60
+
+asm/004462B0.s:
+	.text       start:0x004462B0 end:0x004463D0 align:16
+
+main/shots/shot_20_cannon_blast.c:
+	.text       start:0x004463D0 end:0x00446590 align:16
+	.data       start:0x004C9F60 end:0x004C9F80
+
+main/shots/shot_19_trooper_bomb.c:
+	.text       start:0x00446590 end:0x00446730 align:16
+	.data       start:0x004C9F80 end:0x004C9FA0
+
+main/shots/shot_18_aimed_bullet.c:
+	.text       start:0x00446730 end:0x00446850 align:16
+	.data       start:0x004C9FA0 end:0x004C9FB4
+
+main/shots/shot_17_depth_charge.c:
+	.text       start:0x00446850 end:0x00446B70 align:16
+	.data       start:0x004C9FB8 end:0x004C9FEC
+
+main/shots/turret_laser_beam_data.c:
+	.data       start:0x004C9FF0 end:0x004CA050
+
+main/shots/shot_16_linked_spark.c:
+	.text       start:0x00446B70 end:0x00446D40 align:16
+	.data       start:0x004CA050 end:0x004CA05C
+
+main/shots/shot_15_turret_laser.c:
+	.text       start:0x00446D40 end:0x00446EE0 align:16
+	.data       start:0x004CA060 end:0x004CA084
+
+main/shots/shot_14_dash_gunner_shot.c:
+	.text       start:0x00446EE0 end:0x00447010 align:16
+	.data       start:0x004CA088 end:0x004CA09C
+
+main/shots/shot_13_jet_drone_bullet.c:
+	.text       start:0x00447010 end:0x00447150 align:16
+	.data       start:0x004CA0A0 end:0x004CA0B4
+
+main/shots/shot_12_ice_core_shot.c:
+	.text       start:0x00447150 end:0x004474B0 align:16
+	.data       start:0x004CA0B8 end:0x004CA114
+
+main/shots/shot_11_enemy_bullet.c:
+	.text       start:0x004474B0 end:0x004475B0 align:16
+	.data       start:0x004CA118 end:0x004CA12C
+
+main/shots/shot_10_dragon_spread_shot.c:
+	.text       start:0x004475B0 end:0x00447780 align:16
+	.data       start:0x004CA130 end:0x004CA1C8
+
+main/shots/shot_09_trident_shot.c:
+	.text       start:0x00447780 end:0x00447980 align:16
+	.data       start:0x004CA1C8 end:0x004CA1F8
+
+asm/00447980.s:
+	.text       start:0x00447980 end:0x004479F0 align:16
+
+main/shots/shot_08_shell_crawler_shot.c:
+	.text       start:0x004479F0 end:0x00447A80 align:16
+	.data       start:0x004CA1F8 end:0x004CA20C
+
+main/shots/shot_07_dropped_bomb.c:
+	.text       start:0x00447A80 end:0x00447BC0 align:16
+	.data       start:0x004CA210 end:0x004CA228
+
+main/shots/shot_06_wall_crawler_shot.c:
+	.text       start:0x00447BC0 end:0x00447EB0 align:16
+	.data       start:0x004CA228 end:0x004CA258
+
+main/shots/shot_02_gunner_shot.part2.c:
+	.text       start:0x00447EB0 end:0x00448100 align:16
+
+main/shots/shot_02_gunner_shot.part3.c:
+	.text       start:0x00448100 end:0x00448230 align:16
+
+main/shots/mech_boulder_boxes.c:
+	.data       start:0x004CA258 end:0x004CA278
+
+main/shots/mech_boulder_data.c:
+	.data       start:0x004CA278 end:0x004CA298
+
+main/shots/eregion_wing_slash_data.c:
+	.data       start:0x004CA298 end:0x004CA2AC
+
+main/shots/eregion_fireball_data.c:
+	.data       start:0x004CA2B0 end:0x004CA2D8
+
+main/shots/shot_02_gunner_shot.c:
+	.text       start:0x00448230 end:0x004484F0 align:16
+	.data       start:0x004CA2D8 end:0x004CA2EC
+
+main/shots/shot_02_gunner_shot.part4.c:
+	.text       start:0x004484F0 end:0x00448640 align:16
+
+main/shots/shot_01_drill_copter_shot.c:
+	.text       start:0x00448640 end:0x00448770 align:16
+	.data       start:0x004CA2F0 end:0x004CA31C
+
+asm/00448770.s:
+	.text       start:0x00448770 end:0x00448780 align:16
+
+main/shots/shot_00_dragon_shot.c:
+	.text       start:0x00448780 end:0x00448BF0 align:16
+	.data       start:0x004CA320 end:0x004CA368
+
+main/weapons/weapon_61_ride_armor_punch.c:
+	.text       start:0x00448BF0 end:0x00448D10 align:16
+	.data       start:0x004CA368 end:0x004CA3A4
+
+main/weapons/weapon_60_ride_armor_missile.c:
+	.text       start:0x00448D10 end:0x00449030 align:16
+	.data       start:0x004CA3A8 end:0x004CA3CC
+
+main/weapons/weapon_59_ride_armor_shot.part2.c:
+	.text       start:0x00449030 end:0x00449090 align:16
+
+main/weapons/weapon_60_ride_armor_missile.part2.c:
+	.text       start:0x00449090 end:0x004490B0 align:16
+
+main/weapons/weapon_58_ice_block_hitbox.c:
+	.text       start:0x004490B0 end:0x00449170 align:16
+	.data       start:0x004CA3D0 end:0x004CA3EC
+
+main/weapons/weapon_57_ride_chaser_ram.c:
+	.text       start:0x00449170 end:0x00449240 align:16
+	.data       start:0x004CA3F0 end:0x004CA404
+
+main/weapons/weapon_56_ride_chaser_shot.c:
+	.text       start:0x00449240 end:0x004493B0 align:16
+	.data       start:0x004CA408 end:0x004CA448
+
+main/weapons/weapon_00_lemon.c:
+	.text       start:0x004493B0 end:0x00449620 align:16
+	.data       start:0x004CA448 end:0x004CA488
+
+main/weapons/weapon_09_charge_shot.c:
+	.text       start:0x00449620 end:0x00449740 align:16
+	.data       start:0x004CA488 end:0x004CA498
+
+main/weapons/weapon_19_stock_shot.c:
+	.text       start:0x00449740 end:0x00449870 align:16
+	.data       start:0x004CA498 end:0x004CA4A8
+
+main/weapons/weapon_20_plasma_shot.c:
+	.text       start:0x00449870 end:0x00449B10 align:16
+	.data       start:0x004CA4A8 end:0x004CA4B8
+
+asm/00449B10.s:
+	.text       start:0x00449B10 end:0x00449B90 align:16
+
+main/weapons/weapon_22_nova_strike_hitbox.c:
+	.text       start:0x00449B90 end:0x00449C20 align:16
+	.data       start:0x004CA4B8 end:0x004CA518
+
+main/weapons/weapon_07_double_cyclone.c:
+	.text       start:0x00449C20 end:0x0044A370 align:16
+	.data       start:0x004CA518 end:0x004CA55C
+
+asm/0044A370.s:
+	.text       start:0x0044A370 end:0x0044A5C0 align:16
+
+main/weapons/weapon_06_aiming_laser_charged.c:
+	.text       start:0x0044A5C0 end:0x0044AB80 align:16
+	.data       start:0x004CA560 end:0x004CA590
+
+main/weapons/weapon_05_ground_hunter.c:
+	.text       start:0x0044AB80 end:0x0044B250 align:16
+	.data       start:0x004CA590 end:0x004CA5E4
+
+main/weapons/weapon_04_rising_fire.c:
+	.text       start:0x0044B250 end:0x0044B650 align:16
+	.data       start:0x004CA5E8 end:0x004CA628
+
+main/weapons/weapon_01_lightning_web.c:
+	.text       start:0x0044B650 end:0x0044BF70 align:16
+	.data       start:0x004CA628 end:0x004CA6B4
+
+main/weapons/weapon_03_soul_body.c:
+	.text       start:0x0044BF70 end:0x0044C4B0 align:16
+	.data       start:0x004CA6B8 end:0x004CA6E8
+
+main/mains/main_76_spike_crawler.c:
+	.text       start:0x0044C4B0 end:0x0044C7B0 align:16
+	.data       start:0x004CA6E8 end:0x004CA76C
+
+main/mains/main_75_general.c:
+	.text       start:0x0044C7B0 end:0x0044DD70 align:16
+	.data       start:0x004CA770 end:0x004CAD44
+
+main/mains/main_74_sigma_final.c:
+	.text       start:0x0044DD70 end:0x0044F5B0 align:16
+	.data       start:0x004CAD48 end:0x004CB40C
+
+main/mains/main_73_double.c:
+	.text       start:0x0044F5B0 end:0x004506D0 align:16
+	.data       start:0x004CB410 end:0x004CB84C
+
+main/mains/main_72_unused_ride_armor.c:
+	.text       start:0x004506D0 end:0x00450F80 align:16
+	.data       start:0x004CB850 end:0x004CBA8C
+
+asm/00450F80.s:
+	.text       start:0x00450F80 end:0x00451010 align:16
+
+main/mains/main_71_ride_armor_pilot.c:
+	.text       start:0x00451010 end:0x00451CF0 align:16
+	.data       start:0x004CBA90 end:0x004CBDA4
+
+main/mains/main_70_drone_pod.c:
+	.text       start:0x00451CF0 end:0x004526F0 align:16
+	.data       start:0x004CBDA8 end:0x004CBF00
+
+main/mains/main_69_colonel.c:
+	.text       start:0x004526F0 end:0x004543A0 align:16
+	.data       start:0x004CBF00 end:0x004CC3B8
+
+main/mains/main_68_sigma.part2.c:
+	.text       start:0x004543A0 end:0x00454D00 align:16
+
+main/mains/main_67_gunship.part2.c:
+	.text       start:0x00454D00 end:0x00454D50 align:16
+
+main/mains/main_68_sigma.c:
+	.text       start:0x00454D50 end:0x004561F0 align:16
+	.data       start:0x004CC3B8 end:0x004CC9DC
+
+main/mains/main_67_gunship.c:
+	.text       start:0x004561F0 end:0x00456A80 align:16
+	.data       start:0x004CC9E0 end:0x004CCCA0
+
+main/mains/main_66_iris.c:
+	.text       start:0x00456A80 end:0x00457E10 align:16
+	.data       start:0x004CCCA0 end:0x004CD3B4
+
+main/mains/main_65_magma_dragoon.c:
+	.text       start:0x00457E10 end:0x00459A10 align:16
+	.data       start:0x004CD3B8 end:0x004CDF5C
+
+asm/00459A10.s:
+	.text       start:0x00459A10 end:0x00459AE0 align:16
+
+main/mains/main_64_cyber_peacock.c:
+	.text       start:0x00459AE0 end:0x0045AB00 align:16
+	.data       start:0x004CDF60 end:0x004CE56C
+
+asm/0045AB00.s:
+	.text       start:0x0045AB00 end:0x0045AB70 align:16
+
+main/mains/main_63_hatch_turret.c:
+	.text       start:0x0045AB70 end:0x0045AD00 align:16
+	.data       start:0x004CE570 end:0x004CE7A4
+
+main/mains/main_62_flame_jet.c:
+	.text       start:0x0045AD00 end:0x0045B180 align:16
+	.data       start:0x004CE7A8 end:0x004CE93C
+
+main/mains/main_61_split_mushroom.c:
+	.text       start:0x0045B180 end:0x0045D250 align:16
+	.data       start:0x004CE940 end:0x004CEDCC
+
+main/mains/main_60_storm_owl.c:
+	.text       start:0x0045D250 end:0x0045F6A0 align:16
+	.data       start:0x004CEDD0 end:0x004CF404
+
+asm/0045F6A0.s:
+	.text       start:0x0045F6A0 end:0x0045F730 align:16
+
+main/mains/main_59_timed_explosion.c:
+	.text       start:0x0045F730 end:0x0045F7B0 align:16
+	.data       start:0x004CF408 end:0x004CF41C
+
+main/mains/main_58_beam_drone.c:
+	.text       start:0x0045F7B0 end:0x0045FE70 align:16
+	.data       start:0x004CF420 end:0x004CF5D0
+
+main/mains/main_57_frost_walrus.c:
+	.text       start:0x0045FE70 end:0x00461460 align:16
+	.data       start:0x004CF5D0 end:0x004CFCE8
+
+main/mains/main_56_jet_stingray.c:
+	.text       start:0x00461460 end:0x00462C30 align:16
+	.data       start:0x004CFCE8 end:0x004D0360
+
+main/mains/main_55_jet_stingray_flyby.c:
+	.text       start:0x00462C30 end:0x00463680 align:16
+	.data       start:0x004D0360 end:0x004D04FC
+
+main/mains/main_54_slash_beast.c:
+	.text       start:0x00463680 end:0x00465600 align:16
+	.data       start:0x004D0500 end:0x004D0A08
+
+asm/00465600.s:
+	.text       start:0x00465600 end:0x00465650 align:16
+
+main/mains/main_53_wave_rider.c:
+	.text       start:0x00465650 end:0x00465E90 align:16
+	.data       start:0x004D0A08 end:0x004D0C4C
+
+main/mains/main_52_jump_shooter.c:
+	.text       start:0x00465E90 end:0x00466620 align:16
+	.data       start:0x004D0C50 end:0x004D0EB4
+
+main/mains/main_51_fortress_cannon.c:
+	.text       start:0x00466620 end:0x00466CC0 align:16
+	.data       start:0x004D0EB8 end:0x004D1048
+
+main/mains/main_50_train_crate.c:
+	.text       start:0x00466CC0 end:0x00466F60 align:16
+	.data       start:0x004D1048 end:0x004D10CC
+
+main/mains/train_soldier_guard_box.c:
+	.data       start:0x004D10CC end:0x004D10D0
+
+main/mains/main_49_train_soldier.c:
+	.text       start:0x00466F60 end:0x00467BC0 align:16
+	.data       start:0x004D10D0 end:0x004D1148
+
+main/mains/main_48_sentry_drone.c:
+	.text       start:0x00467BC0 end:0x004689F0 align:16
+	.data       start:0x004D1148 end:0x004D1280
+
+main/mains/main_47_train_boss_armor.c:
+	.text       start:0x004689F0 end:0x00468D50 align:16
+	.data       start:0x004D1280 end:0x004D12EC
+
+main/mains/main_46_train_boss_turret.c:
+	.text       start:0x00468D50 end:0x00468F80 align:16
+	.data       start:0x004D12F0 end:0x004D1320
+
+main/mains/main_45_train_boss.c:
+	.text       start:0x00468F80 end:0x004699D0 align:16
+	.data       start:0x004D1320 end:0x004D142C
+
+main/mains/main_44_anchored_mine.c:
+	.text       start:0x004699D0 end:0x00469B50 align:16
+	.data       start:0x004D1430 end:0x004D14C0
+
+main/mains/main_43_web_spider.c:
+	.text       start:0x00469B50 end:0x0046B530 align:16
+	.data       start:0x004D14C0 end:0x004D1DA4
+
+main/mains/main_42_homing_orb.c:
+	.text       start:0x0046B530 end:0x0046B820 align:16
+	.data       start:0x004D1DA8 end:0x004D1EE4
+
+main/mains/main_41_data_hopper.c:
+	.text       start:0x0046B820 end:0x0046BE70 align:16
+	.data       start:0x004D1EE8 end:0x004D22E8
+
+main/mains/main_40_breakable_terrain.c:
+	.text       start:0x0046BE70 end:0x0046BF50 align:16
+	.data       start:0x004D22E8 end:0x004D23D4
+
+asm/0046BF50.s:
+	.text       start:0x0046BF50 end:0x0046C260 align:16
+
+main/mains/main_39_falling_ceiling.c:
+	.text       start:0x0046C260 end:0x0046C8C0 align:16
+	.data       start:0x004D23D8 end:0x004D246C
+
+main/mains/main_38_train_cannon.c:
+	.text       start:0x0046C8C0 end:0x0046CFB0 align:16
+	.data       start:0x004D2470 end:0x004D2698
+
+main/mains/main_37_rocket_spiker.c:
+	.text       start:0x0046CFB0 end:0x0046D890 align:16
+	.data       start:0x004D2698 end:0x004D2924
+
+main/mains/main_36_latcher.c:
+	.text       start:0x0046D890 end:0x0046DEA0 align:16
+	.data       start:0x004D2928 end:0x004D2B20
+
+main/mains/main_35_wheel_charger.c:
+	.text       start:0x0046DEA0 end:0x0046E470 align:16
+	.data       start:0x004D2B20 end:0x004D2C68
+
+main/mains/main_34_highway_trooper.c:
+	.text       start:0x0046E470 end:0x0046E8F0 align:16
+	.data       start:0x004D2C68 end:0x004D2E8C
+
+main/mains/main_33_spike_sled.c:
+	.text       start:0x0046E8F0 end:0x0046F660 align:16
+	.data       start:0x004D2E90 end:0x004D30F4
+
+main/mains/main_32_bomb_bat.c:
+	.text       start:0x0046F660 end:0x0046FCD0 align:16
+	.data       start:0x004D30F8 end:0x004D320C
+
+main/mains/main_31_thorn_trap.c:
+	.text       start:0x0046FCD0 end:0x00470770 align:16
+	.data       start:0x004D3210 end:0x004D34C8
+
+main/mains/main_30_regen_turret.c:
+	.text       start:0x00470770 end:0x00470A40 align:16
+	.data       start:0x004D34C8 end:0x004D361C
+
+main/mains/main_29_pod_spawner.c:
+	.text       start:0x00470A40 end:0x00471530 align:16
+	.data       start:0x004D3620 end:0x004D3888
+
+main/mains/main_28_spawner_pod.c:
+	.text       start:0x00471530 end:0x00471B10 align:16
+	.data       start:0x004D3888 end:0x004D3B20
+
+main/mains/main_27_dash_gunner.c:
+	.text       start:0x00471B10 end:0x00472970 align:16
+	.data       start:0x004D3B20 end:0x004D3D28
+
+main/mains/main_26_ice_wall.c:
+	.text       start:0x00472970 end:0x00472D80 align:16
+	.data       start:0x004D3D28 end:0x004D3D9C
+
+main/mains/main_25_caterkiller.c:
+	.text       start:0x00472D80 end:0x00473830 align:16
+	.data       start:0x004D3DA0 end:0x004D3F90
+
+main/mains/main_24_jet_drone.c:
+	.text       start:0x00473830 end:0x00473E70 align:16
+	.data       start:0x004D3F90 end:0x004D40A8
+
+main/mains/main_23_slope_skier.c:
+	.text       start:0x00473E70 end:0x00474590 align:16
+	.data       start:0x004D40A8 end:0x004D4474
+
+main/mains/main_22_bee_hive.c:
+	.text       start:0x00474590 end:0x00474CB0 align:16
+	.data       start:0x004D4478 end:0x004D45BC
+
+asm/00474CB0.s:
+	.text       start:0x00474CB0 end:0x00474EB0 align:16
+
+main/mains/main_21_falling_icicle.c:
+	.text       start:0x00474EB0 end:0x004750C0 align:16
+	.data       start:0x004D45C0 end:0x004D4634
+
+main/mains/main_20_ice_block.c:
+	.text       start:0x004750C0 end:0x00475580 align:16
+	.data       start:0x004D4638 end:0x004D47B4
+
+main/mains/main_19_surface_hopper.c:
+	.text       start:0x00475580 end:0x004769E0 align:16
+	.data       start:0x004D47B8 end:0x004D4C40
+
+main/mains/main_18_ice_core.c:
+	.text       start:0x004769E0 end:0x00477FE0 align:16
+	.data       start:0x004D4C40 end:0x004D5194
+
+main/mains/main_17_snowman_bomb.c:
+	.text       start:0x00477FE0 end:0x00478510 align:16
+	.data       start:0x004D5198 end:0x004D527C
+
+main/mains/main_16_trident_mech.c:
+	.text       start:0x00478510 end:0x00479360 align:16
+	.data       start:0x004D5280 end:0x004D5504
+
+asm/00479360.s:
+	.text       start:0x00479360 end:0x004794E0 align:16
+
+main/mains/main_15_shell_crawler.c:
+	.text       start:0x004794E0 end:0x00479E90 align:16
+	.data       start:0x004D5508 end:0x004D5678
+
+main/mains/main_14_ice_bird.c:
+	.text       start:0x00479E90 end:0x0047A550 align:16
+	.data       start:0x004D5678 end:0x004D5848
+
+main/mains/main_13_heavy_mech.c:
+	.text       start:0x0047A550 end:0x0047AAA0 align:16
+	.data       start:0x004D5848 end:0x004D59EC
+
+main/mains/main_12_hover_sentry.c:
+	.text       start:0x0047AAA0 end:0x0047B4D0 align:16
+	.data       start:0x004D59F0 end:0x004D5B9C
+
+main/mains/main_11_wall_crawler.c:
+	.text       start:0x0047B4D0 end:0x0047C280 align:16
+	.data       start:0x004D5BA0 end:0x004D5FE0
+
+main/mains/main_10_dragonfly.c:
+	.text       start:0x0047C280 end:0x0047CD20 align:16
+	.data       start:0x004D5FE0 end:0x004D624C
+
+main/mains/main_08_eregion.c:
+	.text       start:0x0047CD20 end:0x0047DF10 align:16
+	.data       start:0x004D6250 end:0x004D6A70
+
+main/mains/main_09_unused.c:
+	.text       start:0x0047DF10 end:0x0047DF20 align:16
+
+main/mains/main_07_ambush_gunner.c:
+	.text       start:0x0047DF20 end:0x0047E590 align:16
+	.data       start:0x004D6A70 end:0x004D6C48
+
+main/mains/main_06_bulldozer.c:
+	.text       start:0x0047E590 end:0x0047EB90 align:16
+	.data       start:0x004D6C48 end:0x004D6DA0
+
+main/mains/main_05_robot_bee.c:
+	.text       start:0x0047EB90 end:0x0047FDE0 align:16
+	.data       start:0x004D6DA0 end:0x004D70DC
+
+main/mains/main_04_drill_copter.c:
+	.text       start:0x0047FDE0 end:0x00480500 align:16
+	.data       start:0x004D70E0 end:0x004D7348
+
+main/mains/main_03_spike_marl.c:
+	.text       start:0x00480500 end:0x00480FC0 align:16
+	.data       start:0x004D7348 end:0x004D7550
+
+main/mains/main_02_item_carrier.c:
+	.text       start:0x00480FC0 end:0x00481680 align:16
+	.data       start:0x004D7550 end:0x004D771C
+
+main/mains/main_01_armored_walker.c:
+	.text       start:0x00481680 end:0x00481BA0 align:16
+	.data       start:0x004D7720 end:0x004D7854
+
+asm/00481BA0.s:
+	.text       start:0x00481BA0 end:0x00481BF0 align:16
+
+main/mains/main_00_background_dragon.c:
+	.text       start:0x00481BF0 end:0x00482D20 align:16
+	.data       start:0x004D7858 end:0x004D7B88
+
+asm/00482D20.s:
+	.text       start:0x00482D20 end:0x00483A90 align:16
+
+main/14A60.part2.c:
+	.data       start:0x004D7B88 end:0x004D7F38
+
+main/player_special.c:
+	.text       start:0x00483A90 end:0x00485940 align:16
+	.data       start:0x004D7F38 end:0x004D7FE0
+
+asm/00485940.s:
+	.text       start:0x00485940 end:0x00485A50 align:16
+
+main/player_check.c:
+	.text       start:0x00485A50 end:0x004864F0 align:16
+	.data       start:0x004D7FE0 end:0x004D8042
+
+main/quit_menu.c:
+	.text       start:0x004864F0 end:0x00486700 align:16
+
+asm/00486700.s:
+	.text       start:0x00486700 end:0x00486E20 align:16
+
+main/collision.c:
+	.text       start:0x00486E20 end:0x00486E80 align:16
+
+asm/00486E80.s:
+	.text       start:0x00486E80 end:0x00487160 align:16
+
+main/CB184.c:
+	.text       start:0x00487160 end:0x004871E0 align:16
+
+asm/004871E0.s:
+	.text       start:0x004871E0 end:0x00487900 align:16
+
+main/11184.part2.c:
+	.data       start:0x004D8048 end:0x004D808C
+
+main/mech.part2.c:
+	.data       start:0x004D8090 end:0x004D85F8
+
+main/1E1BC.c:
+	.text       start:0x00487900 end:0x004879D0 align:16
+	.data       start:0x004D85F8 end:0x004D8738
+
+asm/004879D0.s:
+	.text       start:0x004879D0 end:0x00487AB0 align:16
+
+main/collision_bounds.c:
+	.data       start:0x004D8738 end:0x004DAE58
+
+main/stage_object_records_13.c:
+	.data       start:0x004DAE58 end:0x004DAE68
+
+main/enemy_reaction.c:
+	.text       start:0x00487AB0 end:0x00487D30 align:16
+	.data       start:0x004DAE68 end:0x004DAE97
+
+asm/00487D30.s:
+	.text       start:0x00487D30 end:0x00487D90 align:16
+
+main/win32/gpu.cpp:
+	.text       start:0x00487D90 end:0x004898E0 align:16
+
+main/win32/geom.c:
+	.text       start:0x004898E0 end:0x0048A770 align:16
+
+main/win32/raster.c:
+	.text       start:0x0048A770 end:0x0048D400 align:16
+
+main/win32/appwin.cpp:
+	.text       start:0x0048D400 end:0x0048E520 align:16
+
+main/win32/gamewin.cpp:
+	.text       start:0x0048E520 end:0x0048E940 align:16
+
+main/win32/game.cpp:
+	.text       start:0x0048E940 end:0x004915B0 align:16
+
+main/win32/registry.cpp:
+	.text       start:0x004915B0 end:0x00491A90 align:16
+
+main/win32/dxscreen.cpp:
+	.text       start:0x00491A90 end:0x00492D10 align:16
+
+main/win32/movie.cpp:
+	.text       start:0x00492D10 end:0x004935A0 align:16
+
+main/win32/joypad.cpp:
+	.text       start:0x004935A0 end:0x00493E90 align:16
+
+main/win32/soundfx.cpp:
+	.text       start:0x00493E90 end:0x00494460 align:16
+
+main/win32/wavepack.cpp:
+	.text       start:0x00494460 end:0x004949B0 align:16
+
+main/win32/dsound_driver.cpp:
+	.text       start:0x004949B0 end:0x00496450 align:16
+
+main/win32/screen.cpp:
+	.text       start:0x00496450 end:0x004968B0 align:16
+
+main/win32/soundstream.cpp:
+	.text       start:0x004968B0 end:0x00496BB0 align:16
+
+main/win32/mmtimer.cpp:
+	.text       start:0x00496BB0 end:0x00496E20 align:16
+
+main/win32/ddutil.cpp:
+	.text       start:0x00496E20 end:0x00497A70 align:16
+
+main/win32/dinput_joy.cpp:
+	.text       start:0x00497A70 end:0x004980C0 align:16
+
+main/win32/dsound_stream.cpp:
+	.text       start:0x004980C0 end:0x00498A10 align:16
+
+main/win32/wave.cpp:
+	.text       start:0x00498A10 end:0x00499630 align:16
+
+main/win32/psxsys.cpp:
+	.text       start:0x00499630 end:0x00499E60 align:16
+
+asm/00499E60.s:
+	.text       start:0x00499E60 end:0x0049B180 align:16
+
+crtlib/libcmt/trnsctrl.obj:
+	.text       start:0x0049B180 end:0x0049B4E0 align:16
+
+main/125BC.c:
+	.data       start:0x004DAE98 end:0x004DAF18
+
+main/tile_effects.c:
+	.data       start:0x004DAF18 end:0x004E0570
+
+crtlib/libcmt/exsup.obj:
+	.text       start:0x0049B4E0 end:0x0049B5D0 align:16
+	.data       start:0x004E5614 end:0x004E5624
+
+asm/0049B5D0.s:
+	.text       start:0x0049B5D0 end:0x0049B6C0 align:16
+
+crtlib/libcmt/strlen.obj:
+	.text       start:0x0049B6C0 end:0x0049B740 align:16
+
+asm/0049B740.s:
+	.text       start:0x0049B740 end:0x0049B770 align:16
+
+crtlib/libcmt/onexit.obj:
+	.text       start:0x0049B770 end:0x0049B860 align:16
+
+crtlib/libcmt/toupper.obj:
+	.text       start:0x0049B860 end:0x0049B8F0 align:16
+
+asm/0049B8F0.s:
+	.text       start:0x0049B8F0 end:0x0049BA10 align:16
+
+crtlib/libcmt/strstr.obj:
+	.text       start:0x0049BA10 end:0x0049BA90 align:16
+
+crtlib/libcmt/memset.obj:
+	.text       start:0x0049BA90 end:0x0049BAF0 align:16
+
+asm/0049BAF0.s:
+	.text       start:0x0049BAF0 end:0x0049BC40 align:16
+
+crtlib/libcmt/ehvecdtr.obj:
+	.text       start:0x0049BC40 end:0x0049BCD0 align:16
+
+crtlib/libcmt/malloc.obj:
+	.text       start:0x0049BCD0 end:0x0049BDA0 align:16
+
+crtlib/libcmt/free.obj:
+	.text       start:0x0049BDA0 end:0x0049BE10 align:16
+
+asm/0049BE10.s:
+	.text       start:0x0049BE10 end:0x0049C090 align:16
+
+crtlib/libcmt/wincrt0.obj:
+	.text       start:0x0049C090 end:0x0049C0C0 align:16
+
+asm/0049C0C0.s:
+	.text       start:0x0049C0C0 end:0x0049C430 align:16
+
+crtlib/libcmt/fclose.obj:
+	.text       start:0x0049C430 end:0x0049C4E0 align:16
+
+crtlib/libcmt/fread.obj:
+	.text       start:0x0049C4E0 end:0x0049C660 align:16
+
+asm/0049C660.s:
+	.text       start:0x0049C660 end:0x0049C6C0 align:16
+
+crtlib/libcmt/sprintf.obj:
+	.text       start:0x0049C6C0 end:0x0049C730 align:16
+
+asm/0049C730.s:
+	.text       start:0x0049C730 end:0x0049C930 align:16
+
+crtlib/libcmt/dllcrt0.obj:
+	.data       start:0x004E5630 end:0x004E5634
+
+crtlib/libcmt/fpinit.obj:
+	.text       start:0x0049C930 end:0x0049C9A0 align:16
+	.data       start:0x004E5668 end:0x004E567C
+
+asm/0049C9A0.s:
+	.text       start:0x0049C9A0 end:0x0049C9B0 align:16
+
+crtlib/libcmt/sscanf.obj:
+	.text       start:0x0049C9B0 end:0x0049CA00 align:16
+
+crtlib/libcmt/stricmp.obj:
+	.text       start:0x0049CA00 end:0x0049CAD0 align:16
+
+crtlib/libcmt/bsearch.obj:
+	.text       start:0x0049CAD0 end:0x0049CB70 align:16
+
+asm/0049CB70.s:
+	.text       start:0x0049CB70 end:0x0049CCA0 align:16
+
+crtlib/libcmt/thread.obj:
+	.text       start:0x0049CCA0 end:0x0049CCF0 align:16
+
+crtlib/libcmt/memcmp.obj:
+	.text       start:0x0049CCF0 end:0x0049CDA0 align:16
+
+crtlib/libcmt/threadex.obj:
+	.text       start:0x0049CDA0 end:0x0049CF10 align:16
+
+asm/0049CF10.s:
+	.text       start:0x0049CF10 end:0x0049CFE0 align:16
+
+crtlib/libcmt/frame.obj:
+	.text       start:0x0049CFE0 end:0x0049D920 align:16
+
+crtlib/libcmt/lowhelpr.obj:
+	.text       start:0x0049D920 end:0x0049D970 align:16
+
+crtlib/libcmt/tidtable.obj:
+	.text       start:0x0049D970 end:0x0049DA70 align:16
+	.data       start:0x004E5690 end:0x004E5694
+
+asm/0049DA70.s:
+	.text       start:0x0049DA70 end:0x0049DC40 align:16
+
+crtlib/libcmt/crt0dat.obj:
+	.text       start:0x0049DC40 end:0x0049DDB0 align:16
+
+crtlib/libcmt/realloc.obj:
+	.text       start:0x0049DDB0 end:0x0049DF60 align:16
+
+crtlib/libcmt/msize.obj:
+	.text       start:0x0049DF60 end:0x0049DFD0 align:16
+
+crtlib/libcmt/mlock.obj:
+	.text       start:0x0049DFD0 end:0x0049E180 align:16
+	.data       start:0x004E5698 end:0x004E5758
+
+asm/0049E180.s:
+	.text       start:0x0049E180 end:0x0049E560 align:16
+
+crtlib/libcmt/handler.obj:
+	.text       start:0x0049E560 end:0x0049E580 align:16
+
+crtlib/libcmt/heapinit.obj:
+	.text       start:0x0049E580 end:0x0049E5C0 align:16
+
+crtlib/libcmt/ctype.obj:
+	.data       start:0x004E58B8 end:0x004E5AC2
+
+crtlib/libcmt/nlsdata1.obj:
+	.data       start:0x004E5AC4 end:0x004E5AD0
+
+crtlib/libcmt/sbheap.obj:
+	.text       start:0x0049E5C0 end:0x0049EDB0 align:16
+	.data       start:0x004E5AD8 end:0x004E7B00
+
+crtlib/libcmt/winxfltr.obj:
+	.text       start:0x0049EDB0 end:0x0049F000 align:16
+	.data       start:0x004E7B00 end:0x004E7B88
+
+crtlib/libcmt/ismbbyte.obj:
+	.text       start:0x0049F000 end:0x0049F060 align:16
+
+crtlib/libcmt/stdenvp.obj:
+	.text       start:0x0049F060 end:0x0049F150 align:16
+
+crtlib/libcmt/stdargv.obj:
+	.text       start:0x0049F150 end:0x0049F400 align:16
+
+crtlib/libcmt/aw_env.obj:
+	.text       start:0x0049F400 end:0x0049F560 align:16
+
+asm/0049F560.s:
+	.text       start:0x0049F560 end:0x0049F790 align:16
+
+crtlib/libcmt/mbctype.obj:
+	.text       start:0x0049F790 end:0x0049FA70 align:16
+
+crtlib/libcmt/ioinit.obj:
+	.text       start:0x0049FA70 end:0x0049FC80 align:16
+	.data       start:0x004E7C80 end:0x004E7CA4
+
+crtlib/libcmt/crt0msg.obj:
+	.text       start:0x0049FC80 end:0x0049FEA0 align:16
+	.data       start:0x004E7CA8 end:0x004E7D38
+
+crtlib/libcmt/close.obj:
+	.text       start:0x0049FEA0 end:0x0049FFA0 align:16
+
+crtlib/libcmt/_freebuf.obj:
+	.text       start:0x0049FFA0 end:0x0049FFE0 align:16
+
+crtlib/libcmt/fflush.obj:
+	.text       start:0x0049FFE0 end:0x004A0160 align:16
+
+crtlib/libcmt/_filbuf.obj:
+	.text       start:0x004A0160 end:0x004A0250 align:16
+
+crtlib/libcmt/read.obj:
+	.text       start:0x004A0250 end:0x004A0500 align:16
+
+crtlib/libcmt/_open.obj:
+	.text       start:0x004A0500 end:0x004A06D0 align:16
+
+crtlib/libcmt/stream.obj:
+	.text       start:0x004A06D0 end:0x004A07B0 align:16
+
+crtlib/libcmt/_flsbuf.obj:
+	.text       start:0x004A07B0 end:0x004A08E0 align:16
+
+crtlib/libcmt/output.obj:
+	.text       start:0x004A08E0 end:0x004A13A0 align:16
+	.data       start:0x004E7D38 end:0x004E7D40
+
+asm/004A13A0.s:
+	.text       start:0x004A13A0 end:0x004A159C align:16
+
+crtlib/libcmt/common.obj:
+	.text       start:0x004A159C end:0x004A15F8
+
+asm/004A15F8.s:
+	.text       start:0x004A15F8 end:0x004A1700
+
+crtlib/libcmt/genexcep.obj:
+	.text       start:0x004A1700 end:0x004A1760 align:16
+
+crtlib/libcmt/fp8.obj:
+	.text       start:0x004A1760 end:0x004A1780 align:16
+
+crtlib/libcmt/testfdiv.obj:
+	.text       start:0x004A1780 end:0x004A1800 align:16
+
+crtlib/libcmt/cvt.obj:
+	.text       start:0x004A1800 end:0x004A1D60 align:16
+
+crtlib/libcmt/cmiscdat.obj:
+	.data       start:0x004E7D70 end:0x004E7D88
+
+crtlib/libcmt/input.obj:
+	.text       start:0x004A1D60 end:0x004A2B80 align:16
+	.data       start:0x004E7D88 end:0x004E7D92
+
+crtlib/libcmt/tolower.obj:
+	.text       start:0x004A2B80 end:0x004A2C10 align:16
+
+asm/004A2C10.s:
+	.text       start:0x004A2C10 end:0x004A2D10 align:16
+
+crtlib/libcmt/dosmap.obj:
+	.text       start:0x004A2D10 end:0x004A2DB0 align:16
+	.data       start:0x004E7D98 end:0x004E7F00
+
+crtlib/libcmt/calloc.obj:
+	.text       start:0x004A2DB0 end:0x004A2E60 align:16
+
+crtlib/libcmt/unhandld.obj:
+	.text       start:0x004A2E60 end:0x004A2EF0 align:16
+
+crtlib/libcmt/validate.obj:
+	.text       start:0x004A2EF0 end:0x004A2F50 align:16
+
+asm/004A2F50.s:
+	.text       start:0x004A2F50 end:0x004A3290 align:16
+
+crtlib/libcmt/abort.obj:
+	.text       start:0x004A3290 end:0x004A32B0 align:16
+
+crtlib/libcmt/_file.obj:
+	.text       start:0x004A32B0 end:0x004A3390 align:16
+	.data       start:0x004E7F00 end:0x004E8180
+
+crtlib/libcmt/inittime.obj:
+	.text       start:0x004A3390 end:0x004A3B00 align:16
+
+crtlib/libcmt/initnum.obj:
+	.text       start:0x004A3B00 end:0x004A3F80 align:16
+
+asm/004A3F80.s:
+	.text       start:0x004A3F80 end:0x004A42B0 align:16
+
+crtlib/libcmt/intrncvt.part2.obj:
+	.data       start:0x004E8900 end:0x004E8930
+
+crtlib/libcmt/strftime.obj:
+	.data       start:0x004E8930 end:0x004E89E0
+
+crtlib/libcmt/lconv.obj:
+	.data       start:0x004E89E0 end:0x004E8A1C
+
+crtlib/libcmt/matherr.obj:
+	.text       start:0x004A42B0 end:0x004A42C0 align:16
+	.data       start:0x004E8AF8 end:0x004E8AFC
+
+asm/004A42C0.s:
+	.text       start:0x004A42C0 end:0x004A4480 align:16
+
+crtlib/libcmt/aw_str.obj:
+	.text       start:0x004A4480 end:0x004A4610 align:16
+
+asm/004A4610.s:
+	.text       start:0x004A4610 end:0x004A4750 align:16
+
+crtlib/libcmt/crtmbox.obj:
+	.text       start:0x004A4750 end:0x004A47E0 align:16
+
+crtlib/libcmt/osfinfo.obj:
+	.text       start:0x004A47E0 end:0x004A4B90 align:16
+
+crtlib/libcmt/commit.obj:
+	.text       start:0x004A4B90 end:0x004A4C30 align:16
+
+crtlib/libcmt/write.obj:
+	.text       start:0x004A4C30 end:0x004A4EC0 align:16
+
+crtlib/libcmt/_getbuf.obj:
+	.text       start:0x004A4EC0 end:0x004A4F20 align:16
+
+crtlib/libcmt/lseek.obj:
+	.text       start:0x004A4F20 end:0x004A5020 align:16
+
+crtlib/libcmt/open.obj:
+	.text       start:0x004A5020 end:0x004A53C0 align:16
+
+crtlib/libcmt/isatty.obj:
+	.text       start:0x004A53C0 end:0x004A53F0 align:16
+
+crtlib/libcmt/wctomb.obj:
+	.text       start:0x004A53F0 end:0x004A54E0 align:16
+
+crtlib/libcmt/ulldiv.obj:
+	.text       start:0x004A54E0 end:0x004A5550 align:16
+
+crtlib/libcmt/ullrem.obj:
+	.text       start:0x004A5550 end:0x004A55D0 align:16
+
+crtlib/libcmt/87except.obj:
+	.text       start:0x004A55D0 end:0x004A56F0 align:16
+
+crtlib/libcmt/ieee87.obj:
+	.text       start:0x004A56F0 end:0x004A5880 align:16
+
+crtlib/libcmt/intrncvt.obj:
+	.text       start:0x004A5880 end:0x004A5DA0 align:16
+
+crtlib/libcmt/_fptostr.obj:
+	.text       start:0x004A5DA0 end:0x004A5E40 align:16
+
+crtlib/libcmt/cfout.obj:
+	.text       start:0x004A5E40 end:0x004A5F90 align:16
+
+crtlib/libcmt/crt0fp.obj:
+	.text       start:0x004A5F90 end:0x004A5FA0 align:16
+
+crtlib/libcmt/mbtowc.obj:
+	.text       start:0x004A5FA0 end:0x004A6120 align:16
+
+crtlib/libcmt/_ctype.obj:
+	.text       start:0x004A6120 end:0x004A6150 align:16
+
+crtlib/libcmt/llmul.obj:
+	.text       start:0x004A6150 end:0x004A6190 align:16
+
+crtlib/libcmt/llshl.obj:
+	.text       start:0x004A6190 end:0x004A61B0 align:16
+
+crtlib/libcmt/ungetc.obj:
+	.text       start:0x004A61B0 end:0x004A6240 align:16
+
+crtlib/libcmt/winsig.obj:
+	.text       start:0x004A6240 end:0x004A6490 align:16
+
+crtlib/libcmt/closeall.obj:
+	.text       start:0x004A6490 end:0x004A6530 align:16
+
+crtlib/libcmt/inithelp.obj:
+	.text       start:0x004A6530 end:0x004A66E0 align:16
+
+crtlib/libcmt/strnicmp.obj:
+	.text       start:0x004A66E0 end:0x004A67F0 align:16
+
+crtlib/libcmt/chsize.obj:
+	.text       start:0x004A67F0 end:0x004A6940 align:16
+
+crtlib/libcmt/fpexcept.obj:
+	.text       start:0x004A6940 end:0x004A6FE0 align:16
+
+crtlib/libcmt/fpctrl.obj:
+	.text       start:0x004A6FE0 end:0x004A70A0 align:16
+	.data       start:0x004E8B00 end:0x004E8B1C
+
+crtlib/libcmt/mantold.obj:
+	.text       start:0x004A70A0 end:0x004A72A0 align:16
+
+crtlib/libcmt/strgtold.obj:
+	.text       start:0x004A72A0 end:0x004A7A30 align:16
+
+crtlib/libcmt/x10fout.obj:
+	.text       start:0x004A7A30 end:0x004A7DC0 align:16
+
+crtlib/libcmt/aw_loc.obj:
+	.text       start:0x004A7DC0 end:0x004A7EF0 align:16
+
+asm/004A7EF0.s:
+	.text       start:0x004A7EF0 end:0x004A8030 align:16
+
+crtlib/libcmt/setmode.obj:
+	.text       start:0x004A8030 end:0x004A80A0 align:16
+
+crtlib/libcmt/util.obj:
+	.text       start:0x004A80A0 end:0x004A80E0 align:16
+	.data       start:0x004E8BD8 end:0x004E8C00
+
+asm/004A80E0.s:
+	.text       start:0x004A80E0 end:0x004A84B0 align:16
+
+crtlib/libcmt/tenpow.obj:
+	.text       start:0x004A84B0 end:0x004A8540 align:16
+
+asm/004A8540.s:
+	.text       start:0x004A8540 end:0x004A8716 align:16
+
+crtlib/libcmt/constpow.obj:
+	.data       start:0x004E8C70 end:0x004E8F2C

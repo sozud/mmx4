@@ -496,6 +496,52 @@ jobs:
           name: demo_report
           path: build/demo/report.json
 
+  build-win32:
+    name: Build Windows (MMX4.exe)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    environment:
+      name: ${{ github.event_name == 'pull_request_target' && 'private-ci' || 'ci' }}
+    steps:
+      - name: Install requirements
+        run: sudo apt-get update && sudo apt-get install ninja-build
+      - name: Clone main repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          allow-unsafe-pr-checkout: true
+      - name: Get dependencies
+        uses: actions/checkout@v7
+        with:
+          repository: sozud/mmx4-deps
+          ref: main
+          token: ${{ secrets.MMX4_DEPS_TOKEN }}
+          path: 'disks/dependencies'
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: exe/MMX4.exe
+      - name: Setting up dependencies
+        run: |
+          mkdir -p disks/Mega_Man_X4
+          cp disks/dependencies/exe/MMX4.exe disks/Mega_Man_X4/
+      - name: Get tools
+        run: sh tools/x86/get_tools.sh
+      - name: Build and check the SHA-1
+        run: |
+          python3 tools/x86/configure.py
+          ninja -f build/x86/build.ninja
+      - name: Generate progress report
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: ninja -f build/x86/build.ninja build/x86/report.json
+      - name: Upload progress report
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: win32_report
+          path: build/x86/report.json
+
   publish-info:
     name: Publish reports to mmx4-info
     needs: [build-linux, oracle-scene-suite, build-and-test]
