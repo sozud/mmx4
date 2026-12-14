@@ -639,6 +639,18 @@ void func_80036F50(struct PlayerObj* player)
     if (player->input_locked != 0 || player->is_clone != 0 || player->special_shot_count != 0 || player->ride_state != 0 || player->nova_strike_active != 0 || engine_obj.gameplay_locked != 0)
         return;
     input = player->pressed_input;
+#ifdef MMX4_PC
+    if (input >> PC_WEAPON_KEY_SHIFT) {
+        weapon = (input >> PC_WEAPON_KEY_SHIFT) - 1;
+        if (player->weapon != weapon && (weapon == 0 || (player_weapon_bits[weapon] & (u8)player->boss_flags))) {
+            player->weapon = weapon;
+            player_reset_charge(player);
+            func_8001540C(0, PLAYER_WEAPON_SELECT_SOUND, 0);
+            player->stock_charge = 0;
+        }
+        return;
+    }
+#endif
     pressed = input & 0x600;
     if (((player->input.buttons.held & 0x600) == 0x600) || (pressed == 0x600)) {
         if (player->weapon != 0) {

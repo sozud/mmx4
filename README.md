@@ -89,6 +89,18 @@ Use `-DMMX4_PC_VERSION=jp` for the Japanese version. The port reads the game dat
 build-linux/mmx4_pc --cue path/to/game.cue
 ```
 
+| Key | Button |
+|-----|--------|
+| Arrows | D-pad |
+| Z, X, C, V | Square, Cross, Circle, Triangle |
+| Q, R | L1, R1 (previous and next weapon by default) |
+| W, E | L2, R2 |
+| Enter, Backspace | Start, Select |
+| 1-8 | Lightning Web, Frost Tower, Soul Body, Rising Fire, Ground Hunter, Aiming Laser, Double Cyclone, Twin Slasher |
+| 0 | X-Buster |
+
+A gamepad works too.
+
 ## Building for Saturn
 
 The Saturn build uses GCC (`sh-elf-gcc`) instead of Hitachi's SHC compiler. We don't have the exact SHC version the original was built with, so it doesn't match byte for byte.
