@@ -19,6 +19,9 @@ void _SsContRpn1(s16, s16, u8);
 
 void mmx4_pc_input_update(u8* pad_buffer);
 u16 mmx4_pc_player_poke_input(void);
+// Weapon key pressed this frame: (weapon + 1) << PC_WEAPON_KEY_SHIFT, in bits of pressed_input no button uses.
+#define PC_WEAPON_KEY_SHIFT 12
+extern u16 mmx4_pc_weapon_key;
 extern int mmx4_pc_hide_background;
 unsigned long mmx4_pc_frame_number(void);
 int mmx4_pc_write_state_screenshot(unsigned long transition,

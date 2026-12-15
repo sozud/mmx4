@@ -441,6 +441,16 @@ static void pw_prev_wrap(void) { SWAP(0, 0x80, 0x400, 0, 0); }
 static void pw_prev_skip(void) { SWAP(3, 1, 0x400, 0, 0); }
 static void pw_prev_buster(void) { SWAP(1, 0, 0x400, 0, 0); }
 static void pw_same(void) { SWAP(0, 0, 0x200, 0, 0); }
+#ifdef MMX4_PC
+#define WEAPON_KEY(weapon) (((weapon) + 1) << PC_WEAPON_KEY_SHIFT)
+static void pw_key_owned(void)
+{
+    SWAP(0, 0x80, WEAPON_KEY(8), 0, pl.stock_charge = 2);
+}
+static void pw_key_missing(void) { SWAP(1, 1, WEAPON_KEY(8), 0, 0); }
+static void pw_key_same(void) { SWAP(3, 0xFF, WEAPON_KEY(3), 0, pl.stock_charge = 2); }
+static void pw_key_buster(void) { SWAP(3, 0xFF, WEAPON_KEY(0), 0, 0); }
+#endif
 static void pw_update_equip(void)
 {
     weapon_saved_rows = D_80141F50[1];
@@ -483,8 +493,14 @@ static void (*const player_weapon_switch_cases[])(void) = {
     pw_same,
     pw_update_clone,
     pw_update_equip,
+#ifdef MMX4_PC
+    pw_key_owned,
+    pw_key_missing,
+    pw_key_same,
+    pw_key_buster,
+#endif
 };
-static const u32 player_weapon_switch_expected[] = { 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 2u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 3u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u };
+static const u32 player_weapon_switch_expected[] = { 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 2u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 3u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0x203u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u };
 
 static u32 test_player_weapon_switch(u32 row)
 {

@@ -34,6 +34,7 @@ struct PendingCapture {
 static struct PendingCapture pending_capture;
 static int have_pending_capture;
 static int initialized;
+u16 mmx4_pc_weapon_key;
 static FILE* replay_file;
 static u8 replay_stage;
 static u8 replay_substage;
@@ -330,6 +331,14 @@ static u16 button_mask(const char* name)
         return PADRleft;
     if (!strcmp(name, "triangle"))
         return PADRup;
+    if (!strcmp(name, "l1"))
+        return PADL1;
+    if (!strcmp(name, "l2"))
+        return PADL2;
+    if (!strcmp(name, "r1"))
+        return PADR1;
+    if (!strcmp(name, "r2"))
+        return PADR2;
     return 0;
 }
 
@@ -440,7 +449,95 @@ static u16 keyboard_input(void)
         buttons |= PADRleft;
     if (keys[SDL_SCANCODE_V])
         buttons |= PADRup;
+    if (keys[SDL_SCANCODE_Q])
+        buttons |= PADL1;
+    if (keys[SDL_SCANCODE_W])
+        buttons |= PADL2;
+    if (keys[SDL_SCANCODE_E])
+        buttons |= PADR2;
+    if (keys[SDL_SCANCODE_R])
+        buttons |= PADR1;
     return buttons;
+}
+
+static u16 gamepad_input(void)
+{
+    static const struct {
+        SDL_GamepadButton button;
+        u16 mask;
+    } map[] = {
+        { SDL_GAMEPAD_BUTTON_START, PADstart },
+        { SDL_GAMEPAD_BUTTON_BACK, PADselect },
+        { SDL_GAMEPAD_BUTTON_DPAD_UP, PADLup },
+        { SDL_GAMEPAD_BUTTON_DPAD_DOWN, PADLdown },
+        { SDL_GAMEPAD_BUTTON_DPAD_LEFT, PADLleft },
+        { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, PADLright },
+        { SDL_GAMEPAD_BUTTON_SOUTH, PADRdown },
+        { SDL_GAMEPAD_BUTTON_EAST, PADRright },
+        { SDL_GAMEPAD_BUTTON_WEST, PADRleft },
+        { SDL_GAMEPAD_BUTTON_NORTH, PADRup },
+        { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, PADL1 },
+        { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, PADR1 },
+    };
+    // Psy-Z opens the gamepads; use the first one.
+    SDL_JoystickID* ids = SDL_GetGamepads(NULL);
+    SDL_Gamepad* gamepad = NULL;
+    u16 buttons = 0;
+    size_t i;
+
+    if (ids == NULL)
+        return 0;
+    for (i = 0; ids[i] != 0 && gamepad == NULL; i++)
+        gamepad = SDL_GetGamepadFromID(ids[i]);
+    SDL_free(ids);
+    if (gamepad == NULL)
+        return 0;
+    for (i = 0; i < COUNT(map); i++) {
+        if (SDL_GetGamepadButton(gamepad, map[i].button))
+            buttons |= map[i].mask;
+    }
+    if (SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 8000)
+        buttons |= PADL2;
+    if (SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 8000)
+        buttons |= PADR2;
+    return buttons;
+}
+
+// 1-8 select a weapon, 0 the X-Buster.
+static u16 weapon_key_input(void)
+{
+    static const SDL_Scancode weapon_keys[] = {
+        SDL_SCANCODE_0,
+        SDL_SCANCODE_1,
+        SDL_SCANCODE_2,
+        SDL_SCANCODE_3,
+        SDL_SCANCODE_4,
+        SDL_SCANCODE_5,
+        SDL_SCANCODE_6,
+        SDL_SCANCODE_7,
+        SDL_SCANCODE_8,
+    };
+    static u16 held;
+    const bool* keys = SDL_GetKeyboardState(NULL);
+    u16 previous = held;
+    u16 i;
+
+    held = 0;
+#ifdef MMX4_PC_EDITOR
+    if (mmx4_pc_editor_mask_keyboard())
+        return 0;
+#endif
+    if (keys == NULL)
+        return 0;
+    for (i = 0; i < COUNT(weapon_keys); i++) {
+        if (keys[weapon_keys[i]])
+            held |= 1 << i;
+    }
+    for (i = 0; i < COUNT(weapon_keys); i++) {
+        if (held & ~previous & (1 << i))
+            return (i + 1) << PC_WEAPON_KEY_SHIFT;
+    }
+    return 0;
 }
 
 void mmx4_pc_input_update(u8* pad_buffer)
@@ -459,10 +556,13 @@ void mmx4_pc_input_update(u8* pad_buffer)
     }
     if (max_frames != 0 && frame_number >= max_frames)
         exit(EXIT_SUCCESS);
-    if (mmx4_pc_replay_active())
+    mmx4_pc_weapon_key = 0;
+    if (mmx4_pc_replay_active()) {
         buttons = replay_input();
-    else
-        buttons = scripted_input() | oracle_input() | keyboard_input() | mmx4_pc_player_poke_input();
+    } else {
+        buttons = scripted_input() | oracle_input() | keyboard_input() | gamepad_input() | mmx4_pc_player_poke_input();
+        mmx4_pc_weapon_key = weapon_key_input();
+    }
     pad_buffer[0] = 0;
     pad_buffer[1] = 0x41;
     pad_buffer[2] = (u8)(~buttons >> 8);

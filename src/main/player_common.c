@@ -1045,11 +1045,17 @@ void player_read_input(void)
     player->input.buttons.held = player_map_buttons(PLAYER_PAD_HELD);
     player->input.buttons.previous = player_map_buttons(PLAYER_PAD_PREVIOUS);
     player->pressed_input = player_map_buttons(PLAYER_PAD_PRESSED);
+#ifdef MMX4_PC
+    player->pressed_input |= mmx4_pc_weapon_key;
+#endif
 #else
     if (g_Player.controlling_clone == 0) {
         g_Player.input.buttons.held = player_map_buttons(PLAYER_PAD_HELD);
         g_Player.input.buttons.previous = player_map_buttons(PLAYER_PAD_PREVIOUS);
         g_Player.pressed_input = player_map_buttons(PLAYER_PAD_PRESSED);
+#ifdef MMX4_PC
+        g_Player.pressed_input |= mmx4_pc_weapon_key;
+#endif
         return;
     }
     g_Player.input.buttons.held = 0;
