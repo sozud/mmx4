@@ -21,4 +21,14 @@ void demo_start_dialogue(arg_u16 message, arg_u8 portrait);
 #endif
 void func_80022730(struct AbcObj*);
 
+#ifdef MMX4_PC
+// --skip-dialogue: Start finishes the current page, then closes the
+// whole conversation as if it were the last page.
+extern int mmx4_pc_skip_dialogue;
+extern int mmx4_pc_dialogue_skip_pending;
+#define DIALOGUE_SKIP_PENDING mmx4_pc_dialogue_skip_pending
+#else
+#define DIALOGUE_SKIP_PENDING 0
+#endif
+
 #endif

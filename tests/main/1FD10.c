@@ -2,6 +2,7 @@
 #include "support/platform_fixture.h"
 #ifndef VERSION_DEMO
 #include "main/1FD10.h"
+#include "main/128C4.h"
 #include "main/55C4.h"
 #include "main/2824.h"
 #include "main/1AC84.h"
@@ -720,8 +721,44 @@ static u32 test_intro_restore(u32 row)
     return 1;
 }
 #define INTRO_RESTORE_CASE_COUNT 32
+
+// --skip-dialogue: skipping boss 2's introduction spawns panels 3..7 and
+// finishes the sequence; row 1 has no free quad slots.
+static u32 test_boss_intro_skip(u32 row)
+{
+    struct EngineObj obj;
+    u32 i, spawned = 0;
+
+    memset(&obj, 0, sizeof(obj));
+    memset(misc_objects, 0, sizeof(misc_objects));
+    memset(g_QuadObjects, 0, sizeof(g_QuadObjects));
+    if (row == 1) {
+        for (i = 0; i < COUNT(g_QuadObjects); i++)
+            g_QuadObjects[i].active = 1;
+    }
+    obj.unk1 = 0xA;
+    obj.unk2 = 4;
+    obj.unk3 = 2;
+    abc_object.unkC = 0;
+    mmx4_pc_dialogue_skip_pending = 1;
+    func_8002F5E8(&obj);
+    assert(mmx4_pc_dialogue_skip_pending == 0);
+    assert(obj.unk1 == 4 && obj.unk2 == 0 && obj.unk3 == 0 && obj.unk5F == 3);
+    for (i = 0; i < COUNT(g_QuadObjects); i++) {
+        if (row == 0 && g_QuadObjects[i].active != 0) {
+            assert(g_QuadObjects[i].active == (s8)-0x7F && g_QuadObjects[i].id == 1);
+            assert(g_QuadObjects[i].unk2 == 3 + spawned);
+            spawned++;
+        }
+    }
+    assert(spawned == (row == 0 ? 5 : 0));
+    memset(g_QuadObjects, 0, sizeof(g_QuadObjects));
+    return spawned;
+}
+#define BOSS_INTRO_SKIP_CASE_COUNT 2
 #else
 #define INTRO_RESTORE_CASE_COUNT 0
+#define BOSS_INTRO_SKIP_CASE_COUNT 0
 #endif
 
 const struct CTestGroup c_test_groups[] = {
@@ -740,12 +777,13 @@ const struct CTestGroup c_test_groups[] = {
 #endif
 #ifdef MMX4_PC
     { "intro_restore", 0, 0, INTRO_RESTORE_CASE_COUNT, test_intro_restore },
+    { "boss_intro_skip", 0, 0, BOSS_INTRO_SKIP_CASE_COUNT, test_boss_intro_skip },
 #endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
 const u32 c_test_count = COUNT(engine_transition_two_misc_pool_cases_expected) + 1 + 3 + 3 + 14 + 9 + 4 + 6 + 3 + 4 + INTRO_MUSIC_CASES
 #ifdef MMX4_PC
-    + INTRO_RESTORE_CASE_COUNT
+    + INTRO_RESTORE_CASE_COUNT + BOSS_INTRO_SKIP_CASE_COUNT
 #endif
     ;
 #else

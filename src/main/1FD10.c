@@ -79,11 +79,37 @@ void func_8002F584(struct EngineObj* arg0)
 }
 
 #ifndef VERSION_DEMO
+#ifdef MMX4_PC
+// --skip-dialogue: a skipped boss introduction ends the whole sequence. The
+// remaining panels fly in staggered, as on later visits to stage select.
+static void skip_boss_introductions(struct EngineObj* arg0)
+{
+    struct QuadObj* quad;
+
+    if (!mmx4_pc_dialogue_skip_pending)
+        return;
+    mmx4_pc_dialogue_skip_pending = 0;
+    while (arg0->unk3 < 7) {
+        arg0->unk3++;
+        quad = find_free_quad_obj();
+        if (quad != NULL) {
+            quad->active = -0x7F;
+            quad->id = 1;
+            quad->unk2 = arg0->unk3;
+        }
+    }
+}
+#define SKIP_BOSS_INTRODUCTIONS(engine) skip_boss_introductions(engine)
+#else
+#define SKIP_BOSS_INTRODUCTIONS(engine)
+#endif
+
 void func_8002F5E8(struct EngineObj* arg0)
 {
     struct BaseObj* obj;
 
     if (abc_object.unkC == 0) {
+        SKIP_BOSS_INTRODUCTIONS(arg0);
         if (++arg0->unk3 < 8) {
             arg0->unk2 = 1;
             return;

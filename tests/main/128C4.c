@@ -418,7 +418,44 @@ static u32 test_dialogue_window(u32 row)
 #else
 #define WINDOW_CASES COUNT(new_dialogues)
 #endif
-#define DIALOGUE_CASES (WINDOW_CASES + COUNT(dialogue_portraits_cases) + COUNT(talk_cases) + COUNT(dialogue_interrupt_pool_full_cases_expected))
+#ifdef MMX4_PC
+// --skip-dialogue: Start ends the conversation at the next page wait.
+static const struct {
+    u8 enabled, step, state, pending;
+    u16 pressed;
+    u8 expected_step, expected_state, expected_pending;
+} dialogue_skip_rows[] = {
+    { 1, 0, 0, 0, PADstart, 0, 0, 0 }, // no dialogue yet
+    { 1, 0, 0x80, 0, PADstart, 0, 0x80, 1 }, // Start while the window opens
+    { 1, 2, 1, 0, PADstart, 2, 1, 1 }, // Start while printing
+    { 1, 3, 0xFF, 0, PADstart, 4, 0x80, 1 }, // Start at a page wait
+    { 0, 3, 0xFF, 0, PADstart, 3, 0xFF, 0 }, // option off
+    { 1, 4, 0x80, 0, PADstart, 4, 0x80, 0 }, // already closing
+    { 1, 3, 0xFF, 0, 0, 3, 0xFF, 0 }, // no Start
+};
+
+static u32 test_dialogue_skip(u32 row)
+{
+    talk_reset(dialogue_skip_rows[row].step, 3, 0);
+    abc_object.unkC = dialogue_skip_rows[row].state;
+    abc_object.unkF = 1;
+    TEST_PAD_PRESSED = dialogue_skip_rows[row].pressed;
+    mmx4_pc_skip_dialogue = dialogue_skip_rows[row].enabled;
+    mmx4_pc_dialogue_skip_pending = dialogue_skip_rows[row].pending;
+    func_80022730(&abc_object);
+    mmx4_pc_skip_dialogue = 0;
+    assert(abc_object.unkD == dialogue_skip_rows[row].expected_step);
+    assert(abc_object.unkC == dialogue_skip_rows[row].expected_state);
+    assert(mmx4_pc_dialogue_skip_pending == dialogue_skip_rows[row].expected_pending);
+    assert(abc_object.unkF == (dialogue_skip_rows[row].expected_pending ? 0 : 1));
+    mmx4_pc_dialogue_skip_pending = 0;
+    return abc_object.unkD;
+}
+#define DIALOGUE_SKIP_CASES COUNT(dialogue_skip_rows)
+#else
+#define DIALOGUE_SKIP_CASES 0
+#endif
+#define DIALOGUE_CASES (WINDOW_CASES + COUNT(dialogue_portraits_cases) + COUNT(talk_cases) + COUNT(dialogue_interrupt_pool_full_cases_expected) + DIALOGUE_SKIP_CASES)
 #else
 static u32 demo_talk_countdown(u32 row)
 {
@@ -739,6 +776,9 @@ const struct CTestGroup c_test_groups[] = {
     { "dialogue_portraits", 0, 0, COUNT(dialogue_portraits_cases), test_dialogue_portraits },
     { "dialogue_states", 0, 0, COUNT(talk_cases), test_dialogue_states },
     { "dialogue_interrupt_pool_full", NULL, dialogue_interrupt_pool_full_cases_expected, COUNT(dialogue_interrupt_pool_full_cases_expected), dialogue_interrupt_pool_full_cases_row },
+#ifdef MMX4_PC
+    { "dialogue_skip", NULL, NULL, COUNT(dialogue_skip_rows), test_dialogue_skip },
+#endif
 #endif
     { "replay_snapshot", NULL, NULL, 9, snapshot },
     { "replay_append", NULL, NULL, 90, append },
