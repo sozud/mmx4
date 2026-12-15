@@ -996,7 +996,28 @@ static u32 test_weapon_arrange_open(u32 row)
     mmx4_pc_weapon_order_reset();
     return obj.unk14;
 }
-#define WEAPON_ARRANGE_CASES (COUNT(weapon_arrange_rows) + 1)
+
+// --always-exit: Exit opens on an unbeaten boss stage, not on the space port.
+static const u8 always_exit_stages[] = { 3, 9 };
+static u32 test_always_exit(u32 row)
+{
+    struct BarObj obj;
+
+    memset(&obj, 0, sizeof(obj));
+    memset(&g_Player, 0, sizeof(g_Player));
+    memset(&engine_obj, 0, sizeof(engine_obj));
+    memset(&main_bss_state, 0, sizeof(main_bss_state));
+    engine_obj.stage = always_exit_stages[row];
+    engine_obj.checkpoint = 1;
+    g_Player.bg_offset = -1;
+    TEST_VRAM_IMAGE = (u8*)image;
+    mmx4_pc_always_exit = 1;
+    func_8002FD70(&obj);
+    mmx4_pc_always_exit = 0;
+    assert(obj.options.fields.unk23 == (row == 0));
+    return obj.options.fields.unk23;
+}
+#define WEAPON_ARRANGE_CASES (COUNT(weapon_arrange_rows) + 1 + COUNT(always_exit_stages))
 #else
 #define WEAPON_ARRANGE_CASES 0
 #endif
@@ -1744,6 +1765,7 @@ const struct CTestGroup c_test_groups[] = {
 #ifdef MMX4_PC
     { "weapon_arrange", NULL, NULL, COUNT(weapon_arrange_rows), test_weapon_arrange },
     { "weapon_arrange_open", NULL, NULL, 1, test_weapon_arrange_open },
+    { "always_exit", NULL, NULL, COUNT(always_exit_stages), test_always_exit },
 #endif
     { "func_800304E4", 0, 0, 6, test_func_800304E4 },
     { "func_80030A2C", 0, 0, 8, test_func_80030A2C },

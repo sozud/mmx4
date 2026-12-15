@@ -14,6 +14,7 @@ int mmx4_pc_skip_dialogue;
 int mmx4_pc_dialogue_skip_pending;
 int mmx4_pc_movies;
 int mmx4_pc_no_music;
+int mmx4_pc_always_exit;
 extern u8 D_80137DD8;
 extern u8* D_80137DE0;
 extern s32 D_80137DE4;

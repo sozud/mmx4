@@ -261,7 +261,9 @@ void func_8002FD70(struct BarObj* self)
         self->options.fields.unk22 = 0;
     }
     if (engine_obj.stage != 0) {
-        if ((((u8)engine_obj.palette_flags) >> (engine_obj.stage - 1)) & 1) {
+        // ALWAYS_EXIT (PC --always-exit) opens Exit on the eight boss stages
+        // before their bosses are beaten.
+        if ((ALWAYS_EXIT && engine_obj.stage <= 8) || ((((u8)engine_obj.palette_flags) >> (engine_obj.stage - 1)) & 1)) {
             self->options.fields.unk23 = 1;
         } else {
             self->options.fields.unk23 = 0;
