@@ -77,6 +77,21 @@ void saturn_debug_putchar(u8 character);
 #define PAUSE_SAVED_WEAPON D_8013B818
 #endif
 
+// Pause slots 2..9 hold X's weapons 1..8; the PC port lets the player reorder them.
+#ifdef MMX4_PC
+#define PAUSE_SLOT_BOSS_BIT(slot) (mmx4_pc_weapon_in_slot(slot) - 1)
+#define PAUSE_SLOT_WEAPON(slot) mmx4_pc_weapon_in_slot(slot)
+#define PAUSE_WEAPON_SLOT(weapon) mmx4_pc_weapon_slot(weapon)
+#define PAUSE_ARRANGE_RESET() (mmx4_pc_weapon_mark = 0)
+#define PAUSE_ARRANGE_PRESSED(cursor) ((PAUSE_PRESSED & PADRleft) && mmx4_pc_weapon_arrange_press(cursor))
+#else
+#define PAUSE_SLOT_BOSS_BIT(slot) ((slot)-2)
+#define PAUSE_SLOT_WEAPON(slot) ((slot)-1)
+#define PAUSE_WEAPON_SLOT(weapon) ((weapon) + 1)
+#define PAUSE_ARRANGE_RESET()
+#define PAUSE_ARRANGE_PRESSED(cursor) 0
+#endif
+
 // D_800F48D4
 extern void (*D_800F48D4[])(struct BarObj*);
 void func_8002FCEC(struct BarObj*);
@@ -197,6 +212,7 @@ void func_8002FD70(struct BarObj* self)
         return;
     }
     PAUSE_ENTER();
+    PAUSE_ARRANGE_RESET();
     PAUSE_FADE_IN();
     self->unk5 = 2;
     self->unk14 = 0;
@@ -208,7 +224,7 @@ void func_8002FD70(struct BarObj* self)
             self->options.fields.player[1] = 0;
         }
         for (i = 2; i < 10; i++) {
-            if (((u8)g_Player.boss_flags >> (i - 2)) & 1) {
+            if (((u8)g_Player.boss_flags >> PAUSE_SLOT_BOSS_BIT(i)) & 1) {
                 self->options.items[i] = 1;
             } else {
                 self->options.items[i] = 0;
@@ -271,7 +287,7 @@ void func_8002FD70(struct BarObj* self)
         self->unk2 = 0;
         weapon = g_Player.weapon;
         if (weapon != 0) {
-            self->unk14 = weapon + 1;
+            self->unk14 = PAUSE_WEAPON_SLOT(weapon);
         }
     }
     if (engine_obj.collected_upgrades & 0x8000) {
@@ -461,6 +477,10 @@ void func_800301BC(struct BarObj* arg0)
 
     var_a1 = 0;
     initial_unk14 = arg0->unk14;
+    if (PAUSE_ARRANGE_PRESSED(arg0->unk14)) {
+        func_8001540C(0, PAUSE_SOUND_CONFIRM, 0);
+        return;
+    }
     switch (PAUSE_PRESSED) {
     case PAUSE_PAD_START:
         arg0->state = 2;
@@ -474,7 +494,7 @@ void func_800301BC(struct BarObj* arg0)
             if (arg0->unk14 < 2) {
                 g_Player.weapon = 0;
             } else {
-                g_Player.weapon = arg0->unk14 - 1;
+                g_Player.weapon = PAUSE_SLOT_WEAPON(arg0->unk14);
             }
         }
         func_8001540C(0, PAUSE_SOUND_CONFIRM, 0);

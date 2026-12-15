@@ -1115,6 +1115,16 @@ static struct HudLayoutData pause_menu_layout(u8 index)
     struct HudLayoutData layout;
     const u8* tail = (const u8*)&g_BootTransitionDataRegion;
 
+    // Weapon names and icons (2 entries per slot) take the art of the weapon
+    // arranged into the slot but keep the slot's position.
+    if (index >= 4 && index < 0x14 && engine_obj.cur_character == CHARACTER_X) {
+        u8 slot = index / 2;
+        layout = D_800F1AD8[mmx4_pc_weapon_in_slot(slot) * 2 + 2 + (index & 1)];
+        layout.x = D_800F1AD8[index].x;
+        layout.y = D_800F1AD8[index].y;
+        layout.character = slot;
+        return layout;
+    }
     if (index < COUNT(D_800F1AD8))
         return D_800F1AD8[index];
     layout.x = D_800F1C08[0];
@@ -1165,7 +1175,7 @@ void func_800175AC(u8 index)
         clut = pause_menu_clut((main_bss_state.frame_counter & 0x10) ? layout->alternate_clut : layout->clut);
     } else if (engine_obj.cur_character == CHARACTER_X) {
         clut = pause_menu_clut(layout->clut);
-        if (g_Player.weapon + 1 == layout->character || (g_Player.weapon == 0 && layout->character == 0))
+        if ((g_Player.weapon != 0 && mmx4_pc_weapon_slot(g_Player.weapon) == layout->character) || (g_Player.weapon == 0 && layout->character == 0))
             clut = pause_menu_clut(layout->alternate_clut);
     } else {
         clut = pause_menu_clut(index < 0x21 ? layout->alternate_clut : layout->clut);

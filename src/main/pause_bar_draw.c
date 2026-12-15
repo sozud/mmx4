@@ -110,6 +110,13 @@ extern void (*D_800F1640[3])(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
+// Pause slot of the weapon won from a stage boss; the PC port can rearrange slots.
+#ifdef MMX4_PC
+#define PAUSE_STAGE_WEAPON_SLOT(stage) mmx4_pc_weapon_slot(stage)
+#else
+#define PAUSE_STAGE_WEAPON_SLOT(stage) ((stage) + 1)
+#endif
+
 #ifndef MMX4_SATURN
 #endif
 
@@ -215,7 +222,7 @@ void func_80017340(void)
     func_800175AC(0x20);
     if (engine_obj.stage >= 1 && engine_obj.stage <= 8) {
         if (engine_obj.cur_character == CHARACTER_X) {
-            if (bar_object.options.items[engine_obj.stage + 1] != 0) {
+            if (bar_object.options.items[PAUSE_STAGE_WEAPON_SLOT(engine_obj.stage)] != 0) {
                 func_800175AC(0x21);
             }
         } else if (bar_object.options.items[D_800F1C10[engine_obj.stage - 1]] != 0) {
@@ -448,6 +455,44 @@ void func_8002EA00_demo(void)
     }
 }
 #elif defined(MMX4_PC) || defined(MMX4_SATURN)
+#ifdef MMX4_PC
+static void pause_draw_mark_edge(s16 x0, s16 y0, s16 x1, s16 y1)
+{
+    POLY_F4* poly = SP_PRIM_CURSOR;
+    DR_TPAGE* page = SP_DRAW_MODE_CURSOR;
+    u32 buffer = SP_DRAW_BUFFER;
+
+    setPolyF4(poly);
+    setXY4(poly, x0, y0, x1, y0, x0, y1, x1, y1);
+    setRGB0(poly, 0xF8, 0xD8, 0x20);
+    setlen(page, 1);
+    page->code[0] = 0xE1000000;
+    setaddr(D_8013BC40[buffer][0][5], page);
+    setaddr(page, poly);
+    D_8013BC40[buffer][0][5] = (P_TAG*)poly;
+    SP_DRAW_MODE_CURSOR = page + 1;
+    SP_PRIM_CURSOR = (POLY_FT4*)poly + 1;
+}
+
+// Weapon arrange: outline the weapon marked with Square.
+static void pause_draw_weapon_mark(void)
+{
+    s8 slot = mmx4_pc_weapon_mark;
+    s16 left, right, top, bottom;
+
+    if (slot < 2 || slot > 9)
+        return;
+    left = D_800F1AD8[slot * 2 + 1].x - 16;
+    right = D_800F1C18[slot].x1 + 4;
+    top = D_800F1AD8[slot * 2 + 1].y - 11;
+    bottom = D_800F1AD8[slot * 2 + 1].y + 11;
+    pause_draw_mark_edge(left, top, right, top + 2);
+    pause_draw_mark_edge(left, bottom - 2, right, bottom);
+    pause_draw_mark_edge(left, top, left + 2, bottom);
+    pause_draw_mark_edge(right - 2, top, right, bottom);
+}
+#endif
+
 static const s16* pause_bar_geometry(u32 index)
 {
     return index < 13 ? &D_800F1C18[index].x0 : (const s16*)D_800F1D04;
@@ -481,7 +526,12 @@ void func_800179BC(void)
         poly->y3 = row[7];
         if (i < 10) {
             if (i >= 2 || (i == 0) != (engine_obj.cur_character == CHARACTER_X)) {
+#ifdef MMX4_PC
+                amount = g_Player.weapon_energy[i < 2 ? 0 : engine_obj.cur_character == CHARACTER_X ? mmx4_pc_weapon_in_slot(i)
+                                                                                                    : i - 1];
+#else
                 amount = g_Player.weapon_energy[i < 2 ? 0 : i - 1];
+#endif
                 if (amount != 0) {
                     poly->x1 = row[0] + amount * 2 - 1;
                     poly->x3 = row[4] + amount * 2 - 1;
@@ -519,6 +569,9 @@ void func_800179BC(void)
         SP_DRAW_MODE_CURSOR = page + 1;
         SP_PRIM_CURSOR = (POLY_FT4*)poly + 1;
     }
+#ifdef MMX4_PC
+    pause_draw_weapon_mark();
+#endif
 }
 #elif defined(VERSION_EU)
 INCLUDE_ASM("main/nonmatchings/pause_bar_draw", func_800179BC);

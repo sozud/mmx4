@@ -22,6 +22,14 @@ u16 mmx4_pc_player_poke_input(void);
 // Weapon key pressed this frame: (weapon + 1) << PC_WEAPON_KEY_SHIFT, in bits of pressed_input no button uses.
 #define PC_WEAPON_KEY_SHIFT 12
 extern u16 mmx4_pc_weapon_key;
+// Weapon arrange (src/pc/weapon_order.c): pause slots 2..9 hold weapons 1..8.
+extern u8 mmx4_pc_weapon_slots[8];
+extern s8 mmx4_pc_weapon_mark;
+void mmx4_pc_weapon_order_reset(void);
+s32 mmx4_pc_weapon_in_slot(s32 slot);
+s32 mmx4_pc_weapon_slot(s32 weapon);
+s8 mmx4_pc_cycle_weapon(s8 weapon, u8 boss_flags, int forward);
+int mmx4_pc_weapon_arrange_press(s8 cursor);
 extern int mmx4_pc_hide_background;
 unsigned long mmx4_pc_frame_number(void);
 int mmx4_pc_write_state_screenshot(unsigned long transition,

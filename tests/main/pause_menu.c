@@ -920,6 +920,86 @@ static u32 test_func_800301BC(u32 row)
     observed_values[3] = (u32)obj.unk5;
     return c_test_observe(0, row, observed_values, c->expected, 4);
 }
+
+#ifdef MMX4_PC
+// Weapon arrange: Square marks a weapon slot, Square on another slot swaps
+// them; the order drives confirm and the cursor and slots on opening.
+static const struct {
+    s8 cursor, mark, character, replay;
+    u16 pressed;
+    s8 expected_mark, expected_weapon;
+    u8 expected_first, expected_fifth;
+} weapon_arrange_rows[] = {
+    { 2, 0, CHARACTER_X, 0, PADRleft, 2, 0, 1, 5 }, // mark
+    { 6, 2, CHARACTER_X, 0, PADRleft, 0, 0, 5, 1 }, // swap slots 2 and 6
+    { 1, 0, CHARACTER_X, 0, PADRleft, 0, 0, 1, 5 }, // the armor slot does not move
+    { 10, 0, CHARACTER_X, 0, PADRleft, 0, 0, 1, 5 }, // nor a tank
+    { 2, 0, CHARACTER_ZERO, 0, PADRleft, 0, 0, 1, 5 }, // Zero has no weapons
+    { 2, 0, CHARACTER_X, 1, PADRleft, 0, 0, 1, 5 }, // never during a replay
+    { 2, 0, CHARACTER_X, 0, PAD_CONFIRM, 0, 5, 5, 1 }, // confirm equips the slot's weapon
+};
+
+static u32 test_weapon_arrange(u32 row)
+{
+    struct BarObj obj;
+
+    memset(&obj, 0, sizeof(obj));
+    memset(&controller_input, 0, sizeof(controller_input));
+    memset(&g_Player, 0, sizeof(g_Player));
+    mmx4_pc_weapon_order_reset();
+    if (row == COUNT(weapon_arrange_rows) - 1) {
+        mmx4_pc_weapon_slots[0] = 5;
+        mmx4_pc_weapon_slots[4] = 1;
+    }
+    obj.unk14 = weapon_arrange_rows[row].cursor;
+    mmx4_pc_weapon_mark = weapon_arrange_rows[row].mark;
+    engine_obj.cur_character = weapon_arrange_rows[row].character;
+    mmx4_pc_replay_path = weapon_arrange_rows[row].replay ? "replay" : NULL;
+    controller_input.pressed = weapon_arrange_rows[row].pressed;
+    func_800301BC(&obj);
+    mmx4_pc_replay_path = NULL;
+    engine_obj.cur_character = CHARACTER_X;
+    assert(mmx4_pc_weapon_mark == weapon_arrange_rows[row].expected_mark);
+    assert(g_Player.weapon == weapon_arrange_rows[row].expected_weapon);
+    assert(mmx4_pc_weapon_slots[0] == weapon_arrange_rows[row].expected_first);
+    assert(mmx4_pc_weapon_slots[4] == weapon_arrange_rows[row].expected_fifth);
+    assert(obj.unk14 == weapon_arrange_rows[row].cursor);
+    mmx4_pc_weapon_order_reset();
+    return (u8)mmx4_pc_weapon_mark;
+}
+
+// Opening pause with Twin Slasher (8) arranged into the first slot.
+static u32 test_weapon_arrange_open(u32 row)
+{
+    struct BarObj obj;
+    u32 i;
+
+    (void)row;
+    memset(&obj, 0, sizeof(obj));
+    memset(&g_Player, 0, sizeof(g_Player));
+    memset(&engine_obj, 0, sizeof(engine_obj));
+    memset(&main_bss_state, 0, sizeof(main_bss_state));
+    engine_obj.stage = 3;
+    engine_obj.checkpoint = 1;
+    g_Player.bg_offset = -1;
+    g_Player.boss_flags = 0x80;
+    g_Player.weapon = 8;
+    mmx4_pc_weapon_slots[0] = 8;
+    mmx4_pc_weapon_slots[7] = 1;
+    mmx4_pc_weapon_mark = 5;
+    TEST_VRAM_IMAGE = (u8*)image;
+    func_8002FD70(&obj);
+    assert(mmx4_pc_weapon_mark == 0);
+    assert(obj.unk14 == 2);
+    for (i = 2; i < 10; i++)
+        assert(obj.options.items[i] == (i == 2));
+    mmx4_pc_weapon_order_reset();
+    return obj.unk14;
+}
+#define WEAPON_ARRANGE_CASES (COUNT(weapon_arrange_rows) + 1)
+#else
+#define WEAPON_ARRANGE_CASES 0
+#endif
 #undef controller_input
 
 struct func_800304E4_case {
@@ -1661,6 +1741,10 @@ const struct CTestGroup c_test_groups[] = {
     { "pause_restricted_ready", pause_restricted_ready_cases, pause_restricted_ready_cases_expected, COUNT(pause_restricted_ready_cases), 0 },
     { "pause_weapon_boundary", NULL, pause_weapon_boundary_cases_expected, COUNT(pause_weapon_boundary_cases_expected), boundary },
     { "func_800301BC", 0, 0, 5, test_func_800301BC },
+#ifdef MMX4_PC
+    { "weapon_arrange", NULL, NULL, COUNT(weapon_arrange_rows), test_weapon_arrange },
+    { "weapon_arrange_open", NULL, NULL, 1, test_weapon_arrange_open },
+#endif
     { "func_800304E4", 0, 0, 6, test_func_800304E4 },
     { "func_80030A2C", 0, 0, 8, test_func_80030A2C },
     { "select_opens_help_preserves_refill_and_restores_saved_phase", NULL, NULL, COUNT(cases), help_dispatch },
@@ -1670,5 +1754,5 @@ const struct CTestGroup c_test_groups[] = {
     { "pause_paths", NULL, NULL, PP_COUNT, pause_paths },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = 4 * COUNT(submenu_phases) + COUNT(pause_action_selection_cases_expected) + COUNT(pause_availability_cases_expected) + COUNT(pause_navigation_edges_cases) + COUNT(pause_restricted_ready_cases) + COUNT(pause_weapon_boundary_cases_expected) + 5 + 6 + 8 + COUNT(cases) + 4 + 44 + 2 + PP_COUNT;
+const u32 c_test_count = 4 * COUNT(submenu_phases) + COUNT(pause_action_selection_cases_expected) + COUNT(pause_availability_cases_expected) + COUNT(pause_navigation_edges_cases) + COUNT(pause_restricted_ready_cases) + COUNT(pause_weapon_boundary_cases_expected) + 5 + 6 + 8 + COUNT(cases) + 4 + 44 + 2 + PP_COUNT + WEAPON_ARRANGE_CASES;
 #endif

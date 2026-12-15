@@ -642,6 +642,8 @@ void func_80036F50(struct PlayerObj* player)
 #ifdef MMX4_PC
     if (input >> PC_WEAPON_KEY_SHIFT) {
         weapon = (input >> PC_WEAPON_KEY_SHIFT) - 1;
+        if (weapon != 0)
+            weapon = mmx4_pc_weapon_in_slot(weapon + 1);
         if (player->weapon != weapon && (weapon == 0 || (player_weapon_bits[weapon] & (u8)player->boss_flags))) {
             player->weapon = weapon;
             player_reset_charge(player);
@@ -660,6 +662,9 @@ void func_80036F50(struct PlayerObj* player)
         }
     } else if (pressed != 0) {
         weapon = player->weapon;
+#ifdef MMX4_PC
+        weapon = mmx4_pc_cycle_weapon(weapon, (u8)player->boss_flags, (input & 0x200) != 0);
+#else
         if (input & 0x200) {
             while (1) {
                 if (++weapon == 9) {
@@ -680,6 +685,7 @@ void func_80036F50(struct PlayerObj* player)
                     break;
             }
         }
+#endif
         if (player->weapon != weapon) {
             player->weapon = weapon;
             player_reset_charge(player);
