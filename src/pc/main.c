@@ -2,6 +2,7 @@
 #include "main/128C4.h"
 #include "main/1EC20.h"
 #include "main/pause_menu.h"
+#include "main/xa_sequence_data.h"
 #include <psyz/cd.h>
 #include <psyz/spu.h>
 #include <psyz/video.h>
@@ -34,6 +35,7 @@ int mmx4_pc_movie = -1;
 static int skip_boss_intro;
 static int skip_dialogue;
 static int no_movies;
+static int no_music;
 
 static int configure_replay(const char* path)
 {
@@ -150,6 +152,8 @@ static int parse_args(int argc, char** argv, const char** disc)
                 return -1;
             }
             mmx4_pc_movie = (int)movie;
+        } else if (strcmp(argv[i], "--no-music") == 0) {
+            no_music = 1;
         } else if (strcmp(argv[i], "--saturn-heat") == 0) {
             mmx4_pc_saturn_heat = 1;
         } else if (strcmp(argv[i], "--saturn-music") == 0 && i + 1 < argc) {
@@ -160,7 +164,7 @@ static int parse_args(int argc, char** argv, const char** disc)
                    "[--audio-raw FILE --frames N] "
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] [--skip-dialogue] "
                    "[--no-movies|--movie N] "
-                   "[--saturn-heat] "
+                   "[--no-music] [--saturn-heat] "
                    "[--saturn-music SATURN.cue]\n",
                 argv[0]);
             return 1;
@@ -181,6 +185,8 @@ static int parse_args(int argc, char** argv, const char** disc)
         mmx4_pc_skip_boss_intro = 1;
     if (skip_dialogue && mmx4_pc_replay_path == NULL)
         mmx4_pc_skip_dialogue = 1;
+    if (no_music && mmx4_pc_replay_path == NULL)
+        mmx4_pc_no_music = 1;
     return 0;
 }
 

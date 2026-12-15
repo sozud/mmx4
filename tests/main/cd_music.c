@@ -69,6 +69,19 @@ static u32 test_track(u32 row)
     return check_track(in->volume, in->file, in->channel, in->one_shot, in->entry);
 }
 
+static const u8 no_music_tracks[] = { MUSIC_STAFF_ROLL, MUSIC_STAGE_JUNGLE, MUSIC_TITLE };
+static u32 test_no_music(u32 row)
+{
+    u32 plays = no_music_tracks[row] != MUSIC_STAGE_JUNGLE;
+    music_begin();
+    func_8001663C(VOICE_SIGMA_1, 0x7F);
+    mmx4_pc_no_music = 1;
+    func_8001663C(no_music_tracks[row], 0x70);
+    mmx4_pc_no_music = 0;
+    assert(D_80139524 == (plays ? 0x70 : 0) && D_80173C84 == plays && D_80139530 == (plays ? 7 : 0));
+    return plays;
+}
+
 static u32 test_late_stage_music(u32 row)
 {
     s32 start, end;
@@ -203,7 +216,7 @@ static u32 test_start_waits_for_seek(u32 row)
     assert(D_80139530 == 1 && D_80173C84 == 7);
     return D_80139530;
 }
-#define MUSIC_CASES (COUNT(track_rows) + 1 + COUNT(poll_rows) + COUNT(frame_rows) + COUNT(fade_rows) + 1)
+#define MUSIC_CASES (COUNT(track_rows) + COUNT(no_music_tracks) + 1 + COUNT(poll_rows) + COUNT(frame_rows) + COUNT(fade_rows) + 1)
 #else
 #define MUSIC_CASES 0
 #endif
@@ -211,6 +224,7 @@ static u32 test_start_waits_for_seek(u32 row)
 const struct CTestGroup c_test_groups[] = {
 #ifdef MMX4_PC
     { "xa_track_selection", 0, 0, COUNT(track_rows), test_track },
+    { "no_music", 0, 0, COUNT(no_music_tracks), test_no_music },
     { "late_stage_music", 0, 0, 1, test_late_stage_music },
     { "xa_position_poll", 0, 0, COUNT(poll_rows), test_poll },
     { "xa_frame_update", 0, 0, COUNT(frame_rows), test_frame },
