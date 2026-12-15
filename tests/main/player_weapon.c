@@ -450,6 +450,18 @@ static void pw_key_owned(void)
 static void pw_key_missing(void) { SWAP(1, 1, WEAPON_KEY(8), 0, 0); }
 static void pw_key_same(void) { SWAP(3, 0xFF, WEAPON_KEY(3), 0, pl.stock_charge = 2); }
 static void pw_key_buster(void) { SWAP(3, 0xFF, WEAPON_KEY(0), 0, 0); }
+// Weapon arrange: Twin Slasher (8) moved into the first slot.
+#define ARRANGE_8_FIRST (mmx4_pc_weapon_slots[0] = 8, mmx4_pc_weapon_slots[7] = 1)
+static void pw_arranged_next(void)
+{
+    SWAP(0, 0xFF, 0x200, 0, ARRANGE_8_FIRST);
+    mmx4_pc_weapon_order_reset();
+}
+static void pw_arranged_key(void)
+{
+    SWAP(0, 0xFF, WEAPON_KEY(1), 0, ARRANGE_8_FIRST);
+    mmx4_pc_weapon_order_reset();
+}
 #endif
 static void pw_update_equip(void)
 {
@@ -498,9 +510,11 @@ static void (*const player_weapon_switch_cases[])(void) = {
     pw_key_missing,
     pw_key_same,
     pw_key_buster,
+    pw_arranged_next,
+    pw_arranged_key,
 #endif
 };
-static const u32 player_weapon_switch_expected[] = { 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 2u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 3u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0x203u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u };
+static const u32 player_weapon_switch_expected[] = { 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 2u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 3u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 1u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0x203u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 0u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u, 1u, 0x640000u, 0xC80000u, 0u, 0u, 0u, 0xFFu, 8u };
 
 static u32 test_player_weapon_switch(u32 row)
 {

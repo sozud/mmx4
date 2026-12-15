@@ -99,13 +99,76 @@ static u32 test_pause_screen(u32 row)
     return n;
 }
 #define PAUSE_SCREEN_CASES 4
+
+#ifdef MMX4_PC
+// Last primitive drawn at (x0, y0): a slot's icon is drawn after its bar frame.
+static s32 drawn_at(u8 bar, s16 x0, s16 y0)
+{
+    s32 i;
+    for (i = pause_drawn_count - 1; i >= 0; i--) {
+        if (pause_drawn[i].bar == bar && pause_drawn[i].x0 == x0 && pause_drawn[i].y0 == y0)
+            break;
+    }
+    return i;
+}
+// Weapon arrange: slot 2 holds Twin Slasher (8, equipped), slot 4 Lightning
+// Web (1, not owned) and slot 9 Rising Fire (3, won on this stage); slot 2 is marked.
+static u32 test_pause_arranged(u32 row)
+{
+    const struct PauseDrawHudLayout* icon = &D_800F1AD8[5];
+    s32 at;
+    u32 i;
+
+    (void)row;
+    pause_draw_begin();
+    memset(&engine_obj, 0, sizeof(engine_obj));
+    memset(&g_Player, 0, sizeof(g_Player));
+    memset(&bar_object, 0, sizeof(bar_object));
+    engine_obj.cur_character = CHARACTER_X;
+    engine_obj.stage = 3;
+    engine_obj.max_hp = 0x20;
+    for (i = 0; i < 16; i++) {
+        bar_object.options.items[i] = i != 4;
+        g_Player.weapon_energy[i] = 3 + i;
+    }
+    g_Player.weapon = 8;
+    bar_object.unk14 = -1;
+    mmx4_pc_weapon_slots[0] = 8;
+    mmx4_pc_weapon_slots[2] = 1;
+    mmx4_pc_weapon_slots[7] = 3;
+    mmx4_pc_weapon_mark = 2;
+    func_80017340();
+    pause_draw_collect();
+    mmx4_pc_weapon_order_reset();
+    // Twin Slasher's icon art, lit as the equipped weapon, at slot 2.
+    at = drawn_at(0, icon->x, icon->y);
+    assert(at >= 0 && pause_drawn[at].clut == ((D_800F1AD8[19].alternate_clut & 0xF) | (((D_800F1AD8[19].alternate_clut >> 4) + 0x1E0) << 6)));
+    // Slot 2's bar shows Twin Slasher's energy.
+    at = drawn_at(1, D_800F1C18[2].x0, D_800F1C18[2].y0);
+    assert(at >= 0 && pause_drawn[at].x1 == D_800F1C18[2].x0 + g_Player.weapon_energy[8] * 2 - 1);
+    // EXIT follows Rising Fire to slot 9.
+    assert(drawn_at(0, D_800F1AD8[0x21].x, D_800F1AD8[0x21].y) >= 0);
+    // The mark outline is the last four bars.
+    for (i = pause_drawn_count - 4; i < pause_drawn_count; i++)
+        assert(pause_drawn[i].bar && pause_drawn[i].x0 >= icon->x - 16 && pause_drawn[i].y0 >= icon->y - 11);
+    assert(pause_drawn[pause_drawn_count - 4].x0 == icon->x - 16 && pause_drawn[pause_drawn_count - 4].y0 == icon->y - 11);
+    return pause_drawn_count;
+}
+#define PAUSE_ARRANGED_CASES 1
 #else
+#define test_pause_arranged NULL
+#define PAUSE_ARRANGED_CASES 0
+#endif
+#else
+#define test_pause_arranged NULL
+#define PAUSE_ARRANGED_CASES 0
 #define test_pause_screen NULL
 #define PAUSE_SCREEN_CASES 0
 #endif
 
 const struct CTestGroup c_test_groups[] = {
     { "pause_screen_sprites_and_bars", 0, 0, PAUSE_SCREEN_CASES, test_pause_screen },
+    { "pause_arranged_weapons", 0, 0, PAUSE_ARRANGED_CASES, test_pause_arranged },
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = PAUSE_SCREEN_CASES;
+const u32 c_test_count = PAUSE_SCREEN_CASES + PAUSE_ARRANGED_CASES;

@@ -68,6 +68,7 @@ add_library(mmx4_game OBJECT
     src/pc/screenshot.c
     src/pc/stubs.c
     src/pc/threads.c
+    src/pc/weapon_order.c
     ${MMX4_PC_GAME_SOURCES}
 )
 if(WIN32)

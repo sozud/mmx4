@@ -16,6 +16,7 @@ void func_80017340(void);
 struct PauseDrawPrim {
     u8 bar;
     s16 x0, y0, x1, x2, x3;
+    u16 clut;
 };
 static u32 pause_draw_archive[1001];
 static struct DrawInfo pause_draw_info;
@@ -52,6 +53,7 @@ static void pause_draw_collect(void)
             out->bar = 0;
             out->x0 = s->x0;
             out->y0 = s->y0;
+            out->clut = s->clut;
         } else {
             POLY_F4* p = (POLY_F4*)prim;
             assert(getlen(prim) == 5);
