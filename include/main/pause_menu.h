@@ -16,8 +16,11 @@ void func_80031064(struct BarObj*);
 extern void func_8002FCAC (void);
 extern s8 mmx4_pc_pause_fade_speed;
 #define PAUSE_FADE_SPEED mmx4_pc_pause_fade_speed
+extern int mmx4_pc_always_exit;
+#define ALWAYS_EXIT mmx4_pc_always_exit
 #else
 #define PAUSE_FADE_SPEED 8
+#define ALWAYS_EXIT 0
 #endif
 
 #endif

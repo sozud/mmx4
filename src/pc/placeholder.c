@@ -172,6 +172,7 @@ void func_8002217C(arg_u16 message, arg_u8 portrait, s32 delay_only)
         }
         return;
     }
+    mmx4_pc_dialogue_skip_pending = 0;
     abc_object.unkC = 0x80;
     abc_object.unk10 = 0;
     abc_object.unkE = 0;

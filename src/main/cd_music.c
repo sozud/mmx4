@@ -402,6 +402,10 @@ void func_8001663C(u8 selection, u8 volume)
     s32 channel;
     CdlLOC* location;
 #ifdef MMX4_PC
+    if (mmx4_pc_no_music && selection != MUSIC_STAFF_ROLL && selection < MUSIC_TITLE) {
+        func_80016F0C();
+        return;
+    }
     mmx4_pc_saturn_music_select(selection);
 #endif
     base = 0;

@@ -91,6 +91,10 @@ struct XaSequenceParams {
 // D_800F1AB0
 extern void (*D_800F1AB0[])(void);
 
+#ifdef MMX4_PC
+extern int mmx4_pc_no_music;
+#endif
+
 extern struct XaSequenceParams stage_music[16][2][2];
 extern u8 alternate_stage_music[32];
 

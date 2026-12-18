@@ -499,6 +499,20 @@ void func_80022730(struct AbcObj* arg0)
     }
 }
 #else
+#ifdef MMX4_PC
+static void request_dialogue_skip(struct AbcObj* abc)
+{
+    // Opening, printing or waiting; not closing (4) or a delay-only call (6).
+    if (mmx4_pc_skip_dialogue && abc->unkC != 0 && abc->unkD <= 3 && (controller_input.pressed & PADstart)) {
+        mmx4_pc_dialogue_skip_pending = 1;
+        abc->unkF = 0;
+    }
+}
+#define REQUEST_DIALOGUE_SKIP(abc) request_dialogue_skip(abc)
+#else
+#define REQUEST_DIALOGUE_SKIP(abc)
+#endif
+
 void func_80022730(struct AbcObj* arg0)
 {
     s32 charOffset;
@@ -513,6 +527,7 @@ void func_80022730(struct AbcObj* arg0)
     u16* src;
     u16* dst;
 
+    REQUEST_DIALOGUE_SKIP(arg0);
     switch (arg0->unkD) {
     case 0:
         value = --arg0->unkA;
@@ -767,13 +782,13 @@ void func_80022730(struct AbcObj* arg0)
         break;
 
     case 3:
-        if (DIALOGUE_PAD_PRESSED != 0) {
+        if (DIALOGUE_PAD_PRESSED != 0 || DIALOGUE_SKIP_PENDING) {
             if ((D_801397C4 != NULL) && (D_801397C4->id == 0x16)) {
                 D_801397C4->active = 0;
                 D_801397C4->on_screen = 0;
             }
 
-            if (arg0->unk4 & 0x8000) {
+            if ((arg0->unk4 & 0x8000) || DIALOGUE_SKIP_PENDING) {
                 if ((D_801397C0 != NULL) && (D_801397C0->id == 0x16)) {
                     D_801397C0->active = 0;
                     D_801397C0->on_screen = 0;
