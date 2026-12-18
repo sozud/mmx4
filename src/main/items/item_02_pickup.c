@@ -864,6 +864,19 @@ void pickup_collect_health(struct ItemObj* arg0, s8 arg1, s8 arg2)
     } else {
         arg0->state = 3;
     }
+#ifdef MMX4_PC
+    if (mmx4_pc_instant_heal && arg0->state == 2) {
+        s32 health = HP_VALUE(g_Player.hp) + arg1;
+        if (health > engine_obj.max_hp)
+            health = engine_obj.max_hp;
+        g_Player.hp = health | player_status;
+        func_8001540C(0, SATURN_SOUND(0xD, 0x10), NULL);
+        set_objects_frozen(0);
+        arg0->state = 3;
+        arg0->unk5 = 0;
+        arg0->active &= 0xF7;
+    }
+#endif
 
     if (HP_VALUE(g_Player.hp) >= engine_obj.max_hp) {
         EASY_HP_SET(engine_obj.max_hp * 2 - 1);

@@ -483,6 +483,10 @@ s32 func_8002DE30(struct MainObj* arg0, struct WeaponObj* arg1)
     case 0x22:
     case 0x23:
 #endif
+#ifdef MMX4_PC
+        if (mmx4_pc_no_hit_lag)
+            break;
+#endif
     case 0x3D:
     case 0x3E:
         g_Player.update_delay_request = 1;

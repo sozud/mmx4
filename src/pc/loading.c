@@ -12,6 +12,8 @@ s8 mmx4_pc_pause_fade_speed = 8;
 int mmx4_pc_skip_boss_intro;
 int mmx4_pc_skip_dialogue;
 int mmx4_pc_dialogue_skip_pending;
+int mmx4_pc_instant_heal;
+int mmx4_pc_no_hit_lag;
 int mmx4_pc_movies;
 int mmx4_pc_no_music;
 int mmx4_pc_always_exit;
