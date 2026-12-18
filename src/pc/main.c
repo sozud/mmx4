@@ -31,12 +31,16 @@ static int fast_pause;
 #define PC_MOVIE_COUNT 11
 #endif
 extern int mmx4_pc_movies;
+extern int mmx4_pc_instant_heal;
+extern int mmx4_pc_no_hit_lag;
 int mmx4_pc_movie = -1;
 static int skip_boss_intro;
 static int skip_dialogue;
 static int no_movies;
 static int no_music;
 static int always_exit;
+static int instant_heal;
+static int no_hit_lag;
 
 static int configure_replay(const char* path)
 {
@@ -145,6 +149,10 @@ static int parse_args(int argc, char** argv, const char** disc)
             skip_dialogue = 1;
         } else if (strcmp(argv[i], "--no-movies") == 0) {
             no_movies = 1;
+        } else if (strcmp(argv[i], "--instant-heal") == 0) {
+            instant_heal = 1;
+        } else if (strcmp(argv[i], "--no-hit-lag") == 0) {
+            no_hit_lag = 1;
         } else if (strcmp(argv[i], "--movie") == 0 && i + 1 < argc) {
             char* end;
             unsigned long movie = strtoul(argv[++i], &end, 0);
@@ -166,7 +174,7 @@ static int parse_args(int argc, char** argv, const char** disc)
                    "[--replay FILE] "
                    "[--audio-raw FILE --frames N] "
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] [--skip-dialogue] "
-                   "[--no-movies|--movie N] "
+                   "[--no-movies|--movie N] [--instant-heal] [--no-hit-lag] "
                    "[--no-music] [--always-exit] [--saturn-heat] "
                    "[--saturn-music SATURN.cue]\n",
                 argv[0]);
@@ -192,6 +200,10 @@ static int parse_args(int argc, char** argv, const char** disc)
         mmx4_pc_no_music = 1;
     if (always_exit && mmx4_pc_replay_path == NULL)
         mmx4_pc_always_exit = 1;
+    if (instant_heal && mmx4_pc_replay_path == NULL)
+        mmx4_pc_instant_heal = 1;
+    if (no_hit_lag && mmx4_pc_replay_path == NULL)
+        mmx4_pc_no_hit_lag = 1;
     return 0;
 }
 
