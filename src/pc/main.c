@@ -41,6 +41,18 @@ static int no_music;
 static int always_exit;
 static int instant_heal;
 static int no_hit_lag;
+static const char* keys_path;
+static int dump_keys;
+
+// Scripted runs keep the default bindings.
+static int load_keys(void)
+{
+    if (keys_path != NULL)
+        return mmx4_pc_keymap_load(keys_path, 1);
+    if (getenv("MMX4_MAX_FRAMES") != NULL)
+        return 0;
+    return mmx4_pc_keymap_load("keys.ini", 0);
+}
 
 static int configure_replay(const char* path)
 {
@@ -169,6 +181,10 @@ static int parse_args(int argc, char** argv, const char** disc)
             mmx4_pc_saturn_heat = 1;
         } else if (strcmp(argv[i], "--saturn-music") == 0 && i + 1 < argc) {
             saturn_music_disc = argv[++i];
+        } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
+            keys_path = argv[++i];
+        } else if (strcmp(argv[i], "--dump-keys") == 0) {
+            dump_keys = 1;
         } else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--cue GAME.cue] [--sfx INDEX|GROUP:INDEX] "
                    "[--replay FILE] "
@@ -176,7 +192,8 @@ static int parse_args(int argc, char** argv, const char** disc)
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] [--skip-dialogue] "
                    "[--no-movies|--movie N] [--instant-heal] [--no-hit-lag] "
                    "[--no-music] [--always-exit] [--saturn-heat] "
-                   "[--saturn-music SATURN.cue]\n",
+                   "[--saturn-music SATURN.cue] "
+                   "[--keys FILE] [--dump-keys]\n",
                 argv[0]);
             return 1;
         } else {
@@ -227,6 +244,12 @@ int main(int argc, char** argv)
     parse_result = parse_args(argc, argv, &disc);
     if (parse_result != 0)
         return parse_result < 0 ? 2 : 0;
+    if (load_keys() != 0)
+        return 2;
+    if (dump_keys) {
+        mmx4_pc_keymap_print(stdout);
+        return 0;
+    }
     if (Psyz_CdSetDiskPath(disc) != 0) {
         fprintf(stderr, "MMX4 PC: unable to load disc image %s\n", disc);
         return 1;

@@ -56,6 +56,7 @@ add_library(mmx4_game OBJECT
     src/pc/bg_tile_cache.c
     src/pc/debug_menu.c
     src/pc/input.c
+    src/pc/keymap.c
     src/pc/loading.c
     src/pc/memcard.c
     src/pc/objectlog.c
@@ -201,6 +202,15 @@ if(BUILD_TESTING)
         target_link_libraries(mmx4_tests PRIVATE mmx4_game)
         add_test(NAME unit_tests COMMAND mmx4_tests)
     endif()
+    add_executable(pc_keymap_test tests/pc_keymap_test.c src/pc/keymap.c)
+    target_include_directories(pc_keymap_test PRIVATE include tools/psyz/psyz/include)
+    target_link_libraries(pc_keymap_test PRIVATE SDL3::SDL3)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(pc_keymap_test PRIVATE -UNDEBUG)
+    elseif(MSVC)
+        target_compile_options(pc_keymap_test PRIVATE /UNDEBUG)
+    endif()
+    add_test(NAME pc_keymap COMMAND pc_keymap_test)
     add_executable(editor_document_test
         tests/editor_document_test.c src/pc/editor_document.c
         src/pc/editor_palette.c)
