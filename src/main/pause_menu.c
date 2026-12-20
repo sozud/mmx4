@@ -83,7 +83,7 @@ void saturn_debug_putchar(u8 character);
 #define PAUSE_SLOT_WEAPON(slot) mmx4_pc_weapon_in_slot(slot)
 #define PAUSE_WEAPON_SLOT(weapon) mmx4_pc_weapon_slot(weapon)
 #define PAUSE_ARRANGE_RESET() (mmx4_pc_weapon_mark = 0)
-#define PAUSE_ARRANGE_PRESSED(cursor) ((PAUSE_PRESSED & PADRleft) && mmx4_pc_weapon_arrange_press(cursor))
+#define PAUSE_ARRANGE_PRESSED(cursor) (mmx4_pc_action_pressed(PC_ACTION_WEAPON_ARRANGE, PAUSE_PRESSED) && mmx4_pc_weapon_arrange_press(cursor))
 #else
 #define PAUSE_SLOT_BOSS_BIT(slot) ((slot)-2)
 #define PAUSE_SLOT_WEAPON(slot) ((slot)-1)

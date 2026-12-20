@@ -1,5 +1,6 @@
 #include "editor.h"
 #include "editor_data.h"
+#include "pc_keymap.h"
 
 #include <psyz/overlay.h>
 #include <psyz/overlay_sdl3_gpu.h>
@@ -523,8 +524,7 @@ static void draw_object_picker()
 
 static void on_event(const SDL_Event* event)
 {
-    if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat &&
-        event->key.scancode == SDL_SCANCODE_F1) {
+    if (mmx4_pc_keymap_event(PC_ACTION_EDITOR_TOGGLE, event)) {
         editing = !editing;
         std::fprintf(stderr, "MMX4 editor: %s mode\n", editing ? "Edit" : "Play");
     }
@@ -591,7 +591,7 @@ static void on_frame()
         ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize(ImVec2(535, 0), ImGuiCond_FirstUseEver);
         if (ImGui::Begin("MMX4 Stage Editor")) {
-            if (ImGui::Button("Play (F1)"))
+            if (ImGui::Button("Play (editor_toggle key)"))
                 editing = false;
             if (!state.ready) {
                 ImGui::TextWrapped("Waiting for playable stage %d-%d.",

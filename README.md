@@ -98,8 +98,26 @@ build-linux/mmx4_pc --cue path/to/game.cue
 | Enter, Backspace | Start, Select |
 | 1-8 | Lightning Web, Frost Tower, Soul Body, Rising Fire, Ground Hunter, Aiming Laser, Double Cyclone, Twin Slasher |
 | 0 | X-Buster |
+| F1 | Editor play/edit toggle (editor builds) |
 
-A gamepad works too.
+A gamepad works too. Select opens the debug menu, and Square swaps weapons in the pause menu.
+
+The game's own key config (Options on the title screen, or OPTION in the pause menu) maps shot, jump, dash and so on to PSX buttons. To change which keys and gamepad buttons drive the PSX buttons and the PC features, write the defaults to `keys.ini` in the working directory and edit it:
+
+```
+build-linux/mmx4_pc --dump-keys > keys.ini
+```
+
+Each line is `action = binding, ...` with up to four bindings:
+
+| Binding | Meaning |
+|---------|---------|
+| `key:NAME` | an SDL key name, such as `X`, `Left Shift`, `Keypad 1` or `F2` |
+| `pad:BUTTON` | an SDL gamepad button: `a` `b` `x` `y` (bottom, right, left, top face buttons), `back`, `start`, `guide`, `leftshoulder`, `rightshoulder`, `leftstick`, `rightstick`, `dpup` ... |
+| `axis:AXIS+` / `axis:AXIS-` | a gamepad axis past a threshold: `leftx`, `lefty`, `rightx`, `righty`, `lefttrigger`, `righttrigger` |
+| `button:PSX` | PC features only: fire when that PSX button goes down (`debug_menu = button:select`) |
+
+An empty right side unbinds an action, and actions the file leaves out keep their defaults. Use `--keys FILE` to read another file. Scripted runs (`MMX4_MAX_FRAMES`) skip `keys.ini`, and replays ignore the bindings. Esc (quit), F4 (fullscreen) and F6 (VRAM view) are fixed for now.
 
 ## Building for Saturn
 

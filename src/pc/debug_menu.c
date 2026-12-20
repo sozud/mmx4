@@ -550,7 +550,7 @@ static int update_menu(void)
 {
     u16 pressed = controller_input.pressed;
 
-    if (pressed & (PADselect | PADstart)) {
+    if ((pressed & PADstart) || mmx4_pc_action_pressed(PC_ACTION_DEBUG_MENU, pressed)) {
         menu_open = 0;
         return -1;
     }
@@ -681,7 +681,7 @@ int mmx4_pc_debug_menu_engine(struct EngineObj* engine)
         skip_sigma_first_form(frame - last_engine_frame > 1);
     last_engine_frame = frame;
     if (!menu_open) {
-        if (!menu_allowed() || engine->unk1 != 0 || engine->gameplay_locked || main_bss_state.transition.active || !(controller_input.pressed & PADselect))
+        if (!menu_allowed() || engine->unk1 != 0 || engine->gameplay_locked || main_bss_state.transition.active || !mmx4_pc_action_pressed(PC_ACTION_DEBUG_MENU, controller_input.pressed))
             return 0;
         load_target();
         menu_open = 1;
@@ -731,7 +731,7 @@ void mmx4_pc_debug_menu_stage_load(struct EngineObj* engine)
 int mmx4_pc_debug_menu_title(void)
 {
     if (!menu_open) {
-        if (!menu_allowed() || game_info.unk0 != 1 || main_bss_state.transition.active || !(controller_input.pressed & PADselect))
+        if (!menu_allowed() || game_info.unk0 != 1 || main_bss_state.transition.active || !mmx4_pc_action_pressed(PC_ACTION_DEBUG_MENU, controller_input.pressed))
             return 0;
         load_target();
         menu_open = 1;
