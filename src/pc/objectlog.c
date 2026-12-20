@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pc_file_dialog.h"
 #include "oracle.h"
 #include "main/mains/main_08_eregion.h"
 
@@ -388,6 +389,7 @@ void mmx4_pc_frame_end(void)
     long replay_frame = mmx4_pc_replay_frame();
     long capture_frame = replay_frame - 1;
 
+    mmx4_pc_file_dialog_poll();
     mmx4_pc_write_replay_frame(capture_frame);
     mmx4_pc_player_dump((long)mmx4_pc_frame_number());
     mmx4_oracle_capture_object_changes(mmx4_pc_frame_number());

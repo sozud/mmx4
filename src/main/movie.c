@@ -168,7 +168,7 @@ void func_80018000(arg_u8 movie)
     s32 finished;
 
 #ifdef MMX4_PC
-    if (!mmx4_pc_movies)
+    if (!mmx4_pc_movies || mmx4_pc_options_boot)
         return;
 #endif
     D_80139598 = (ulong_ptr)D_80173C80;
@@ -246,7 +246,7 @@ void func_800182E8(movie)
     s32 finished;
 
 #ifdef MMX4_PC
-    if (!mmx4_pc_movies)
+    if (!mmx4_pc_movies || mmx4_pc_options_boot)
         return;
 #endif
     D_80139598 = (ulong_ptr)MAIN_ARCHIVE_ARENA;
@@ -301,7 +301,7 @@ void func_800182E8(void)
     s32 movie;
 
 #ifdef MMX4_PC
-    if (!mmx4_pc_movies)
+    if (!mmx4_pc_movies || mmx4_pc_options_boot)
         return;
 #endif
     D_80139598 = (ulong_ptr)MAIN_ARCHIVE_ARENA;

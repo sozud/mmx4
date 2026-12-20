@@ -1048,7 +1048,7 @@ void func_8001DAF8(void)
     func_8001D134();
     while (1) {
 #ifdef MMX4_PC
-        if (mmx4_pc_debug_menu_title()) {
+        if (mmx4_pc_debug_menu_title() || mmx4_pc_options_menu_title()) {
             func_800127C8(1);
             continue;
         }

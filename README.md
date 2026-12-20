@@ -102,6 +102,8 @@ build-linux/mmx4_pc --cue path/to/game.cue
 
 A gamepad works too. Select opens the debug menu, and Square swaps weapons in the pause menu.
 
+The SOUND page of the options menu can play the Saturn soundtrack from a Saturn disc image (`--saturn-music FILE` does the same).
+
 The game's own key config (Options on the title screen, or OPTION in the pause menu) maps shot, jump, dash and so on to PSX buttons. To change which keys and gamepad buttons drive the PSX buttons and the PC features, write the defaults to `keys.ini` in the working directory and edit it:
 
 ```
@@ -117,7 +119,7 @@ Each line is `action = binding, ...` with up to four bindings:
 | `axis:AXIS+` / `axis:AXIS-` | a gamepad axis past a threshold: `leftx`, `lefty`, `rightx`, `righty`, `lefttrigger`, `righttrigger` |
 | `button:PSX` | PC features only: fire when that PSX button goes down (`debug_menu = button:select`) |
 
-An empty right side unbinds an action, and actions the file leaves out keep their defaults. Use `--keys FILE` to read another file. Scripted runs (`MMX4_MAX_FRAMES`) skip `keys.ini`, and replays ignore the bindings. Esc (quit), F4 (fullscreen) and F6 (VRAM view) are fixed for now.
+The CONTROLS and X WEAPONS pages of the options menu change keys and save them to the same file. An empty right side unbinds an action, and actions the file leaves out keep their defaults. Use `--keys FILE` to read another file. Scripted runs (`MMX4_MAX_FRAMES`) skip `keys.ini`, and replays ignore the bindings. Esc (quit), F4 (fullscreen) and F6 (VRAM view) are fixed for now.
 
 ## Building for Saturn
 

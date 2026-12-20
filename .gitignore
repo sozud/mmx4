@@ -36,3 +36,5 @@ tools/oracle/recordings/*.mp4
 src/main/psxsdk/
 tools/saturn/compiler/
 tools/msvc
+keys.ini
+options.ini

@@ -55,11 +55,13 @@ file(GLOB MMX4_PC_GAME_SOURCES CONFIGURE_DEPENDS
 add_library(mmx4_game OBJECT
     src/pc/bg_tile_cache.c
     src/pc/debug_menu.c
+    src/pc/file_dialog.c
     src/pc/input.c
     src/pc/keymap.c
     src/pc/loading.c
     src/pc/memcard.c
     src/pc/objectlog.c
+    src/pc/options_menu.c
     src/pc/oracle.c
     src/pc/placeholder.c
     src/pc/renderlog.c
