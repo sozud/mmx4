@@ -68,11 +68,17 @@ struct SaturnSegment {
     u32 blocks;
 };
 
-static struct {
+struct SaturnDisc {
     PsyzDisc* disc;
     struct SaturnFile files[MAX_FILES];
     int file_count;
+};
 
+static struct SaturnDisc music_disc;
+static int use_saturn;
+static int current_track = -1;
+
+static struct {
     const struct SaturnSong* song;
     struct SaturnSegment segments[2];
     int segment;
@@ -84,12 +90,12 @@ static struct {
     u32 pcm_pos;
 } saturn;
 
-static int read_sectors(u32 lba, u32 count, u8* out)
+static int read_sectors(const struct SaturnDisc* disc, u32 lba, u32 count, u8* out)
 {
     u8 raw[PSYZ_DISC_SECTOR_SIZE];
     u32 i;
     for (i = 0; i < count; i++) {
-        if (Psyz_DiscReadSector(saturn.disc, (int)(lba + i), raw) != 0)
+        if (Psyz_DiscReadSector(disc->disc, (int)(lba + i), raw) != 0)
             return -1;
         memcpy(out + i * SECTOR_DATA, raw + (raw[15] == 2 ? 24 : 16), SECTOR_DATA);
     }
@@ -98,28 +104,28 @@ static int read_sectors(u32 lba, u32 count, u8* out)
 
 static u32 le32(const u8* p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((u32)p[3] << 24); }
 
-static int is_iso9660(void)
+static int is_iso9660(const struct SaturnDisc* disc)
 {
     u8 pvd[SECTOR_DATA];
-    return read_sectors(16, 1, pvd) == 0 && pvd[0] == 1 && memcmp(pvd + 1, "CD001", 5) == 0;
+    return read_sectors(disc, 16, 1, pvd) == 0 && pvd[0] == 1 && memcmp(pvd + 1, "CD001", 5) == 0;
 }
 
-static int read_root_directory(void)
+static int read_root_directory(struct SaturnDisc* disc)
 {
     u8 pvd[SECTOR_DATA];
     u8* directory;
     u32 lba, size, offset;
-    if (read_sectors(16, 1, pvd) != 0)
+    if (read_sectors(disc, 16, 1, pvd) != 0)
         return -1;
     lba = le32(pvd + 156 + 2);
     size = le32(pvd + 156 + 10);
     directory = malloc(size);
-    if (directory == NULL || read_sectors(lba, (size + SECTOR_DATA - 1) / SECTOR_DATA, directory) != 0) {
+    if (directory == NULL || read_sectors(disc, lba, (size + SECTOR_DATA - 1) / SECTOR_DATA, directory) != 0) {
         free(directory);
         return -1;
     }
     offset = 0;
-    while (offset < size && saturn.file_count < MAX_FILES) {
+    while (offset < size && disc->file_count < MAX_FILES) {
         u8 length = directory[offset];
         u8 name_length;
         struct SaturnFile* file;
@@ -129,14 +135,14 @@ static int read_root_directory(void)
             continue;
         }
         name_length = directory[offset + 32];
-        file = &saturn.files[saturn.file_count];
+        file = &disc->files[disc->file_count];
         if (!(directory[offset + 25] & 2) && name_length < sizeof(file->name)) {
             for (i = 0; i < name_length && directory[offset + 33 + i] != ';'; i++)
                 file->name[i] = directory[offset + 33 + i];
             file->name[i] = '\0';
             file->lba = le32(directory + offset + 2);
             file->size = le32(directory + offset + 10);
-            saturn.file_count++;
+            disc->file_count++;
         }
         offset += length;
     }
@@ -144,52 +150,66 @@ static int read_root_directory(void)
     return 0;
 }
 
-static const struct SaturnFile* find_file(const char* name)
+static const struct SaturnFile* find_file(const struct SaturnDisc* disc, const char* name)
 {
     int i;
-    for (i = 0; i < saturn.file_count; i++) {
-        if (strcmp(saturn.files[i].name, name) == 0)
-            return &saturn.files[i];
+    for (i = 0; i < disc->file_count; i++) {
+        if (strcmp(disc->files[i].name, name) == 0)
+            return &disc->files[i];
     }
     return NULL;
 }
 
 int mmx4_pc_saturn_music_open(const char* path)
 {
+    static struct SaturnDisc next;
+    PsyzDisc* old = music_disc.disc;
     size_t i;
     int missing = 0;
-    saturn.disc = Psyz_DiscOpen(path);
-    if (saturn.disc == NULL) {
+    next.disc = Psyz_DiscOpen(path);
+    if (next.disc == NULL) {
         fprintf(stderr, "MMX4 PC: unable to open Saturn disc: %s\n", Psyz_DiscLastError());
         return -1;
     }
-    saturn.file_count = 0;
-    if (!is_iso9660() || read_root_directory() != 0) {
+    next.file_count = 0;
+    if (!is_iso9660(&next) || read_root_directory(&next) != 0) {
         fprintf(stderr, "MMX4 PC: %s is not a readable Saturn data track\n", path);
-        Psyz_DiscClose(saturn.disc);
-        saturn.disc = NULL;
+        Psyz_DiscClose(next.disc);
         return -1;
     }
     for (i = 0; i < sizeof(saturn_songs) / sizeof(saturn_songs[0]); i++) {
-        if (find_file(saturn_songs[i].intro) == NULL
-            || (saturn_songs[i].body != NULL && find_file(saturn_songs[i].body) == NULL))
+        if (find_file(&next, saturn_songs[i].intro) == NULL
+            || (saturn_songs[i].body != NULL && find_file(&next, saturn_songs[i].body) == NULL))
             missing++;
     }
     if (missing == (int)(sizeof(saturn_songs) / sizeof(saturn_songs[0]))) {
         fprintf(stderr, "MMX4 PC: %s has no Saturn music streams\n", path);
-        Psyz_DiscClose(saturn.disc);
-        saturn.disc = NULL;
+        Psyz_DiscClose(next.disc);
         return -1;
     }
     fprintf(stderr, "MMX4 PC: Saturn music from %s (%d songs missing)\n", path, missing);
+    Psyz_AudioLock();
+    saturn.song = NULL;
+    music_disc = next;
+    Psyz_AudioUnlock();
+    Psyz_DiscClose(old);
+    mmx4_pc_saturn_music_select(current_track);
     return 0;
 }
 
-int mmx4_pc_saturn_music_enabled(void) { return saturn.disc != NULL; }
+int mmx4_pc_saturn_music_has_disc(void) { return music_disc.disc != NULL; }
+
+int mmx4_pc_saturn_music_used(void) { return use_saturn && music_disc.disc != NULL; }
+
+void mmx4_pc_saturn_music_use(int on)
+{
+    use_saturn = on;
+    mmx4_pc_saturn_music_select(current_track);
+}
 
 static void set_segment(int index, const char* name, u32 block_bytes)
 {
-    const struct SaturnFile* file = name == NULL ? NULL : find_file(name);
+    const struct SaturnFile* file = name == NULL ? NULL : find_file(&music_disc, name);
     saturn.segments[index].lba = file == NULL ? 0 : file->lba;
     saturn.segments[index].blocks = file == NULL ? 0 : file->size / block_bytes;
 }
@@ -200,9 +220,10 @@ void mmx4_pc_saturn_music_select(int psx_track)
 {
     const struct SaturnSong* song = NULL;
     size_t i;
-    if (saturn.disc == NULL)
+    current_track = psx_track;
+    if (music_disc.disc == NULL)
         return;
-    for (i = 0; i < sizeof(saturn_songs) / sizeof(saturn_songs[0]); i++) {
+    for (i = 0; use_saturn && i < sizeof(saturn_songs) / sizeof(saturn_songs[0]); i++) {
         if (saturn_songs[i].psx_track == psx_track)
             song = &saturn_songs[i];
     }
@@ -247,7 +268,7 @@ static int next_block(void)
         saturn.segment = 1;
         saturn.block = 0;
     }
-    if (read_sectors(segment->lba + saturn.block * 4, 4, raw) != 0)
+    if (read_sectors(&music_disc, segment->lba + saturn.block * 4, 4, raw) != 0)
         return 0;
     saturn.block++;
     if (saturn.song->format == SATURN_PCM16) {

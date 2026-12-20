@@ -42,6 +42,21 @@ void mmx4_pc_keymap_clear_actions(void);
 int mmx4_pc_action_pressed(int action, unsigned short pad_pressed);
 int mmx4_pc_keymap_event(int action, const void* event);
 
+enum PcCapture {
+    PC_CAPTURE_WAITING,
+    PC_CAPTURE_IN_USE,
+    PC_CAPTURE_BUTTON,
+    PC_CAPTURE_BOUND
+};
+
+void mmx4_pc_keymap_capture_begin(void);
+// PC_CAPTURE_BUTTON: the input belongs to another action button, owner; nothing is bound.
+int mmx4_pc_keymap_capture(int action, int* owner);
+int mmx4_pc_keymap_capture_held(void);
+unsigned short mmx4_pc_keymap_mask(int action);
+void mmx4_pc_keymap_label(int action, int pad, char* text, unsigned long size);
+int mmx4_pc_keymap_save(void);
+
 #ifdef __cplusplus
 }
 #endif

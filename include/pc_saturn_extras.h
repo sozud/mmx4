@@ -1,8 +1,11 @@
 #ifndef MMX4_PC_SATURN_EXTRAS_H
 #define MMX4_PC_SATURN_EXTRAS_H
 
+// Keeps the disc in use when the new one has no music.
 int mmx4_pc_saturn_music_open(const char* path);
-int mmx4_pc_saturn_music_enabled(void);
+int mmx4_pc_saturn_music_has_disc(void);
+int mmx4_pc_saturn_music_used(void);
+void mmx4_pc_saturn_music_use(int on);
 void mmx4_pc_saturn_music_select(int psx_track);
 void mmx4_pc_saturn_music_set_playing(int playing);
 

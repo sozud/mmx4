@@ -3,6 +3,7 @@
 
 #include "pc_bg_tile_cache.h"
 #include "pc_keymap.h"
+#include "pc_options_menu.h"
 #include "pc_saturn_extras.h"
 
 struct UnkObj* find_free_unk_obj(void);

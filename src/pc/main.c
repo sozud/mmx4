@@ -21,28 +21,71 @@ s32 mmx4_pc_sfx_group = -1;
 u32 mmx4_pc_sfx_index;
 const char* mmx4_pc_sfx_raw;
 u32 mmx4_pc_sfx_frames = 360;
-extern s32 mmx4_pc_canonical_load;
 const char* mmx4_pc_replay_path;
 static const char* saturn_music_disc;
-static int fast_pause;
 #ifdef VERSION_EU
 #define PC_MOVIE_COUNT 12
 #else
 #define PC_MOVIE_COUNT 11
 #endif
-extern int mmx4_pc_movies;
-extern int mmx4_pc_instant_heal;
-extern int mmx4_pc_no_hit_lag;
 int mmx4_pc_movie = -1;
-static int skip_boss_intro;
-static int skip_dialogue;
-static int no_movies;
-static int no_music;
-static int always_exit;
-static int instant_heal;
-static int no_hit_lag;
 static const char* keys_path;
 static int dump_keys;
+
+static const struct {
+    const char* flag;
+    int setting;
+    int on;
+    int in_replay;
+} setting_flags[] = {
+    { "--canonical-load", SETTING_FAST_LOADING, 0, 1 },
+    { "--fast-load", SETTING_FAST_LOADING, 1, 1 },
+    { "--saturn-heat", SETTING_HEAT_HAZE, 1, 1 },
+    { "--fast-pause", SETTING_FAST_PAUSE, 1, 0 },
+    { "--skip-boss-intro", SETTING_BOSS_INTROS, 0, 0 },
+    { "--skip-dialogue", SETTING_SKIP_DIALOGUE, 1, 0 },
+    { "--no-movies", SETTING_MOVIES, 0, 0 },
+    { "--instant-heal", SETTING_INSTANT_HEAL, 1, 0 },
+    { "--no-hit-lag", SETTING_HIT_LAG, 0, 0 },
+    { "--no-music", SETTING_STAGE_MUSIC, 0, 0 },
+    { "--always-exit", SETTING_ALWAYS_EXIT, 1, 0 },
+};
+
+static int parse_setting(const char* flag)
+{
+    int i;
+
+    for (i = 0; i < COUNT(setting_flags); i++) {
+        if (strcmp(flag, setting_flags[i].flag) == 0) {
+            if (mmx4_pc_replay_path == NULL || setting_flags[i].in_replay)
+                mmx4_pc_options_set(setting_flags[i].setting, setting_flags[i].on);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Runs before the flags are parsed, so that they override the saved settings.
+static void load_settings(int argc, char** argv)
+{
+    const char* canonical_load = getenv("MMX4_CANONICAL_LOAD");
+    const char* saturn_heat = getenv("MMX4_SATURN_HEAT");
+    int i;
+
+    for (i = 1; i + 1 < argc; i++) {
+        if (strcmp(argv[i], "--replay") == 0)
+            mmx4_pc_replay_path = argv[++i];
+    }
+    if (mmx4_pc_replay_path == NULL) {
+        mmx4_pc_options_enabled = 1;
+        mmx4_pc_options_set(SETTING_MOVIES, 1);
+        mmx4_pc_options_load();
+    }
+    if (canonical_load != NULL && canonical_load[0] != '\0')
+        mmx4_pc_options_set(SETTING_FAST_LOADING, canonical_load[0] == '0');
+    if (saturn_heat != NULL && saturn_heat[0] != '\0' && saturn_heat[0] != '0')
+        mmx4_pc_options_set(SETTING_HEAT_HAZE, 1);
+}
 
 // Scripted runs keep the default bindings.
 static int load_keys(void)
@@ -138,7 +181,7 @@ static int parse_args(int argc, char** argv, const char** disc)
         } else if (strcmp(argv[i], "--cue") == 0 && i + 1 < argc) {
             *disc = argv[++i];
         } else if (strcmp(argv[i], "--replay") == 0 && i + 1 < argc) {
-            mmx4_pc_replay_path = argv[++i];
+            i++; // read by load_settings
         } else if (strcmp(argv[i], "--audio-raw") == 0 && i + 1 < argc) {
             mmx4_pc_sfx_raw = argv[++i];
         } else if (strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
@@ -149,22 +192,8 @@ static int parse_args(int argc, char** argv, const char** disc)
                 return -1;
             }
             mmx4_pc_sfx_frames = (u32)frames;
-        } else if (strcmp(argv[i], "--canonical-load") == 0) {
-            mmx4_pc_canonical_load = 1;
-        } else if (strcmp(argv[i], "--fast-load") == 0) {
-            mmx4_pc_canonical_load = 0;
-        } else if (strcmp(argv[i], "--fast-pause") == 0) {
-            fast_pause = 1;
-        } else if (strcmp(argv[i], "--skip-boss-intro") == 0) {
-            skip_boss_intro = 1;
-        } else if (strcmp(argv[i], "--skip-dialogue") == 0) {
-            skip_dialogue = 1;
-        } else if (strcmp(argv[i], "--no-movies") == 0) {
-            no_movies = 1;
-        } else if (strcmp(argv[i], "--instant-heal") == 0) {
-            instant_heal = 1;
-        } else if (strcmp(argv[i], "--no-hit-lag") == 0) {
-            no_hit_lag = 1;
+        } else if (parse_setting(argv[i])) {
+            continue;
         } else if (strcmp(argv[i], "--movie") == 0 && i + 1 < argc) {
             char* end;
             unsigned long movie = strtoul(argv[++i], &end, 0);
@@ -173,25 +202,21 @@ static int parse_args(int argc, char** argv, const char** disc)
                 return -1;
             }
             mmx4_pc_movie = (int)movie;
-        } else if (strcmp(argv[i], "--no-music") == 0) {
-            no_music = 1;
-        } else if (strcmp(argv[i], "--always-exit") == 0) {
-            always_exit = 1;
-        } else if (strcmp(argv[i], "--saturn-heat") == 0) {
-            mmx4_pc_saturn_heat = 1;
         } else if (strcmp(argv[i], "--saturn-music") == 0 && i + 1 < argc) {
             saturn_music_disc = argv[++i];
         } else if (strcmp(argv[i], "--keys") == 0 && i + 1 < argc) {
             keys_path = argv[++i];
         } else if (strcmp(argv[i], "--dump-keys") == 0) {
             dump_keys = 1;
+        } else if (strcmp(argv[i], "--options") == 0) {
+            mmx4_pc_options_boot = mmx4_pc_options_enabled;
         } else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--cue GAME.cue] [--sfx INDEX|GROUP:INDEX] "
                    "[--replay FILE] "
                    "[--audio-raw FILE --frames N] "
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] [--skip-dialogue] "
                    "[--no-movies|--movie N] [--instant-heal] [--no-hit-lag] "
-                   "[--no-music] [--always-exit] [--saturn-heat] "
+                   "[--no-music] [--always-exit] [--saturn-heat] [--options] "
                    "[--saturn-music SATURN.cue] "
                    "[--keys FILE] [--dump-keys]\n",
                 argv[0]);
@@ -207,31 +232,13 @@ static int parse_args(int argc, char** argv, const char** disc)
     }
     if (mmx4_pc_replay_path != NULL && configure_replay(mmx4_pc_replay_path) != 0)
         return -1;
-    if (fast_pause && mmx4_pc_replay_path == NULL)
-        mmx4_pc_pause_fade_speed = 127;
-    if (skip_boss_intro && mmx4_pc_replay_path == NULL)
-        mmx4_pc_skip_boss_intro = 1;
-    if (skip_dialogue && mmx4_pc_replay_path == NULL)
-        mmx4_pc_skip_dialogue = 1;
-    if (no_music && mmx4_pc_replay_path == NULL)
-        mmx4_pc_no_music = 1;
-    if (always_exit && mmx4_pc_replay_path == NULL)
-        mmx4_pc_always_exit = 1;
-    if (instant_heal && mmx4_pc_replay_path == NULL)
-        mmx4_pc_instant_heal = 1;
-    if (no_hit_lag && mmx4_pc_replay_path == NULL)
-        mmx4_pc_no_hit_lag = 1;
     return 0;
 }
 
 int main(int argc, char** argv)
 {
     const char* disc = getenv("MMX4_CUE");
-    const char* canonical_load = getenv("MMX4_CANONICAL_LOAD");
-    const char* saturn_heat = getenv("MMX4_SATURN_HEAT");
     int parse_result;
-    mmx4_pc_canonical_load = canonical_load != NULL && canonical_load[0] != '\0' && canonical_load[0] != '0';
-    mmx4_pc_saturn_heat = saturn_heat != NULL && saturn_heat[0] != '\0' && saturn_heat[0] != '0';
     saturn_music_disc = getenv("MMX4_SATURN_CUE");
     if (disc == NULL)
 #ifdef VERSION_JP
@@ -241,6 +248,7 @@ int main(int argc, char** argv)
 #else
         disc = "disks/mmx4.us.cue";
 #endif
+    load_settings(argc, argv);
     parse_result = parse_args(argc, argv, &disc);
     if (parse_result != 0)
         return parse_result < 0 ? 2 : 0;
@@ -254,8 +262,13 @@ int main(int argc, char** argv)
         fprintf(stderr, "MMX4 PC: unable to load disc image %s\n", disc);
         return 1;
     }
-    if (saturn_music_disc != NULL && saturn_music_disc[0] != '\0' && mmx4_pc_saturn_music_open(saturn_music_disc) != 0)
-        return 1;
+    if (saturn_music_disc != NULL && saturn_music_disc[0] != '\0') {
+        if (mmx4_pc_options_saturn_disc(saturn_music_disc) != 0)
+            return 1;
+        mmx4_pc_options_set(SETTING_SATURN_MUSIC, 1);
+    } else {
+        mmx4_pc_options_saturn_disc(NULL);
+    }
 
     Psyz_SpuInit();
 #ifdef MMX4_PC_EDITOR
@@ -263,7 +276,10 @@ int main(int argc, char** argv)
     mmx4_pc_editor_register();
 #endif
     // Movies run on the host clock, so scripted runs and replays leave them out.
-    mmx4_pc_movies = mmx4_pc_movie >= 0 || (!no_movies && mmx4_pc_replay_path == NULL && getenv("MMX4_MAX_FRAMES") == NULL);
+    if (mmx4_pc_movie >= 0)
+        mmx4_pc_options_set(SETTING_MOVIES, 1);
+    else if (getenv("MMX4_MAX_FRAMES") != NULL)
+        mmx4_pc_options_set(SETTING_MOVIES, 0);
     if (getenv("MMX4_MAX_FRAMES") != NULL)
         Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
     func_80012024();

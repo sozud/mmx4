@@ -1294,6 +1294,10 @@ void func_80030DF8(struct BarObj* arg0)
         PAUSE_DRAW();
         return;
     case 2:
+#ifdef MMX4_PC
+        if (mmx4_pc_options_menu_pause(arg0))
+            return;
+#endif
         func_8002A41C((struct GameInfo*)arg0);
         return;
     case 3:
