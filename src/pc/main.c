@@ -47,6 +47,8 @@ static const struct {
     { "--no-movies", SETTING_MOVIES, 0, 0 },
     { "--instant-heal", SETTING_INSTANT_HEAL, 1, 0 },
     { "--no-hit-lag", SETTING_HIT_LAG, 0, 0 },
+    { "--no-double-tap-dash", SETTING_DOUBLE_TAP_DASH, 0, 0 },
+    { "--no-hover", SETTING_HOVER, 0, 0 },
     { "--no-music", SETTING_STAGE_MUSIC, 0, 0 },
     { "--always-exit", SETTING_ALWAYS_EXIT, 1, 0 },
 };
@@ -216,6 +218,7 @@ static int parse_args(int argc, char** argv, const char** disc)
                    "[--audio-raw FILE --frames N] "
                    "[--canonical-load|--fast-load] [--fast-pause] [--skip-boss-intro] [--skip-dialogue] "
                    "[--no-movies|--movie N] [--instant-heal] [--no-hit-lag] "
+                   "[--no-double-tap-dash] [--no-hover] "
                    "[--no-music] [--always-exit] [--saturn-heat] [--options] "
                    "[--saturn-music SATURN.cue] "
                    "[--keys FILE] [--dump-keys]\n",

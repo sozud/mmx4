@@ -18,14 +18,18 @@ enum Setting {
     SETTING_INSTANT_HEAL,
     SETTING_ALWAYS_EXIT,
     SETTING_HEAT_HAZE,
+    SETTING_DOUBLE_TAP_DASH,
     SETTING_STEREO,
     SETTING_STAGE_MUSIC,
     SETTING_SATURN_MUSIC,
+    SETTING_HOVER,
     SETTING_HIT_LAG,
     SETTING_COUNT
 };
 
 void mmx4_pc_options_set(int setting, int on);
+// Also saves options.ini.
+void mmx4_pc_options_toggle_hover(void);
 void mmx4_pc_options_load(void);
 // NULL opens the disc saved in options.ini, if any.
 int mmx4_pc_options_saturn_disc(const char* path);

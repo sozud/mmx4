@@ -9,6 +9,7 @@
 #include "main/items/item_02_pickup.h"
 #include "main/objects.h"
 #include "main/pause_menu.h"
+#include "main/player_check.h"
 #include "main/xa_sequence_data.h"
 #include "pc_file_dialog.h"
 #include "pc_options_menu.h"
@@ -60,6 +61,7 @@ enum Category {
     CATEGORY_SOUND,
     CATEGORY_CONTROLS,
     CATEGORY_WEAPONS,
+    CATEGORY_MEGAMAN_X,
     CATEGORY_ZERO,
     CATEGORY_EXIT,
     CATEGORY_COUNT
@@ -93,17 +95,20 @@ static const struct SettingInfo settings[SETTING_COUNT] = {
     { "instant_heal", "INSTANT HEAL", "HEALTH ITEMS REFILL AT ONCE." },
     { "always_exit", "ALWAYS EXIT", "LEAVE BOSS STAGES BEFORE CLEARING." },
     { "heat_haze", "HEAT HAZE", "SATURN EFFECT. STARTS NEXT STAGE." },
+    { "double_tap_dash", "DOUBLE TAP", "TAP LEFT OR RIGHT TWICE TO DASH." },
     { "stereo", "OUTPUT", "STEREO OR MONAURAL SOUND." },
     { "stage_music", "STAGE MUSIC", "APPLIES WHEN THE NEXT TRACK STARTS." },
     { "saturn_music", "MUSIC", "PLAY THE PSX OR SATURN SOUNDTRACK." },
+    { "hover", "HOVER", "JUMP IN AIR TO HOVER. HOTKEY D." },
     { "hit_lag", "SABER HIT LAG", "ZERO STOPS BRIEFLY WHEN A HIT LANDS." },
 };
 
 static const struct CategoryInfo categories[CATEGORY_COUNT] = {
     { "GAME", "CUTSCENES, LOADING AND GAMEPLAY.", SETTING_MOVIES, SETTING_STEREO - SETTING_MOVIES },
-    { "SOUND", "SOUND OUTPUT AND MUSIC.", SETTING_STEREO, SETTING_HIT_LAG - SETTING_STEREO },
+    { "SOUND", "SOUND OUTPUT AND MUSIC.", SETTING_STEREO, SETTING_HOVER - SETTING_STEREO },
     { "CONTROLS", "KEYS AND BUTTONS FOR EACH ACTION.", 0, 0 },
     { "X WEAPONS", "KEYS AND ORDER OF THE WEAPONS.", 0, 0 },
+    { "X", "SETTINGS FOR X.", SETTING_HOVER, SETTING_HIT_LAG - SETTING_HOVER },
     { "ZERO", "SETTINGS FOR ZERO.", SETTING_HIT_LAG, SETTING_COUNT - SETTING_HIT_LAG },
     { "EXIT", "SAVE AND LEAVE THE OPTIONS.", 0, 0 },
 };
@@ -142,7 +147,7 @@ int mmx4_pc_options_enabled;
 int mmx4_pc_options_boot;
 
 // Choices made in the menu, not command-line flags. -1: not in options.ini.
-static int saved[SETTING_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int saved[SETTING_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static int have_saved_weapons;
 static int stereo_pending;
 static char saturn_disc[1024];
@@ -184,12 +189,16 @@ static int get_setting(int setting)
         return mmx4_pc_always_exit != 0;
     case SETTING_HEAT_HAZE:
         return mmx4_pc_saturn_heat != 0;
+    case SETTING_DOUBLE_TAP_DASH:
+        return !mmx4_pc_no_double_tap_dash;
     case SETTING_STEREO:
         return D_80171EA9 != 0;
     case SETTING_STAGE_MUSIC:
         return !mmx4_pc_no_music;
     case SETTING_SATURN_MUSIC:
         return mmx4_pc_saturn_music_used();
+    case SETTING_HOVER:
+        return !mmx4_pc_no_hover;
     case SETTING_HIT_LAG:
         return !mmx4_pc_no_hit_lag;
     }
@@ -223,6 +232,9 @@ void mmx4_pc_options_set(int setting, int on)
     case SETTING_HEAT_HAZE:
         mmx4_pc_saturn_heat = on;
         break;
+    case SETTING_DOUBLE_TAP_DASH:
+        mmx4_pc_no_double_tap_dash = !on;
+        break;
     case SETTING_STEREO:
         D_80171EA9 = on;
         func_800153D4(on);
@@ -232,6 +244,9 @@ void mmx4_pc_options_set(int setting, int on)
         break;
     case SETTING_SATURN_MUSIC:
         mmx4_pc_saturn_music_use(on);
+        break;
+    case SETTING_HOVER:
+        mmx4_pc_no_hover = !on;
         break;
     case SETTING_HIT_LAG:
         mmx4_pc_no_hit_lag = !on;
@@ -353,6 +368,17 @@ static void save_options(void)
 static void play(int sound)
 {
     func_8001540C(0, sound, NULL);
+}
+
+void mmx4_pc_options_toggle_hover(void)
+{
+    if (waiting_for_button)
+        return;
+    saved[SETTING_HOVER] = !get_setting(SETTING_HOVER);
+    mmx4_pc_options_set(SETTING_HOVER, saved[SETTING_HOVER]);
+    save_options();
+    // There is no on-screen marker, so on and off sound different.
+    play(saved[SETTING_HOVER] ? SOUND_CONFIRM : SOUND_MOVE);
 }
 
 static void add_glyph(int x, int y, int u, int v, int clut)
@@ -495,7 +521,8 @@ static void draw_item(int row, int clut)
     const char* value;
 
     if (is_disc_row(row)) {
-        value = saturn_disc[0] == '\0' ? "NONE" : mmx4_pc_saturn_music_has_disc() ? "SET" : "MISSING";
+        value = saturn_disc[0] == '\0' ? "NONE" : mmx4_pc_saturn_music_has_disc() ? "SET"
+                                                                                  : "MISSING";
         draw_small(ITEM_X, y, "SATURN DISC", clut);
         draw_small(VALUE_X, y, value, clut);
         return;

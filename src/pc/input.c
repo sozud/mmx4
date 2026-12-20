@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pc_keymap.h"
+#include "pc_options_menu.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -461,6 +462,8 @@ void mmx4_pc_input_update(u8* pad_buffer)
     } else {
         buttons = scripted_input() | oracle_input() | mmx4_pc_keymap_poll(keyboard_enabled()) | mmx4_pc_player_poke_input();
         mmx4_pc_weapon_key = weapon_key_input(buttons & ~previous_buttons);
+        if (mmx4_pc_action_pressed(PC_ACTION_HOVER_TOGGLE, buttons & ~previous_buttons))
+            mmx4_pc_options_toggle_hover();
     }
     previous_buttons = buttons;
     pad_buffer[0] = 0;

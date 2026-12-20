@@ -58,6 +58,7 @@ static const struct Action actions[PC_ACTION_COUNT] = {
     { "debug_menu", 0, "button:select" },
     { "weapon_arrange", 0, "button:square" },
     { "editor_toggle", 0, "key:F1" },
+    { "hover_toggle", 0, "key:D" },
 };
 
 static struct Binding bindings[PC_ACTION_COUNT][MAX_BINDINGS];

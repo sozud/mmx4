@@ -39,6 +39,9 @@ extern void player_check_ride (struct PlayerObj *arg0);
 extern void player_check_damage (struct PlayerObj *arg0);
 extern void player_reset_actions (struct PlayerObj *arg0);
 extern void player_noop (void);
+
+extern int mmx4_pc_no_double_tap_dash;
+extern int mmx4_pc_no_hover;
 #endif
 
 void player_script_walk_to_mark(struct PlayerObj*);
