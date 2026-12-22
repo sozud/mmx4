@@ -14,6 +14,8 @@ int mmx4_pc_skip_dialogue;
 int mmx4_pc_dialogue_skip_pending;
 int mmx4_pc_instant_heal;
 int mmx4_pc_no_hit_lag;
+int mmx4_pc_no_double_tap_dash;
+int mmx4_pc_no_hover;
 int mmx4_pc_movies;
 int mmx4_pc_no_music;
 int mmx4_pc_always_exit;

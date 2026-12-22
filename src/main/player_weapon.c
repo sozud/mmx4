@@ -1118,6 +1118,10 @@ void func_80037484(struct PlayerObj* arg0, s32 arg1)
 #ifndef VERSION_DEMO
 s32 player_check_hover(struct PlayerObj* self)
 {
+#ifdef MMX4_PC
+    if (mmx4_pc_no_hover)
+        return 0;
+#endif
     if (!(self->armor_parts & 8)) {
         return 0;
     }

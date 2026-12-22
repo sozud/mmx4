@@ -99,6 +99,7 @@ build-linux/mmx4_pc --cue path/to/game.cue
 | 1-8 | Lightning Web, Frost Tower, Soul Body, Rising Fire, Ground Hunter, Aiming Laser, Double Cyclone, Twin Slasher |
 | 0 | X-Buster |
 | F1 | Editor play/edit toggle (editor builds) |
+| D | Turn X's hover on or off (also on the X page of the options menu) |
 
 A gamepad works too. Select opens the debug menu, and Square swaps weapons in the pause menu.
 

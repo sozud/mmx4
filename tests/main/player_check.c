@@ -489,6 +489,46 @@ static u32 air_move_hover(u32 row)
     return 1;
 }
 
+#ifdef MMX4_PC
+static u32 pc_no_double_tap_dash(u32 row)
+{
+    player_reset(2, 0, 0);
+    pl.unk5 = PLAYER_IDLE;
+    pl.unk88.bytes.timer = 5;
+    pl.double_tap_direction = PLAYER_INPUT_RIGHT;
+    pl.pressed_input = PLAYER_INPUT_RIGHT;
+    mmx4_pc_no_double_tap_dash = 1;
+    player_update_double_tap(&pl);
+    mmx4_pc_no_double_tap_dash = 0;
+    assert(pl.double_tap_dash == 0 && pl.unk88.bytes.timer == 5);
+    assert(player_check_dash_input(&pl) == 0);
+    return 1;
+}
+
+static u32 pc_no_hover(u32 row)
+{
+    s32 result;
+
+    player_reset(2, 0, 0);
+    pl.unk2 = 0;
+    pl.animation_table = (u32**)D_80119DF0;
+    pl.armor_parts = 8;
+    pl.pressed_input = PLAYER_INPUT_JUMP;
+    pl.x_vel.val = pl.y_vel.val = 0x12345;
+    pl.unk5 = PLAYER_JUMP;
+    mmx4_pc_no_hover = 1;
+    result = player_check_air_move(&pl);
+    mmx4_pc_no_hover = 0;
+    assert(result == 0);
+    assert(pl.unk5 == PLAYER_JUMP && pl.air_action == 0 && pl.hover_timer == 0);
+    assert(pl.x_vel.val == 0x12345 && pl.y_vel.val == 0x12345);
+    return 1;
+}
+#define PC_OPTION_CASES 2
+#else
+#define PC_OPTION_CASES 0
+#endif
+
 static u32 damage_without_health(u32 row)
 {
 #ifndef MMX4_SATURN
@@ -516,6 +556,10 @@ const struct CTestGroup c_test_groups[] = {
 #endif
     { "air_move_hover", NULL, NULL, 1, air_move_hover },
     { "damage_without_health", NULL, NULL, 1, damage_without_health },
+#ifdef MMX4_PC
+    { "pc_no_double_tap_dash", NULL, NULL, 1, pc_no_double_tap_dash },
+    { "pc_no_hover", NULL, NULL, 1, pc_no_hover },
+#endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(player_check_states_cases) + HELPER_CASES + 1 + 1 + COUNT(player_check_capsule_archive_cases) + PEAK_CASES + 2;
+const u32 c_test_count = COUNT(player_check_states_cases) + HELPER_CASES + 1 + 1 + COUNT(player_check_capsule_archive_cases) + PEAK_CASES + 2 + PC_OPTION_CASES;

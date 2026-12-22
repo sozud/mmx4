@@ -298,6 +298,10 @@ void player_update_double_tap(struct PlayerObj* self)
     s8 action;
 
     self->double_tap_dash = 0;
+#ifdef MMX4_PC
+    if (mmx4_pc_no_double_tap_dash)
+        return;
+#endif
     if ((self->input_locked == 0) && (action = self->unk5, (action != PLAYER_BEAM_IN)) && (action != PLAYER_BEAM_OUT)) {
         if (self->unk88.bytes.timer == 0) {
             self->double_tap_direction = self->pressed_input & (PLAYER_INPUT_RIGHT | PLAYER_INPUT_LEFT);
