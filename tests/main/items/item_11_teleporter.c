@@ -336,12 +336,41 @@ static u32 proto_pad(u32 row)
 #define PROTO_PAD_CASES 0
 #endif
 
+#ifdef MMX4_PC
+#include "main/items/item_11_teleporter.h"
+// The step after the player lands on the pad reaches the vanish in three frames.
+static u32 pc_fast_teleport(u32 row)
+{
+    TPS((si.unk5 = 1, g_Player.script_state = -1, si.ext.owner = NULL, si.unk7C.misc = NULL));
+    mmx4_pc_fast_teleport = 1;
+    teleporter_activate(&si);
+    assert(si.unk5 == 2 && si.unk6 == 0);
+    teleporter_spawn_beam(&si);
+    assert(si.unk6 == 1 && si.unk7C.misc != NULL);
+    teleporter_spawn_glow(&si);
+    assert(si.unk6 == 2 && si.ext.owner != NULL);
+    assert(si.ext.owner->animation_step.fields.event != 1);
+    teleporter_wait_flash(&si);
+    mmx4_pc_fast_teleport = 0;
+    assert(si.unk6 == 3 && si.tail_ext.unk1.unk84.timer == 0);
+    assert(si.unk7C.misc->ext.misc_11.active == 1);
+    assert(g_Player.script_state == 1 && g_Player.script_action == 0x16);
+    return 1;
+}
+#define PC_OPTION_CASES 1
+#else
+#define PC_OPTION_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
 #ifdef VERSION_DEMO
     { "proto_teleporter_pad", 0, 0, PROTO_PAD_CASES, proto_pad },
 #endif
     { "teleporter_states", 0, 0, COUNT(teleporter_states_cases), test_teleporter_states },
     { "beam_and_glow_timing_independent_full_pool_and_last_free_slot_all_layers", NULL, NULL, 24, spawn },
+#ifdef MMX4_PC
+    { "pc_fast_teleport", NULL, NULL, 1, pc_fast_teleport },
+#endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = PROTO_PAD_CASES + COUNT(teleporter_states_cases) + 24;
+const u32 c_test_count = PROTO_PAD_CASES + COUNT(teleporter_states_cases) + 24 + PC_OPTION_CASES;

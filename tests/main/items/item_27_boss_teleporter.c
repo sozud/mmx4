@@ -1,5 +1,6 @@
 #include "test_runtime.h"
 #ifndef VERSION_DEMO
+#include "main/items/item_11_teleporter.h"
 #include "main/items/item_27_boss_teleporter.h"
 #include "support/state_cases.h"
 #include "main/195B4.h"
@@ -413,6 +414,28 @@ static u32 teleporter_init_case(u32 row, u32 status)
 static u32 test_teleporter_init(u32 row) { return teleporter_init_case(row, row % 3); }
 static u32 test_unknown_status(u32 row) { return teleporter_init_case(row / 2 * 12 + (row & 1) * 3, row & 1 ? 0xFF : 3); }
 
+#ifdef MMX4_PC
+static u32 pc_fast_teleport(u32 row)
+{
+    BT(1, (g_Player.script_state = -1, misc_objects[1].animation_table = state_table, si.unk7C.object = (struct MainObj*)&misc_objects[1]));
+    mmx4_pc_fast_teleport = 1;
+    boss_teleporter_wait_enter(&si);
+    assert(si.unk5 == 2);
+    boss_teleporter_warp(&si);
+    assert(si.unk17 == 4 && misc_objects[1].unk17 == 8);
+    boss_teleporter_warp(&si);
+    mmx4_pc_fast_teleport = 0;
+    engine_obj.stage = 0;
+    assert(misc_objects[0].active == 0);
+    assert(si.unk6 == 3 && si.tail_ext.unk1.unk84.timer == 0x28);
+    assert(g_Player.script_state == 1 && g_Player.script_action == 0x16);
+    return 1;
+}
+#define PC_OPTION_CASES 1
+#else
+#define PC_OPTION_CASES 0
+#endif
+
 const struct CTestGroup c_test_groups[] = {
     { "boss_teleporter_states", 0, 0, COUNT(boss_teleporter_states_cases), test_boss_teleporter_states },
     { "func_800C7970", 0, 0, 1, test_func_800C7970 },
@@ -420,9 +443,12 @@ const struct CTestGroup c_test_groups[] = {
     { "bosses_cleared_warp", bosses_cleared_warp_cases, bosses_cleared_warp_cases_expected, COUNT(bosses_cleared_warp_cases), 0 },
     { "teleporter_initial_status_and_pool", NULL, NULL, 96, test_teleporter_init },
     { "teleporter_unknown_status_fallback", NULL, NULL, 16, test_unknown_status },
+#ifdef MMX4_PC
+    { "pc_fast_teleport", NULL, NULL, 1, pc_fast_teleport },
+#endif
 };
 const u32 c_test_group_count = COUNT(c_test_groups);
-const u32 c_test_count = COUNT(boss_teleporter_states_cases) + 1 + COUNT(pool_full_cases) + COUNT(bosses_cleared_warp_cases) + 96 + 16;
+const u32 c_test_count = COUNT(boss_teleporter_states_cases) + 1 + COUNT(pool_full_cases) + COUNT(bosses_cleared_warp_cases) + 96 + 16 + PC_OPTION_CASES;
 #else
 const struct CTestGroup c_test_groups[] = {};
 const u32 c_test_group_count = 0;

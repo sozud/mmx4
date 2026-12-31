@@ -208,6 +208,12 @@ void teleporter_activate(struct ItemObj* arg0)
         background_objects[0].unk24 = background_objects[0].x_pos.i.hi;
         set_animation(arg0, 1);
         arg0->unk5 = 2;
+#ifdef MMX4_PC
+        if (mmx4_pc_fast_teleport) {
+            arg0->tail_ext.unk1.unk84.timer = 0x5F;
+            return;
+        }
+#endif
         func_8001540C(5, SATURN_SOUND(0, 0x29), NULL);
     }
 }
@@ -241,6 +247,10 @@ void teleporter_spawn_beam(struct ItemObj* arg0)
         slot->ext.misc_11.active = 0;
         arg0->unk7C.misc = slot;
         arg0->tail_ext.unk1.unk84.timer = 0;
+#ifdef MMX4_PC
+        if (mmx4_pc_fast_teleport)
+            arg0->tail_ext.unk1.unk84.timer = 0x5F;
+#endif
         arg0->unk6++;
     }
 }
@@ -282,7 +292,11 @@ void teleporter_wait_flash(struct ItemObj* arg0)
     struct MainObj* owner;
 
     owner = arg0->ext.owner;
+#ifdef MMX4_PC
+    if (owner->animation_step.fields.event == 1 || mmx4_pc_fast_teleport) {
+#else
     if (owner->animation_step.fields.event == 1) {
+#endif
         set_animation(owner, 4);
         arg0->unk7C.misc->ext.misc_11.active = 1;
         arg0->tail_ext.unk1.unk84.timer = 0;

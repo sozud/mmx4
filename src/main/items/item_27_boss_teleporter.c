@@ -1,6 +1,7 @@
 // ItemObj, item_object_update_funcs[27]
 // 800C7164..800C7A68
 #include "common.h"
+#include "main/items/item_11_teleporter.h"
 #include "main/items/item_27_boss_teleporter.h"
 #include "main/objects.h"
 #include "main/player_common.h"
@@ -430,6 +431,14 @@ void boss_teleporter_wait_enter(struct ItemObj* arg0)
         background_objects[0].unk24 = background_objects[0].x_pos.i.hi;
         arg0->unk5 = 2;
         arg0->unk6 = 0;
+#ifdef MMX4_PC
+        if (mmx4_pc_fast_teleport) {
+            // Skips the two second beam of boss_teleporter_warp_start.
+            arg0->tail_ext.unk1.unk84.timer = 1;
+            arg0->unk6 = 1;
+            return;
+        }
+#endif
         func_8001540C(5, SATURN_SOUND(0, 0x29), NULL);
     }
 }
@@ -462,6 +471,10 @@ void boss_teleporter_warp_charge(struct ItemObj* arg0)
         set_animation(arg0, 4);
         set_animation(arg0->unk7C.object, 8);
         arg0->tail_ext.unk1.unk84.timer = 0x78;
+#ifdef MMX4_PC
+        if (mmx4_pc_fast_teleport)
+            arg0->tail_ext.unk1.unk84.timer = 1;
+#endif
         arg0->unk6++;
     }
 }

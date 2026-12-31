@@ -7,6 +7,7 @@
 #include "main/E47C.h"
 #include "main/game_info.h"
 #include "main/items/item_02_pickup.h"
+#include "main/items/item_11_teleporter.h"
 #include "main/objects.h"
 #include "main/pause_menu.h"
 #include "main/player_check.h"
@@ -96,6 +97,7 @@ static const struct SettingInfo settings[SETTING_COUNT] = {
     { "always_exit", "ALWAYS EXIT", "LEAVE BOSS STAGES BEFORE CLEARING." },
     { "heat_haze", "HEAT HAZE", "SATURN EFFECT. STARTS NEXT STAGE." },
     { "double_tap_dash", "DOUBLE TAP", "TAP LEFT OR RIGHT TWICE TO DASH." },
+    { "fast_teleport", "FAST TELEPORT", "TELEPORTERS WORK WITHOUT CHARGING UP." },
     { "stereo", "OUTPUT", "STEREO OR MONAURAL SOUND." },
     { "stage_music", "STAGE MUSIC", "APPLIES WHEN THE NEXT TRACK STARTS." },
     { "saturn_music", "MUSIC", "PLAY THE PSX OR SATURN SOUNDTRACK." },
@@ -147,7 +149,7 @@ int mmx4_pc_options_enabled;
 int mmx4_pc_options_boot;
 
 // Choices made in the menu, not command-line flags. -1: not in options.ini.
-static int saved[SETTING_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int saved[SETTING_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static int have_saved_weapons;
 static int stereo_pending;
 static char saturn_disc[1024];
@@ -191,6 +193,8 @@ static int get_setting(int setting)
         return mmx4_pc_saturn_heat != 0;
     case SETTING_DOUBLE_TAP_DASH:
         return !mmx4_pc_no_double_tap_dash;
+    case SETTING_FAST_TELEPORT:
+        return mmx4_pc_fast_teleport != 0;
     case SETTING_STEREO:
         return D_80171EA9 != 0;
     case SETTING_STAGE_MUSIC:
@@ -234,6 +238,9 @@ void mmx4_pc_options_set(int setting, int on)
         break;
     case SETTING_DOUBLE_TAP_DASH:
         mmx4_pc_no_double_tap_dash = !on;
+        break;
+    case SETTING_FAST_TELEPORT:
+        mmx4_pc_fast_teleport = on;
         break;
     case SETTING_STEREO:
         D_80171EA9 = on;
